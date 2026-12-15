@@ -159,6 +159,52 @@
       color: var(--text);
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
+    .topbar .tab-btn.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+      box-shadow: none;
+    }
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .admin-tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .admin-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .issue-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 3px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .issue-pill.has-issues {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .admin-tab-btn.active .issue-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
     .topic-bar {
       display: flex;
       gap: 6px;
@@ -802,16 +848,16 @@
 
       <div class="complex-select-wrap" id="complexSelectorContainer"></div>
 
+      <button class="btn tab-btn" id="tab-pitch" onclick="setTab('pitch')" data-i18n="tabPitch">About</button>
       <button class="btn btn-primary" id="newPostBtn" onclick="openPostModal()">+ post</button>
-      <button class="btn" onclick="openProfileModal()" title="Profile, Settings & Admin">&#x1F6E1;&#xFE0F;</button>
+      <button class="btn" id="profileBtn" onclick="openProfileModal()" title="Profile, Settings & Admin">&#x1F6E1;&#xFE0F;</button>
     </header>
 
     <!-- Sub Navigation -->
     <div class="subbar">
-      <div class="tabs">
+      <div class="tabs" id="subbarTabs">
         <button class="tab-btn active" id="tab-board" onclick="setTab('board')" data-i18n="tabBoard">Board</button>
         <button class="tab-btn" id="tab-resources" onclick="setTab('resources')" data-i18n="tabResources">Resources</button>
-        <button class="tab-btn" id="tab-pitch" onclick="setTab('pitch')" data-i18n="tabPitch">About / Pitch</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="dmInboxTrigger"></span>
@@ -975,7 +1021,7 @@
         en: {
           tabBoard: "Board",
           tabResources: "Resources",
-          tabPitch: "About / Pitch",
+          tabPitch: "About",
           postBtn: "+ post",
           allTopics: "All",
           allEntrances: "All streets",
@@ -993,7 +1039,7 @@
         da: {
           tabBoard: "Opslagstavle",
           tabResources: "Ressourcer",
-          tabPitch: "Om OPGANG",
+          tabPitch: "Om",
           postBtn: "+ Opret",
           allTopics: "Alle",
           allEntrances: "Alle gader",
@@ -1951,6 +1997,9 @@
         if (!container) return;
 
         var postBtnEl = document.getElementById("newPostBtn");
+        var profileBtnEl = document.getElementById("profileBtn");
+        var aboutBtnEl = document.getElementById("tab-pitch");
+        var subbarTabsEl = document.getElementById("subbarTabs");
         if (postBtnEl) postBtnEl.textContent = t("postBtn");
 
         var dmTriggerEl = document.getElementById("dmInboxTrigger");
@@ -1960,14 +2009,23 @@
             '<div class="complex-static">' +
             (isDaOut ? "Velkommen · Log ind eller opret opgang" : "Welcome · Sign in or set up your complex") +
             "</div>";
+          if (postBtnEl) postBtnEl.style.display = "none";
+          if (profileBtnEl) profileBtnEl.style.display = "none";
+          if (aboutBtnEl) aboutBtnEl.style.display = "none";
+          if (subbarTabsEl) subbarTabsEl.style.display = "none";
           if (dmTriggerEl) dmTriggerEl.innerHTML = "";
           document.getElementById("userStatusPill").textContent =
             (isDaOut ? "Ikke logget ind" : "Signed out") + (isTestEnv() ? " [TEST]" : "");
           document.getElementById("tab-board").textContent = t("tabBoard");
           document.getElementById("tab-resources").textContent = t("tabResources");
-          document.getElementById("tab-pitch").innerHTML = renderBrandText(t("tabPitch"));
+          if (aboutBtnEl) aboutBtnEl.textContent = t("tabPitch");
           return;
         }
+
+        if (postBtnEl) postBtnEl.style.display = "inline-block";
+        if (profileBtnEl) profileBtnEl.style.display = "inline-block";
+        if (aboutBtnEl) aboutBtnEl.style.display = "inline-block";
+        if (subbarTabsEl) subbarTabsEl.style.display = "inline-flex";
 
         var cx = getCurrentComplex();
         var u = getCurrentUser();
@@ -1978,7 +2036,7 @@
           document.getElementById("userStatusPill").textContent = (u ? "@" + u.username + (isMainAdmin() ? " · App Admin" : "") : "Guest") + envBadge;
           document.getElementById("tab-board").textContent = t("tabBoard");
           document.getElementById("tab-resources").textContent = t("tabResources");
-          document.getElementById("tab-pitch").innerHTML = renderBrandText(t("tabPitch"));
+          if (aboutBtnEl) aboutBtnEl.textContent = t("tabPitch");
           return;
         }
 
@@ -2035,7 +2093,7 @@
 
         document.getElementById("tab-board").textContent = t("tabBoard");
         document.getElementById("tab-resources").textContent = t("tabResources");
-        document.getElementById("tab-pitch").innerHTML = renderBrandText(t("tabPitch"));
+        if (aboutBtnEl) aboutBtnEl.textContent = t("tabPitch");
       }
 
       function renderBoard() {
@@ -3056,6 +3114,12 @@
           : "https://opgang.app";
 
         var html = '<div class="pitch-stack">';
+        if (state.signedOut) {
+          html +=
+            '<div><button class="btn btn-sm btn-primary" onclick="setTab(\'board\')">&larr; ' +
+            (isDa ? "Tilbage til log ind" : "Back to Sign In") +
+            "</button></div>";
+        }
 
         // 1. Warm Welcome Hero
         html +=
@@ -3344,7 +3408,7 @@
             html +=
               '<div class="notice notice-warn" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
               "<span><strong>&#x1F6E1;&#xFE0F; App Admin Queue:</strong> " + escalated.length + " escalated household verification case(s) need review.</span>" +
-              '<button class="btn btn-sm btn-primary" onclick="openProfileModal()">Review Cases</button>' +
+              '<button class="btn btn-sm btn-primary" onclick="openProfileModal(\'users\')">Review Cases</button>' +
               "</div>";
           }
         }
@@ -4606,17 +4670,30 @@
         renderBoard();
       };
 
-      window.openProfileModal = function () {
+      window.setProfileAdminTab = function (tab) {
+        if (tab !== "settings" && tab !== "posts" && tab !== "users") return;
+        state.profileAdminTab = tab;
+        saveState();
+        openProfileModal(tab);
+      };
+
+      window.openProfileModal = function (requestedAdminTab) {
         if (state.signedOut) {
           state.activeTab = "board";
           renderAll();
           return;
         }
         autoEscalateExpiredVerifications();
+        if (requestedAdminTab === "settings" || requestedAdminTab === "posts" || requestedAdminTab === "users") {
+          state.profileAdminTab = requestedAdminTab;
+        } else if (state.profileAdminTab !== "settings" && state.profileAdminTab !== "posts" && state.profileAdminTab !== "users") {
+          state.profileAdminTab = "settings";
+        }
         var cx = getCurrentComplex();
         var me = getCurrentUser();
         var admin = isComplexAdmin(cx);
         var mainAdm = isMainAdmin();
+        var isDa = state.lang === "da";
 
         var html = "";
 
@@ -4834,55 +4911,7 @@
         }
 
         if (admin && cx) {
-          // Building Topics Toggles
-          var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
-          html += '<div class="field"><label>Building Topics (' + esc(cx.name) + ")</label><div class='checkbox-grid'>";
-          ALL_TOPICS.forEach(function (tp) {
-            var chk = enabled.indexOf(tp.id) !== -1 ? " checked" : "";
-            html +=
-              '<label class="checkbox-item"><input type="checkbox" ' + chk + ' onchange="toggleBuildingTopic(\'' + tp.id + '\', this.checked)" /> ' +
-              esc(topicLabel(tp)) + "</label>";
-          });
-          html += "</div></div>";
-
-          // Complex Street Addresses Management (Local Admin only)
-          var cxAddrs = ensureComplexAddresses(cx);
-          html += '<div class="field"><label>Buildings &amp; Street Addresses (' + cxAddrs.length + " — Local Admin only, no apartment numbers)</label>";
-          cxAddrs.forEach(function (addrObj, idx) {
-            var primaryTag = idx === 0 ? ' <span class="badge badge-archive">Primary</span>' : "";
-            html +=
-              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:4px 0;">' +
-              "<span>" + esc(addrObj.address) + ", " + esc(addrObj.postalCode || cx.postalCode) + primaryTag + "</span>" +
-              (cxAddrs.length > 1
-                ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAddress(' + idx + ')">Remove</button>'
-                : "") +
-              "</div>";
-          });
-          html +=
-            '<form onsubmit="addComplexAddress(event)" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-            '<input type="text" id="newComplexAddress" placeholder="Main street address (no apt/unit #)" required style="flex:2 1 180px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
-            '<input type="text" id="newComplexAddressPostal" value="' + esc(cx.postalCode || "") + '" placeholder="Postal" required style="width:88px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
-            '<button type="submit" class="btn btn-sm btn-primary">Add Street Address</button>' +
-            "</form></div>";
-
-          // Local Admins Management
-          html += '<div class="field"><label>Local Admins (' + esc(cx.name) + ")</label>";
-          (cx.admins || []).forEach(function (a, idx) {
-            html +=
-              '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;">' +
-              "<span>@" + esc(a.username || "admin") + " (" + esc(a.email) + ")</span>" +
-              (cx.admins.length > 1
-                ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAdmin(' + idx + ')">Remove</button>'
-                : "") +
-              "</div>";
-          });
-          html +=
-            '<form onsubmit="addComplexAdmin(event)" style="display:flex;gap:6px;margin-top:6px;">' +
-            '<input type="text" id="newAdminIdentifier" placeholder="@username or email" required style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
-            '<button type="submit" class="btn btn-sm btn-primary">Add Admin</button>' +
-            "</form></div>";
-
-          // Flagged Posts, Replies & Resources Moderation
+          // Pre-compute issue counts for Admin tab labels
           var flaggedResources = (state.resources || []).filter(function (r) {
             return r.flagged && (mainAdm || r.complexId === cx.id);
           });
@@ -4896,126 +4925,199 @@
               if (r.flagged) flaggedReplies.push({ post: p, reply: r });
             });
           });
-          var totalFlagged = flaggedResources.length + flaggedPosts.length + flaggedReplies.length;
-          html += '<div class="field"><label>Flagged Posts, Replies &amp; Resources (' + totalFlagged + ")</label>";
-          if (!totalFlagged) {
-            html += '<div class="notice">No flagged posts, replies, or resources.</div>';
-          } else {
-            flaggedResources.forEach(function (fr) {
-              html +=
-                '<div class="notice notice-warn">' +
-                "<strong>[Resource] " + esc(fr.title) + "</strong><br/>" +
-                "Reason: " + esc(fr.flagReason || "Flagged") +
-                '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                '<button class="btn btn-sm" onclick="clearResourceFlag(\'' + fr.id + '\')">Clear Flag</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="removeResource(\'' + fr.id + '\')">Remove Resource</button>' +
-                "</div></div>";
-            });
-            flaggedPosts.forEach(function (fp) {
-              html +=
-                '<div class="notice notice-warn">' +
-                "<strong>[Post] " + esc(fp.title) + "</strong><br/>" +
-                "Reason: " + esc(fp.flagReason || "Flagged") +
-                '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                '<button class="btn btn-sm" onclick="clearPostFlag(\'' + fp.id + '\')">Clear Flag</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="removePost(\'' + fp.id + '\')">Remove Post</button>' +
-                "</div></div>";
-            });
-            flaggedReplies.forEach(function (item) {
-              var ru = getUserById(item.reply.authorId);
-              html +=
-                '<div class="notice notice-warn">' +
-                "<strong>[Reply by @" + esc(ru.username) + " on \"" + esc(item.post.title) + "\"]</strong><br/>" +
-                esc(item.reply.body) + "<br/>" +
-                "Reason: " + esc(item.reply.flagReason || "Flagged") +
-                '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                '<button class="btn btn-sm" onclick="clearReplyFlag(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Clear Flag</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="removeReply(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Remove Reply</button>' +
-                "</div></div>";
-            });
-          }
-          html += "</div>";
+          var totalPostIssues = flaggedResources.length + flaggedPosts.length + flaggedReplies.length;
 
-          // Flagged Users Inspection
           var flaggedUsers = state.users.filter(function (u) {
             return u.flagged && (mainAdm || u.complexId === cx.id);
           });
-          html += '<div class="field"><label>Flagged Residents (' + flaggedUsers.length + ")</label>";
-          if (!flaggedUsers.length) {
-            html += '<div class="notice">No flagged residents.</div>';
-          } else {
-            flaggedUsers.forEach(function (fu) {
-              var userPostsCount = state.posts.filter(function (p) { return p.authorId === fu.id; }).length;
-              html +=
-                '<div class="notice notice-warn">' +
-                "<strong>@" + esc(fu.username) + "</strong> (" + esc(fu.email) + ")<br/>" +
-                "Reason: " + esc(fu.flagReason) + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                '<button class="btn btn-sm" onclick="inspectUserPosts(\'' + fu.id + '\')">Inspect All Posts (' + userPostsCount + ")</button>" +
-                '<button class="btn btn-sm" onclick="clearUserFlag(\'' + fu.id + '\')">Clear Flag</button>' +
-                '<button class="btn btn-sm btn-danger" onclick="deleteFlaggedUser(\'' + fu.id + '\')">Delete User</button>' +
-                "</div></div>";
-            });
-          }
-          html += "</div>";
+          var allCases = mainAdm
+            ? (state.unitVerifications || []).filter(function (uv) {
+                return uv.status === "escalated_admin" || uv.status === "pending_resident";
+              })
+            : [];
+          var totalUserIssues = flaggedUsers.length + allCases.length;
 
-          // App Admin (Product Owner) Household Verification Cases Queue
-          if (mainAdm) {
-            var allCases = (state.unitVerifications || []).filter(function (uv) {
-              return uv.status === "escalated_admin" || uv.status === "pending_resident";
+          var activeAdminTab = state.profileAdminTab || "settings";
+          if (activeAdminTab !== "settings" && activeAdminTab !== "posts" && activeAdminTab !== "users") {
+            activeAdminTab = "settings";
+          }
+
+          html +=
+            '<div class="admin-tabs">' +
+            '<button type="button" class="admin-tab-btn ' + (activeAdminTab === "settings" ? "active" : "") + '" onclick="setProfileAdminTab(\'settings\')">' +
+            (isDa ? "Adresser, admins &amp; emner" : "Addresses, Admins &amp; Topics") +
+            "</button>" +
+            '<button type="button" class="admin-tab-btn ' + (activeAdminTab === "posts" ? "active" : "") + '" onclick="setProfileAdminTab(\'posts\')">' +
+            (isDa ? "Opslag" : "Posts") + ' <span class="issue-pill ' + (totalPostIssues > 0 ? "has-issues" : "") + '">(' + totalPostIssues + ")</span>" +
+            "</button>" +
+            '<button type="button" class="admin-tab-btn ' + (activeAdminTab === "users" ? "active" : "") + '" onclick="setProfileAdminTab(\'users\')">' +
+            (isDa ? "Brugere" : "Users") + ' <span class="issue-pill ' + (totalUserIssues > 0 ? "has-issues" : "") + '">(' + totalUserIssues + ")</span>" +
+            "</button>" +
+            "</div>";
+
+          if (activeAdminTab === "settings") {
+            // Building Topics Toggles
+            var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
+            html += '<div class="field"><label>Building Topics (' + esc(cx.name) + ")</label><div class='checkbox-grid'>";
+            ALL_TOPICS.forEach(function (tp) {
+              var chk = enabled.indexOf(tp.id) !== -1 ? " checked" : "";
+              html +=
+                '<label class="checkbox-item"><input type="checkbox" ' + chk + ' onchange="toggleBuildingTopic(\'' + tp.id + '\', this.checked)" /> ' +
+                esc(topicLabel(tp)) + "</label>";
             });
-            html += '<div class="field"><label>App Admin: Household Verification Cases (' + allCases.length + ")</label>";
-            if (!allCases.length) {
-              html += '<div class="notice">No escalated or pending household verification cases.</div>';
+            html += "</div></div>";
+
+            // Complex Street Addresses Management (Local Admin only)
+            var cxAddrs = ensureComplexAddresses(cx);
+            html += '<div class="field"><label>Buildings &amp; Street Addresses (' + cxAddrs.length + " — Local Admin only, no apartment numbers)</label>";
+            cxAddrs.forEach(function (addrObj, idx) {
+              var primaryTag = idx === 0 ? ' <span class="badge badge-archive">Primary</span>' : "";
+              html +=
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:4px 0;">' +
+                "<span>" + esc(addrObj.address) + ", " + esc(addrObj.postalCode || cx.postalCode) + primaryTag + "</span>" +
+                (cxAddrs.length > 1
+                  ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAddress(' + idx + ')">Remove</button>'
+                  : "") +
+                "</div>";
+            });
+            html +=
+              '<form onsubmit="addComplexAddress(event)" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+              '<input type="text" id="newComplexAddress" placeholder="Main street address (no apt/unit #)" required style="flex:2 1 180px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
+              '<input type="text" id="newComplexAddressPostal" value="' + esc(cx.postalCode || "") + '" placeholder="Postal" required style="width:88px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
+              '<button type="submit" class="btn btn-sm btn-primary">Add Street Address</button>' +
+              "</form></div>";
+
+            // Local Admins Management
+            html += '<div class="field"><label>Local Admins (' + esc(cx.name) + ")</label>";
+            (cx.admins || []).forEach(function (a, idx) {
+              html +=
+                '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;">' +
+                "<span>@" + esc(a.username || "admin") + " (" + esc(a.email) + ")</span>" +
+                (cx.admins.length > 1
+                  ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAdmin(' + idx + ')">Remove</button>'
+                  : "") +
+                "</div>";
+            });
+            html +=
+              '<form onsubmit="addComplexAdmin(event)" style="display:flex;gap:6px;margin-top:6px;">' +
+              '<input type="text" id="newAdminIdentifier" placeholder="@username or email" required style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
+              '<button type="submit" class="btn btn-sm btn-primary">Add Admin</button>' +
+              "</form></div>";
+          } else if (activeAdminTab === "posts") {
+            // Flagged Posts, Replies & Resources Moderation
+            html += '<div class="field"><label>Flagged Posts, Replies &amp; Resources (' + totalPostIssues + ")</label>";
+            if (!totalPostIssues) {
+              html += '<div class="notice">No flagged posts, replies, or resources.</div>';
             } else {
-              allCases.forEach(function (uv) {
-                var appUser = getUserById(uv.applicantUserId);
-                var uvCx = state.complexes.find(function (c) { return c.id === uv.complexId; });
-                var notifiedNames = (uv.notifiedUserIds || []).map(function (uid) { return "@" + getUserById(uid).username; }).join(", ");
+              flaggedResources.forEach(function (fr) {
                 html +=
                   '<div class="notice notice-warn">' +
-                  "<strong>" + (uv.status === "escalated_admin" ? "ESCALATED" : "PENDING RESIDENT") + "</strong> &middot; " +
-                  esc(uvCx ? uvCx.name : uv.complexId) + "<br/>" +
-                  "Applicant: <strong>@" + esc(appUser.username) + "</strong> (" + esc(appUser.email) + ")<br/>" +
-                  "Private Unit Claimed: <strong>" + esc(uv.unitNumber) + "</strong>" + (uv.street ? " (" + esc(uv.street) + ")" : "") + "<br/>" +
-                  "Existing Verified Residents: " + esc(notifiedNames || "None") +
-                  (uv.reason ? "<br/>Reason: " + esc(uv.reason) : "") +
+                  "<strong>[Resource] " + esc(fr.title) + "</strong><br/>" +
+                  "Reason: " + esc(fr.flagReason || "Flagged") +
                   '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                  '<button class="btn btn-sm btn-primary" onclick="approveUnitVerification(\'' + uv.id + '\')">Approve &amp; Verify Unit</button>' +
-                  '<button class="btn btn-sm btn-danger" onclick="rejectUnitVerification(\'' + uv.id + '\')">Reject Claim</button>' +
+                  '<button class="btn btn-sm" onclick="clearResourceFlag(\'' + fr.id + '\')">Clear Flag</button>' +
+                  '<button class="btn btn-sm btn-danger" onclick="removeResource(\'' + fr.id + '\')">Remove Resource</button>' +
+                  "</div></div>";
+              });
+              flaggedPosts.forEach(function (fp) {
+                html +=
+                  '<div class="notice notice-warn">' +
+                  "<strong>[Post] " + esc(fp.title) + "</strong><br/>" +
+                  "Reason: " + esc(fp.flagReason || "Flagged") +
+                  '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-sm" onclick="clearPostFlag(\'' + fp.id + '\')">Clear Flag</button>' +
+                  '<button class="btn btn-sm btn-danger" onclick="removePost(\'' + fp.id + '\')">Remove Post</button>' +
+                  "</div></div>";
+              });
+              flaggedReplies.forEach(function (item) {
+                var ru = getUserById(item.reply.authorId);
+                html +=
+                  '<div class="notice notice-warn">' +
+                  "<strong>[Reply by @" + esc(ru.username) + " on \"" + esc(item.post.title) + "\"]</strong><br/>" +
+                  esc(item.reply.body) + "<br/>" +
+                  "Reason: " + esc(item.reply.flagReason || "Flagged") +
+                  '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-sm" onclick="clearReplyFlag(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Clear Flag</button>' +
+                  '<button class="btn btn-sm btn-danger" onclick="removeReply(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Remove Reply</button>' +
                   "</div></div>";
               });
             }
             html += "</div>";
-          }
 
-          // Heads-Up Email Dispatch Log (Local Admin sees their complex; App Admin sees all)
-          var visibleEmails = (state.emailNotifications || []).filter(function (n) {
-            return mainAdm || n.complexId === cx.id;
-          });
-          html += '<div class="field"><label>Heads-Up Email Dispatch Log (' + visibleEmails.length + ")</label>";
-          if (!visibleEmails.length) {
-            html += '<div class="notice">No Heads-Up email notifications sent yet.</div>';
-          } else {
-            html += '<table class="audit-table"><thead><tr><th>Subject</th><th>Scope</th><th>Recipients</th></tr></thead><tbody>';
-            visibleEmails.slice(0, 8).forEach(function (n) {
-              html +=
-                "<tr><td>" + esc(n.subject) + "</td><td>" + esc(n.scopeLabel) + "</td><td>" +
-                n.recipientCount + " (" + esc((n.recipients || []).map(function (r) { return "@" + r.username; }).join(", ") || "none") + ")" +
-                "</td></tr>";
+            // Heads-Up Email Dispatch Log (Local Admin sees their complex; App Admin sees all)
+            var visibleEmails = (state.emailNotifications || []).filter(function (n) {
+              return mainAdm || n.complexId === cx.id;
             });
-            html += "</tbody></table>";
-          }
-          html += "</div>";
+            html += '<div class="field"><label>Heads-Up Email Dispatch Log (' + visibleEmails.length + ")</label>";
+            if (!visibleEmails.length) {
+              html += '<div class="notice">No Heads-Up email notifications sent yet.</div>';
+            } else {
+              html += '<table class="audit-table"><thead><tr><th>Subject</th><th>Scope</th><th>Recipients</th></tr></thead><tbody>';
+              visibleEmails.slice(0, 8).forEach(function (n) {
+                html +=
+                  "<tr><td>" + esc(n.subject) + "</td><td>" + esc(n.scopeLabel) + "</td><td>" +
+                  n.recipientCount + " (" + esc((n.recipients || []).map(function (r) { return "@" + r.username; }).join(", ") || "none") + ")" +
+                  "</td></tr>";
+              });
+              html += "</tbody></table>";
+            }
+            html += "</div>";
+          } else {
+            // Users Tab: Flagged Users Inspection + Household Verification Cases + Sign-In Audit Log
+            html += '<div class="field"><label>Flagged Residents (' + flaggedUsers.length + ")</label>";
+            if (!flaggedUsers.length) {
+              html += '<div class="notice">No flagged residents.</div>';
+            } else {
+              flaggedUsers.forEach(function (fu) {
+                var userPostsCount = state.posts.filter(function (p) { return p.authorId === fu.id; }).length;
+                html +=
+                  '<div class="notice notice-warn">' +
+                  "<strong>@" + esc(fu.username) + "</strong> (" + esc(fu.email) + ")<br/>" +
+                  "Reason: " + esc(fu.flagReason) + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-sm" onclick="inspectUserPosts(\'' + fu.id + '\')">Inspect All Posts (' + userPostsCount + ")</button>" +
+                  '<button class="btn btn-sm" onclick="clearUserFlag(\'' + fu.id + '\')">Clear Flag</button>' +
+                  '<button class="btn btn-sm btn-danger" onclick="deleteFlaggedUser(\'' + fu.id + '\')">Delete User</button>' +
+                  "</div></div>";
+              });
+            }
+            html += "</div>";
 
-          // Sign-in Audit Log (Product Owner sees all; Complex Admin sees only their complex)
-          var visibleLogs = (state.signInLogs || []).filter(function (lg) {
-            return mainAdm || lg.complexId === cx.id;
-          });
-          html += '<div class="field"><label>Sign-In Audit Log (Recent)</label><table class="audit-table"><thead><tr><th>Email</th><th>Event</th><th>Time</th></tr></thead><tbody>';
-          visibleLogs.slice(0, 8).forEach(function (lg) {
-            html += "<tr><td>" + esc(lg.email) + "</td><td>" + esc(lg.event) + "</td><td>" + new Date(lg.at).toLocaleTimeString() + "</td></tr>";
-          });
-          html += "</tbody></table></div>";
+            if (mainAdm) {
+              html += '<div class="field"><label>App Admin: Household Verification Cases (' + allCases.length + ")</label>";
+              if (!allCases.length) {
+                html += '<div class="notice">No escalated or pending household verification cases.</div>';
+              } else {
+                allCases.forEach(function (uv) {
+                  var appUser = getUserById(uv.applicantUserId);
+                  var uvCx = state.complexes.find(function (c) { return c.id === uv.complexId; });
+                  var notifiedNames = (uv.notifiedUserIds || []).map(function (uid) { return "@" + getUserById(uid).username; }).join(", ");
+                  html +=
+                    '<div class="notice notice-warn">' +
+                    "<strong>" + (uv.status === "escalated_admin" ? "ESCALATED" : "PENDING RESIDENT") + "</strong> &middot; " +
+                    esc(uvCx ? uvCx.name : uv.complexId) + "<br/>" +
+                    "Applicant: <strong>@" + esc(appUser.username) + "</strong> (" + esc(appUser.email) + ")<br/>" +
+                    "Private Unit Claimed: <strong>" + esc(uv.unitNumber) + "</strong>" + (uv.street ? " (" + esc(uv.street) + ")" : "") + "<br/>" +
+                    "Existing Verified Residents: " + esc(notifiedNames || "None") +
+                    (uv.reason ? "<br/>Reason: " + esc(uv.reason) : "") +
+                    '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                    '<button class="btn btn-sm btn-primary" onclick="approveUnitVerification(\'' + uv.id + '\')">Approve &amp; Verify Unit</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="rejectUnitVerification(\'' + uv.id + '\')">Reject Claim</button>' +
+                    "</div></div>";
+                });
+              }
+              html += "</div>";
+            }
+
+            // Sign-in Audit Log (Product Owner sees all; Complex Admin sees only their complex)
+            var visibleLogs = (state.signInLogs || []).filter(function (lg) {
+              return mainAdm || lg.complexId === cx.id;
+            });
+            html += '<div class="field"><label>Sign-In Audit Log (Recent)</label><table class="audit-table"><thead><tr><th>Email</th><th>Event</th><th>Time</th></tr></thead><tbody>';
+            visibleLogs.slice(0, 8).forEach(function (lg) {
+              html += "<tr><td>" + esc(lg.email) + "</td><td>" + esc(lg.event) + "</td><td>" + new Date(lg.at).toLocaleTimeString() + "</td></tr>";
+            });
+            html += "</tbody></table></div>";
+          }
         }
 
         // 5. JSON Backup & Restore
