@@ -122,7 +122,7 @@ When opening the app while signed out, users see three entry paths (while still 
 
 ## 7. Visual, Pitch & Legal Conventions
 
-- **Consistent Minimal Brand Icon:** Use the simple geometric Opgang doorway SVG icon (`appIcon()`, favicon, and `manifest.json`) consistently everywhere in place of generic house emojis, reflecting the app's simplicity.
+- **Consistent Minimal Brand Icon & Wordmark:** Use the simple geometric OPGANG doorway SVG icon (`appIcon()`, favicon, and `manifest.json`) together with the all-uppercase rune-inspired `Skranji` wordmark (`.opgang-wordmark`) consistently everywhere the **OPGANG** name is shown.
 - **Topic-Colored Cards:** In Classic List view, the entire outer post card background uses the topic color (white text); in Modern Cards view, the outer topic group box uses the topic color. All **nested cards** (replies boxes, modern subcards, notices) have a **white (`#ffffff`) background**.
 - **About / Pitch:** Kept warm, inviting, and non-technical (bilingual EN/DA), with the 4 feature cards under *Why neighbors love Opgang* arranged in 1 single row, neighbor outreach tips, one-click invite message copy, a **printable stairwell/lobby poster** customized to the active complex, and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
 

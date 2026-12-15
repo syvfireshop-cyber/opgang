@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Opgang — Resident-Led Community Board</title>
+  <title>OPGANG — Resident-Led Community Board</title>
   <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@400;700&display=swap" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32' fill='none' stroke='%23f8fafc' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 50V26h16v24' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='38' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -69,6 +72,13 @@
       font-size: 14px;
       cursor: pointer;
       flex-shrink: 0;
+    }
+    .opgang-wordmark {
+      font-family: "Skranji", "Trebuchet MS", "Segoe UI", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      display: inline-block;
     }
     .opgang-icon {
       display: inline-block;
@@ -780,14 +790,14 @@
   <div class="app-shell">
     <!-- Single-Row Sticky Header -->
     <header class="topbar">
-      <button class="brand-btn" onclick="setTab('pitch')" title="About Opgang">
+      <button class="brand-btn" onclick="setTab('pitch')" title="About OPGANG">
         <svg class="opgang-icon" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
           <rect width="64" height="64" rx="16" fill="#0f172a"/>
           <path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>
         </svg>
-        <span>Opgang</span>
+        <span class="opgang-wordmark">OPGANG</span>
       </button>
 
       <div class="complex-select-wrap" id="complexSelectorContainer"></div>
@@ -976,14 +986,14 @@
           pinned: "PINNED",
           autoArchived: "Auto-archived (7d inactive)",
           disabledBanner: "Thread locked by admin",
-          pitchTitle: "Welcome to Opgang — a calmer way to stay in touch with your neighbors",
+          pitchTitle: "Welcome to OPGANG — a calmer way to stay in touch with your neighbors",
           pitchBody:
-            "In Danish, an opgang is the shared stairwell and front doorway where neighbors cross paths every day. Opgang brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
+            "In Danish, an opgang is the shared stairwell and front doorway where neighbors cross paths every day. OPGANG brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
         },
         da: {
           tabBoard: "Opslagstavle",
           tabResources: "Ressourcer",
-          tabPitch: "Om Opgang",
+          tabPitch: "Om OPGANG",
           postBtn: "+ Opret",
           allTopics: "Alle",
           allEntrances: "Alle gader",
@@ -994,9 +1004,9 @@
           pinned: "FASTGJORT",
           autoArchived: "Auto-arkiveret (7d inaktiv)",
           disabledBanner: "Tråd låst af admin",
-          pitchTitle: "Velkommen til Opgang — en roligere måde at holde kontakt med naboerne på",
+          pitchTitle: "Velkommen til OPGANG — en roligere måde at holde kontakt med naboerne på",
           pitchBody:
-            "En opgang er det fælles rum, hvor vi møder hinanden i hverdagen på vej ind og ud ad døren. Opgang bringer den gode gamle opslagstavle ind i lommen: et roligt, beboerdrevet fællesskab for jeres ejendom eller grundejerforening — helt uden larmende gruppechats, reklamer eller algoritmer."
+            "En opgang er det fælles rum, hvor vi møder hinanden i hverdagen på vej ind og ud ad døren. OPGANG bringer den gode gamle opslagstavle ind i lommen: et roligt, beboerdrevet fællesskab for jeres ejendom eller grundejerforening — helt uden larmende gruppechats, reklamer eller algoritmer."
         }
       };
 
@@ -1332,7 +1342,7 @@
           postId: post.id,
           scope: scope || "COMPLEX",
           scopeLabel: scopeLabel,
-          subject: "[Opgang Heads-Up · " + scopeLabel + "] " + post.title,
+          subject: "[OPGANG Heads-Up · " + scopeLabel + "] " + post.title,
           body: post.body,
           senderUsername: sender ? sender.username : "neighbor",
           recipients: recipients.map(function (r) {
@@ -1833,6 +1843,14 @@
           .replace(/"/g, "&quot;");
       }
 
+      function brandWordmark() {
+        return '<span class="opgang-wordmark">OPGANG</span>';
+      }
+
+      function renderBrandText(text) {
+        return esc(text).replace(/\b(?:OPGANG|Opgang)\b/g, brandWordmark());
+      }
+
       function appIcon(size) {
         var px = size || 20;
         return (
@@ -1947,7 +1965,7 @@
             (isDaOut ? "Ikke logget ind" : "Signed out") + (isTestEnv() ? " [TEST]" : "");
           document.getElementById("tab-board").textContent = t("tabBoard");
           document.getElementById("tab-resources").textContent = t("tabResources");
-          document.getElementById("tab-pitch").textContent = t("tabPitch");
+          document.getElementById("tab-pitch").innerHTML = renderBrandText(t("tabPitch"));
           return;
         }
 
@@ -1960,7 +1978,7 @@
           document.getElementById("userStatusPill").textContent = (u ? "@" + u.username + (isMainAdmin() ? " · App Admin" : "") : "Guest") + envBadge;
           document.getElementById("tab-board").textContent = t("tabBoard");
           document.getElementById("tab-resources").textContent = t("tabResources");
-          document.getElementById("tab-pitch").textContent = t("tabPitch");
+          document.getElementById("tab-pitch").innerHTML = renderBrandText(t("tabPitch"));
           return;
         }
 
@@ -2017,7 +2035,7 @@
 
         document.getElementById("tab-board").textContent = t("tabBoard");
         document.getElementById("tab-resources").textContent = t("tabResources");
-        document.getElementById("tab-pitch").textContent = t("tabPitch");
+        document.getElementById("tab-pitch").innerHTML = renderBrandText(t("tabPitch"));
       }
 
       function renderBoard() {
@@ -3042,8 +3060,8 @@
         // 1. Warm Welcome Hero
         html +=
           '<div class="pitch-hero">' +
-          "<h2>" + appIcon(24) + " " + esc(t("pitchTitle")) + "</h2>" +
-          "<p>" + esc(t("pitchBody")) + "</p>" +
+          "<h2>" + appIcon(24) + " " + renderBrandText(t("pitchTitle")) + "</h2>" +
+          "<p>" + renderBrandText(t("pitchBody")) + "</p>" +
           "<p>" +
           (isDa
             ? "Lån en boremaskine, giv en lampe videre, advar om vandafbrydelse, eller find en nabo til at vande planter i ferien — enkelt, overskueligt og hyggeligt."
@@ -3054,7 +3072,7 @@
         // 2. Friendly Everyday Benefits
         html +=
           '<div class="post-card">' +
-          '<h3 style="margin:0 0 6px;">' + (isDa ? "Hvorfor naboer er glade for Opgang" : "Why neighbors love Opgang") + "</h3>" +
+          '<h3 style="margin:0 0 6px;">' + (isDa ? "Hvorfor naboer er glade for " + brandWordmark() : "Why neighbors love " + brandWordmark()) + "</h3>" +
           '<p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">' +
           (isDa
             ? "Designet til at føles lige så afslappet og hjælpsomt som en venlig snak på trappen."
@@ -3122,7 +3140,7 @@
           '<div class="pitch-feature"><strong>3. ' + (isDa ? "Sig hej til nye naboer" : "Welcome new move-ins") + "</strong>" +
           (isDa
             ? "Læg en lille velkomsthilsen i postkassen hos nye naboer, så de hurtigt føler sig hjemme."
-            : "Tuck a printed note in a new neighbor's mailbox or mention Opgang at the door so newcomers feel right at home.") +
+            : "Tuck a printed note in a new neighbor's mailbox or mention " + brandWordmark() + " at the door so newcomers feel right at home.") +
           "</div>" +
           "</div>" +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -3160,14 +3178,14 @@
           '<details><summary>' + (isDa ? "Brugervilkår &amp; god nabotone" : "Terms of Use &amp; Neighborly Conduct") + "</summary>" +
           "<p>" +
           (isDa
-            ? "Opgang er for beboere, der ønsker et venligt og respektfuldt fællesskab. Du må ikke dele chikane, kommerciel reklame/spam eller andre naboers private oplysninger uden samtykke. Hver bruger kan kun være tilknyttet én ejendom/forening. Lokale admins kan låse eller arkivere tråde for at holde tavlen rolig; låste tråde forbliver synlige med begrundelse."
-            : "Opgang is built for respectful, everyday neighborly communication. Please do not post harassment, commercial advertising/spam, or another resident's private information without their consent. Each resident account may belong to only one complex/HOA. Local Admins may lock or archive threads to keep the board calm; locked threads remain visible with a clear reason.") +
+            ? brandWordmark() + " er for beboere, der ønsker et venligt og respektfuldt fællesskab. Du må ikke dele chikane, kommerciel reklame/spam eller andre naboers private oplysninger uden samtykke. Hver bruger kan kun være tilknyttet én ejendom/forening. Lokale admins kan låse eller arkivere tråde for at holde tavlen rolig; låste tråde forbliver synlige med begrundelse."
+            : brandWordmark() + " is built for respectful, everyday neighborly communication. Please do not post harassment, commercial advertising/spam, or another resident's private information without their consent. Each resident account may belong to only one complex/HOA. Local Admins may lock or archive threads to keep the board calm; locked threads remain visible with a clear reason.") +
           "</p></details>" +
           '<details><summary>' + (isDa ? "Ansvarsfraskrivelse &amp; nødsituationer" : "Disclaimer &amp; Emergency Notice") + "</summary>" +
           "<p>" +
           (isDa
-            ? "Opgang er en uafhængig, beboerdrevet opslagstavle og fungerer ikke som nødkald eller officiel ejendomsadministration. Ved akutte nødsituationer (brand, gaslæk, sprængt vandrør) skal du altid ringe 112 eller kontakte ejendommens døgnvagt under fanen Ressourcer. Lån, gratis ting og nabotjenester aftales direkte mellem naboer på eget ansvar."
-            : "Opgang is an independent, resident-led noticeboard and is not an emergency dispatch service or official landlord/property-management channel. For urgent emergencies (fire, gas leaks, burst pipes), always call local emergency services (911 / 112) or your building's emergency contact listed under Resources. Borrowed items, giveaways, and favors are arranged directly between neighbors at their own discretion.") +
+            ? brandWordmark() + " er en uafhængig, beboerdrevet opslagstavle og fungerer ikke som nødkald eller officiel ejendomsadministration. Ved akutte nødsituationer (brand, gaslæk, sprængt vandrør) skal du altid ringe 112 eller kontakte ejendommens døgnvagt under fanen Ressourcer. Lån, gratis ting og nabotjenester aftales direkte mellem naboer på eget ansvar."
+            : brandWordmark() + " is an independent, resident-led noticeboard and is not an emergency dispatch service or official landlord/property-management channel. For urgent emergencies (fire, gas leaks, burst pipes), always call local emergency services (911 / 112) or your building's emergency contact listed under Resources. Borrowed items, giveaways, and favors are arranged directly between neighbors at their own discretion.") +
           "</p></details>" +
           '<details><summary>' + (isDa ? "Kontakt &amp; dataansvarlig" : "Contact &amp; Data Requests") + "</summary>" +
           "<p>" +
@@ -3190,10 +3208,10 @@
           : "https://opgang.app";
         var addrs = ensureComplexAddresses(cx).map(function (a) { return a.address; }).join(", ");
         var msg = isDa
-          ? "Hej naboer! Vi har fået en rolig, beboerdrevet opslagstavle på Opgang til " +
+          ? "Hej naboer! Vi har fået en rolig, beboerdrevet opslagstavle på OPGANG til " +
             cx.name + " (" + addrs + ") — til hurtige beskeder, lån af værktøj, gratis ting og nabohjælp uden larmende gruppechats.\n\n" +
             "Åbn " + appUrl + " og brug foreningskoden: " + cx.inviteCode
-          : "Hi neighbors! We set up a calm, resident-led noticeboard on Opgang for " +
+          : "Hi neighbors! We set up a calm, resident-led noticeboard on OPGANG for " +
             cx.name + " (" + addrs + ") — great for quick heads-ups, borrowing tools, free stuff, and neighborly favors without noisy group chats.\n\n" +
             "Visit " + appUrl + " and join with invite code: " + cx.inviteCode;
 
@@ -3220,7 +3238,7 @@
         document.getElementById("inspectModalBody").innerHTML =
           '<div class="poster-sheet">' +
           '<div style="display:inline-flex;align-items:center;gap:8px;background:#0f172a;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;">' +
-          appIcon(22) + " Opgang" +
+          appIcon(22) + " " + brandWordmark() +
           "</div>" +
           "<h1>" + (isDa ? "Hej naboer! Kom med på vores opslagstavle" : "Say hello to your neighbors!") + "</h1>" +
           '<p style="margin:4px 0 12px;font-size:15px;color:#334155;"><strong>' + esc(cx.name) + "</strong><br/>" +
@@ -3246,7 +3264,7 @@
           '<p style="margin:14px 0 0;font-size:11.5px;color:#64748b;">' +
           (isDa
             ? "Tip: Tilføj siden til din hjemmeskærm som app — ingen download fra App Store nødvendig."
-            : "Tip: Tap \"Add to Home Screen\" in your browser to keep Opgang handy like an app.") +
+            : "Tip: Tap \"Add to Home Screen\" in your browser to keep " + brandWordmark() + " handy like an app.") +
           "</p>" +
           "</div>" +
           '<div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">' +
@@ -3393,7 +3411,7 @@
 
         html +=
           '<div class="pitch-hero" style="margin-top:8px;">' +
-          "<h2>" + appIcon(24) + " " + (isDa ? "Velkommen til Opgang" : "Welcome to Opgang") + "</h2>" +
+          "<h2>" + appIcon(24) + " " + (isDa ? "Velkommen til " : "Welcome to ") + brandWordmark() + "</h2>" +
           "<p>" +
           (isDa
             ? "Din rolige, beboerdrevne opslagstavle til opgangen, ejendommen eller grundejerforeningen. Log ind med e-mailbekræftelse, opret dig i din ejendom, eller start en ny opgang med opsætningsguiden."
