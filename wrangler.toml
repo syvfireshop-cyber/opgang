@@ -11,7 +11,7 @@ EMAIL_FROM = "Opgang <noreply@opgang.app>"
 [[d1_databases]]
 binding = "DB"
 database_name = "opgang-db-prod"
-database_id = "REPLACE_WITH_YOUR_PROD_D1_DATABASE_ID"
+database_id = "1dc13cc4-b7a5-469c-994e-06fac036bbb1"
 
 # Test / Preview environment (test branch -> test site + opgang-db-test)
 [env.preview.vars]
@@ -22,4 +22,4 @@ EMAIL_FROM = "Opgang Test <noreply@opgang.app>"
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "opgang-db-test"
-database_id = "REPLACE_WITH_YOUR_TEST_D1_DATABASE_ID"
+database_id = "c444e925-3ca0-4847-938f-fb19705c421c"
