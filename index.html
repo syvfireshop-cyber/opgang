@@ -1996,7 +1996,7 @@
         }
         var isDa = state.lang === "da";
         state.formOpenedAt = Date.now();
-        document.getElementById("postModalTitle").textContent = isDa ? "Tilføj ressource (arkiveres aldrig)" : "Add Resource (Never Archived)";
+        document.getElementById("postModalTitle").textContent = isDa ? "Tilføj ressource" : "Add Resource";
         document.getElementById("postModalBody").innerHTML =
           '<form onsubmit="submitNewResource(event)">' +
           '<input type="text" name="website_url" class="hp-trap" tabindex="-1" autocomplete="off" />' +
@@ -2183,6 +2183,16 @@
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
+      function disablePostsByDeletedUser(userId) {
+        (state.posts || []).forEach(function (p) {
+          if (p.authorId === userId) {
+            p.status = "disabled";
+            p.pinned = false;
+            p.statusReason = "Author account has been deleted.";
+          }
+        });
+      }
+
       window.deleteMyAccount = function () {
         var me = getCurrentUser();
         if (!me || isAppAdminEmail(me.email)) return;
@@ -2191,7 +2201,7 @@
           alert("You are the only Local Admin for " + cx.name + ". Please add another Local Admin before deleting your account.");
           return;
         }
-        if (!confirm("Delete your account for this building? If you moved, you can then create a new user for your new building.")) return;
+        if (!confirm("Delete your account for this building? Your posts will be disabled, and if you moved you can create a new user for your new building.")) return;
         if (cx && Array.isArray(cx.admins)) {
           var em = (me.email || "").toLowerCase();
           var un = (me.username || "").toLowerCase();
@@ -2199,6 +2209,7 @@
             return (a.email || "").toLowerCase() !== em && (a.username || "").toLowerCase() !== un;
           });
         }
+        disablePostsByDeletedUser(me.id);
         state.users = state.users.filter(function (u) { return u.id !== me.id; });
         state.signedOut = true;
         state.mainAdminPreview = false;
@@ -4689,10 +4700,12 @@
       };
 
       window.deleteFlaggedUser = function (userId) {
-        if (!confirm("Delete this flagged user account?")) return;
+        if (!confirm("Delete this user account and disable all of their posts?")) return;
+        disablePostsByDeletedUser(userId);
         state.users = state.users.filter(function (u) { return u.id !== userId; });
         saveState();
         openProfileModal();
+        renderAll();
       };
 
       window.exportJsonBackup = function () {

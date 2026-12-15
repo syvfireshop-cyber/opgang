@@ -59,3 +59,34 @@ export async function onRequestPost({ request, env }) {
 
   return Response.json({ id, createdAt: now }, { status: 201 });
 }
+
+// Deleting a user atomically disables all of their posts.
+export async function onRequestDelete({ request, env }) {
+  const { complexId, userId, actorUserId = "", actorEmail = "" } = await request.json();
+  if (!complexId || !userId) {
+    return Response.json({ error: "complexId and userId are required" }, { status: 400 });
+  }
+
+  const isSelf = Boolean(actorUserId && actorUserId === userId);
+  const isOwner = isAppAdminEmail(actorEmail, env);
+  const isLocalAdmin = actorEmail
+    ? Boolean(
+        await env.DB.prepare(
+          "SELECT 1 FROM complex_admins WHERE complex_id = ? AND identifier = ?"
+        ).bind(complexId, actorEmail.toLowerCase()).first()
+      )
+    : false;
+
+  if (!isSelf && !isOwner && !isLocalAdmin) {
+    return Response.json({ error: "Forbidden: Only the user themselves, Local Admin, or App Admin can delete this account." }, { status: 403 });
+  }
+
+  await env.DB.batch([
+    env.DB.prepare(
+      "UPDATE posts SET status = 'disabled', pinned = 0, status_reason = 'Author account has been deleted.' WHERE author_id = ? AND complex_id = ?"
+    ).bind(userId, complexId),
+    env.DB.prepare("DELETE FROM users WHERE id = ? AND complex_id = ?").bind(userId, complexId)
+  ]);
+
+  return Response.json({ ok: true, deletedUserId: userId, postsDisabled: true });
+}

@@ -31,6 +31,7 @@ Every non-App-Admin user can be attached to **at most 1 complex/HOA** (enforced 
 - **App Admin:** Platform administrator identified by a defined list of email addresses (`APP_ADMIN_EMAILS` in `wrangler.toml` / Cloudflare env vars; configurable for production).
 - **Testing Convention:** While in `test` mode, always ensure sample users for all three roles (**Resident**, **Local Admin**, **App Admin**) exist for the same complex so every permission level can be tested side-by-side.
 - **Siloed Building Instances (Moving Out):** Every complex instance is strictly siloed — accounts are never transferred between complexes. If a resident moves to a new building, they delete their old building account (via **Moved Out / Delete Account**, releasing their email and private unit #) and create a brand-new user account for their new building. (A sole Local Admin must add another Local Admin before deleting their account.)
+- **Deleted User Posts:** Whenever a user account is deleted (whether self-deleted after moving out or removed by a Local/App Admin), **all of that user's posts are automatically disabled** (unpinned and locked read-only with reason *"Author account has been deleted."*).
 
 ---
 
