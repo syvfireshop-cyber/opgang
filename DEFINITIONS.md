@@ -29,7 +29,7 @@ Every non-App-Admin user can be attached to **at most 1 complex/HOA** (enforced 
 - **Resident:** Verified neighbor attached to a single complex/HOA.
 - **Local Admin:** Handles every management and moderation task for their single complex/HOA. The user who creates a new complex is automatically assigned as its initial **Local Admin**.
 - **App Admin:** Platform administrator identified by a defined list of email addresses (`APP_ADMIN_EMAILS` in `wrangler.toml` / Cloudflare env vars; configurable for production).
-- **Testing Convention:** While in `test` mode, always ensure sample users for all three roles (**Resident**, **Local Admin**, **App Admin**) exist for the same complex so every permission level can be tested side-by-side.
+- **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all three roles (**Resident**, **Local Admin**, **App Admin**) exist for the same complex along with role/account switchers and preview toggles. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
 - **Siloed Building Instances (Moving Out):** Every complex instance is strictly siloed — accounts are never transferred between complexes. If a resident moves to a new building, they delete their old building account (via **Moved Out / Delete Account**, releasing their email and private unit #) and create a brand-new user account for their new building. (A sole Local Admin must add another Local Admin before deleting their account.)
 - **Deleted User Posts:** Whenever a user account is deleted (whether self-deleted after moving out or removed by a Local/App Admin), **all of that user's posts are automatically disabled** (unpinned and locked read-only with reason *"Author account has been deleted."*).
 
@@ -128,6 +128,9 @@ When opening the app while signed out, users see three entry paths (while still 
   - **Prod site** (`main` branch, `APP_ENV = "prod"`) → bound to `opgang-db-prod`.
   - **Test site** (`test` branch / preview, `APP_ENV = "test"`) → bound to `opgang-db-test`.
   - Runtime environment is exposed via `GET /api/config`.
+- **Prod vs. Test Feature Separation:**
+  - **Test (`localhost` / `file://` / `https://test.opgang.pages.dev`):** Enables seeded demo complexes/posts, auto-provisioned sample users for all 3 roles, Welcome quick-sign-in buttons, Profile **Test Roles** buttons, **Switch Active Account** dropdown, **+ Register New Neighbor** quick-switch form, **`[app admin preview]`**, **Preview PROD rules**, **`[TEST]`** header badge, and always-on EN/DA language toggle.
+  - **Production (`https://opgang.pages.dev` / custom prod domain):** Removes and disables **all** test options above (both in UI and JS handlers), starts clean with zero demo complexes or sample accounts (using an isolated `opgang_prod_v1` storage key), and ignores `?env=test` URL overrides.
 - **Language Policy:**
   - **Test environment:** Both **English (`EN`)** and **Danish (`DA`)** toggle are always available on every complex (plus a 1-click Prod rules preview).
   - **Prod — US complex (`country = "US"`):** **English only** — language toggle is hidden.

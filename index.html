@@ -777,6 +777,23 @@
       var APP_ADMIN_EMAILS = ["admin@opgang.app", "owner@opgang.app"];
       var APP_ADMIN_DOMAINS = ["@opgang.app", "@opgang.dk", "@hallway.app", "@hallway.dk"];
 
+      function isLocalOrTestHost() {
+        try {
+          if (typeof location === "undefined") return true;
+          var proto = String(location.protocol || "");
+          var host = String(location.hostname || "").toLowerCase();
+          if (proto === "file:" || !host || host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".local")) {
+            return true;
+          }
+          if (/^(?:test|staging|preview)[.-]/i.test(host)) {
+            return true;
+          }
+          return false;
+        } catch (e) {
+          return true;
+        }
+      }
+
       function detectAppEnv() {
         try {
           if (typeof window !== "undefined" && window.__OPGANG_ENV__) {
@@ -784,15 +801,11 @@
             return forced === "prod" ? "prod" : "test";
           }
           if (typeof location !== "undefined") {
+            var localOrTest = isLocalOrTestHost();
             var search = String(location.search || "");
-            if (/[?&]env=prod(?:&|$)/i.test(search)) return "prod";
-            if (/[?&]env=test(?:&|$)/i.test(search)) return "test";
-            var proto = String(location.protocol || "");
-            var host = String(location.hostname || "").toLowerCase();
-            if (proto === "file:" || !host || host === "localhost" || host === "127.0.0.1" || host.endsWith(".local")) {
-              return "test";
-            }
-            if (/^(?:test|staging|preview)[.-]/i.test(host)) {
+            if (localOrTest) {
+              if (/[?&]env=prod(?:&|$)/i.test(search)) return "prod";
+              if (/[?&]env=test(?:&|$)/i.test(search)) return "test";
               return "test";
             }
             return "prod";
@@ -803,6 +816,10 @@
 
       var runtimeAppEnv = detectAppEnv();
       var simulatedProdPreview = false;
+
+      function getStorageKey() {
+        return runtimeAppEnv === "prod" ? "opgang_prod_v1" : STORAGE_KEY;
+      }
 
       function isTestEnv() {
         return runtimeAppEnv === "test" && !simulatedProdPreview;
@@ -900,6 +917,31 @@
       function seedState() {
         var locale = detectDefaultLocale();
         var now = Date.now();
+        if (runtimeAppEnv !== "test") {
+          return {
+            version: 1,
+            lang: locale.lang,
+            viewMode: "classic",
+            activeTab: "board",
+            selectedTopic: "all",
+            activeComplexId: "",
+            activeEntrance: "ALL",
+            archiveOpen: false,
+            collapsedGroups: {},
+            collapsedPosts: {},
+            mainAdminPreview: false,
+            signedOut: true,
+            currentUserId: "",
+            formOpenedAt: now,
+            complexes: [],
+            users: [],
+            posts: [],
+            resources: [],
+            signInLogs: [],
+            unitVerifications: [],
+            emailNotifications: []
+          };
+        }
         return {
           version: 1,
           lang: locale.lang,
@@ -1388,7 +1430,7 @@
       }
 
       function ensureSampleRoleUsers(st) {
-        if (!st) return;
+        if (!st || runtimeAppEnv !== "test") return;
         if (!Array.isArray(st.users)) st.users = [];
         if (!Array.isArray(st.complexes)) st.complexes = [];
 
@@ -1466,37 +1508,48 @@
       }
 
       function loadState() {
+        var activeKey = getStorageKey();
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          var raw = localStorage.getItem(activeKey);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.complexes) && parsed.complexes.length) {
-              deduplicateComplexes(parsed);
-              ensureSampleRoleUsers(parsed);
-              return parsed;
+            if (parsed && Array.isArray(parsed.complexes)) {
+              if (runtimeAppEnv === "test") {
+                if (parsed.complexes.length) {
+                  deduplicateComplexes(parsed);
+                  ensureSampleRoleUsers(parsed);
+                  return parsed;
+                }
+              } else {
+                parsed.mainAdminPreview = false;
+                deduplicateComplexes(parsed);
+                return parsed;
+              }
             }
           }
-          for (var i = 0; i < LEGACY_KEYS.length; i++) {
-            var legacyRaw = localStorage.getItem(LEGACY_KEYS[i]);
-            if (legacyRaw) {
-              var legacy = JSON.parse(legacyRaw);
-              if (legacy && Array.isArray(legacy.complexes) && legacy.complexes.length) {
-                var base = seedState();
-                base.complexes = legacy.complexes;
-                base.posts = legacy.posts || base.posts;
-                base.users = legacy.users || base.users;
-                base.resources = legacy.resources || base.resources;
-                deduplicateComplexes(base);
-                ensureSampleRoleUsers(base);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
-                return base;
+          if (runtimeAppEnv === "test") {
+            for (var i = 0; i < LEGACY_KEYS.length; i++) {
+              var legacyRaw = localStorage.getItem(LEGACY_KEYS[i]);
+              if (legacyRaw) {
+                var legacy = JSON.parse(legacyRaw);
+                if (legacy && Array.isArray(legacy.complexes) && legacy.complexes.length) {
+                  var base = seedState();
+                  base.complexes = legacy.complexes;
+                  base.posts = legacy.posts || base.posts;
+                  base.users = legacy.users || base.users;
+                  base.resources = legacy.resources || base.resources;
+                  deduplicateComplexes(base);
+                  ensureSampleRoleUsers(base);
+                  localStorage.setItem(activeKey, JSON.stringify(base));
+                  return base;
+                }
               }
             }
           }
         } catch (e) {}
         var initial = seedState();
         deduplicateComplexes(initial);
-        ensureSampleRoleUsers(initial);
+        if (runtimeAppEnv === "test") ensureSampleRoleUsers(initial);
         saveState(initial);
         return initial;
       }
@@ -1505,7 +1558,7 @@
 
       function saveState(st) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(st || state));
+          localStorage.setItem(getStorageKey(), JSON.stringify(st || state));
         } catch (e) {}
       }
 
@@ -1547,7 +1600,7 @@
       }
 
       function isMainAdmin() {
-        if (state.mainAdminPreview) return true;
+        if (isTestEnv() && state.mainAdminPreview) return true;
         var u = getCurrentUser();
         if (!u || !u.email) return false;
         return isAppAdminEmail(u.email);
@@ -1564,7 +1617,8 @@
         }
         return (
           state.complexes.find(function (c) { return c.id === state.activeComplexId; }) ||
-          state.complexes[0]
+          state.complexes[0] ||
+          null
         );
       }
 
@@ -1635,7 +1689,16 @@
         }
 
         var cx = getCurrentComplex();
-        if (!cx) return;
+        var u = getCurrentUser();
+        var envBadge = isTestEnv() ? " [TEST]" : "";
+        if (!cx) {
+          container.innerHTML = '<div class="complex-static">No complex set up yet</div>';
+          document.getElementById("userStatusPill").textContent = (u ? "@" + u.username + (isMainAdmin() ? " · App Admin" : "") : "Guest") + envBadge;
+          document.getElementById("tab-board").textContent = t("tabBoard");
+          document.getElementById("tab-resources").textContent = t("tabResources");
+          document.getElementById("tab-pitch").textContent = t("tabPitch");
+          return;
+        }
 
         var addrs = ensureComplexAddresses(cx);
         var addrSummary = addrs.map(function (a) { return a.address; }).join(" · ");
@@ -1660,14 +1723,12 @@
             "</select>";
         }
 
-        var u = getCurrentUser();
         var roleBadge = isMainAdmin()
           ? " · App Admin"
           : isComplexAdmin(cx)
           ? " · Local Admin"
           : " · Resident";
         var verBadge = u && !u.verified ? " (Unverified)" : "";
-        var envBadge = isTestEnv() ? " [TEST]" : "";
         document.getElementById("userStatusPill").textContent = (u
           ? "@" + u.username + roleBadge + verBadge
           : "Guest") + envBadge;
@@ -1679,7 +1740,14 @@
 
       function renderBoard() {
         var cx = getCurrentComplex();
-        if (!cx) return;
+        if (!cx) {
+          document.getElementById("entranceFilterBar").innerHTML = "";
+          document.getElementById("topicFilterBar").innerHTML = "";
+          document.getElementById("boardContainer").innerHTML =
+            '<div class="notice">No complex set up yet. Open Profile or sign out to launch the New Complex Setup Wizard.</div>';
+          document.getElementById("archiveSection").innerHTML = "";
+          return;
+        }
         var cxAddresses = ensureComplexAddresses(cx);
         var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
         var entrances = cx.entrances || [];
@@ -1933,6 +2001,11 @@
 
       function renderResources() {
         var cx = getCurrentComplex();
+        if (!cx) {
+          document.getElementById("view-resources").innerHTML =
+            '<div class="notice">No complex set up yet.</div>';
+          return;
+        }
         var me = getCurrentUser();
         var admin = isComplexAdmin(cx);
         var isDa = state.lang === "da";
@@ -1992,6 +2065,10 @@
         if (!isMainAdmin() && isUserUnitBlocked(me)) {
           alert("Your shared apartment / street number must be verified by an existing household resident or App Admin before adding a resource.");
           openProfileModal();
+          return;
+        }
+        if (!getCurrentComplex()) {
+          alert("Please create or join a complex first.");
           return;
         }
         var isDa = state.lang === "da";
@@ -2317,12 +2394,16 @@
           "</div>" +
           "</div>" +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button class="btn btn-primary" onclick="openPosterModal()">&#x1F5A8;&#xFE0F; ' +
-          (isDa ? "Åbn &amp; udskriv opgangsplakat" : "Preview &amp; Print Stairwell Poster") +
-          "</button>" +
-          '<button class="btn" onclick="copyInviteMessage()">&#x1F4CB; ' +
-          (isDa ? "Kopiér invitationsbesked" : "Copy Invite Message") +
-          "</button>" +
+          (cx
+            ? '<button class="btn btn-primary" onclick="openPosterModal()">&#x1F5A8;&#xFE0F; ' +
+              (isDa ? "Åbn &amp; udskriv opgangsplakat" : "Preview &amp; Print Stairwell Poster") +
+              "</button>" +
+              '<button class="btn" onclick="copyInviteMessage()">&#x1F4CB; ' +
+              (isDa ? "Kopiér invitationsbesked" : "Copy Invite Message") +
+              "</button>"
+            : '<button class="btn btn-primary" onclick="openComplexWizard(false)">&#x2728; ' +
+              (isDa ? "Start opsætningsguide til ny opgang / forening &rarr;" : "Start New Complex Setup Wizard &rarr;") +
+              "</button>") +
           "</div>" +
           '<p style="margin:8px 0 0;font-size:12px;color:var(--muted);">' +
           (isDa ? "Link til appen: " : "App link: ") + "<strong>" + esc(appUrl) + "</strong>" +
@@ -2622,7 +2703,7 @@
             html +=
               '<form onsubmit="authSendSignInCode(event)">' +
               '<div class="field"><label>' + (isDa ? "Din e-mailadresse" : "Your Email Address") + "</label>" +
-              '<input type="email" id="authSignInEmail" required placeholder="maya@oceanpark.example" /></div>' +
+              '<input type="email" id="authSignInEmail" required placeholder="' + (isTestEnv() ? "maya@oceanpark.example" : "name@example.com") + '" /></div>' +
               '<button type="submit" class="btn btn-primary">' + (isDa ? "Send bekræftelseskode" : "Send Email Verification Code") + "</button>" +
               "</form>";
           }
@@ -2655,7 +2736,7 @@
               '<form onsubmit="authJoinComplex(event)">' +
               '<input type="text" name="hp_company" class="hp-trap" tabindex="-1" autocomplete="off" />' +
               '<div class="field"><label>' + (isDa ? "Foreningskode (Invite Code)" : "Complex / HOA Invite Code") + "</label>" +
-              '<input type="text" id="authJoinCode" value="' + esc(authState.joinInviteCode) + '" oninput="authPreviewInviteCode(this.value)" required placeholder="e.g. SANTA-90401 or STRAND-2770" />' +
+              '<input type="text" id="authJoinCode" value="' + esc(authState.joinInviteCode) + '" oninput="authPreviewInviteCode(this.value)" required placeholder="' + (isTestEnv() ? "e.g. SANTA-90401 or STRAND-2770" : "e.g. OPGANG-1260") + '" />' +
               (matchedCx
                 ? '<div style="font-size:12px;color:var(--ok);font-weight:700;margin-top:4px;">&#x2705; ' + esc(matchedCx.name) + " (" + esc(matchedCx.postalCode) + ")</div>"
                 : "") +
@@ -3082,7 +3163,9 @@
             "<strong>" + esc(createdCx ? createdCx.inviteCode : "") + "</strong>" +
             "</div>" +
             '<div class="notice notice-warn">' +
-            (isDa ? "Bekræft din e-mail for at træde ind som Lokal Admin. Demokode sendt til " : "Confirm your email to enter as Local Admin. Demo code sent to ") +
+            (isDa
+              ? (isTestEnv() ? "Bekræft din e-mail for at træde ind som Lokal Admin. Demokode sendt til " : "Bekræft din e-mail for at træde ind som Lokal Admin. Bekræftelseskode sendt til ")
+              : (isTestEnv() ? "Confirm your email to enter as Local Admin. Demo code sent to " : "Confirm your email to enter as Local Admin. Verification code sent to ")) +
             "<strong>" + esc(createdUser.email) + "</strong>: <strong>" + esc(createdUser.verifyCode) + "</strong></div>" +
             '<form onsubmit="wizardConfirmEmail(event)">' +
             '<div class="field"><label>' + (isDa ? "6-cifret bekræftelseskode" : "6-Digit Verification Code") + '</label><input type="text" id="wizVerifyCode" required placeholder="6-digit code" /></div>' +
@@ -3495,6 +3578,10 @@
           return;
         }
         var cx = getCurrentComplex();
+        if (!cx) {
+          alert("Please create or join a complex first.");
+          return;
+        }
         var cxAddresses = ensureComplexAddresses(cx);
         var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
         var topicOpts = "";
@@ -3847,18 +3934,20 @@
             "</div>" +
             "</div></div>";
 
-          // Quick-Switch Test Roles for the same complex (Resident / Local Admin / App Admin)
-          html +=
-            '<div class="field"><label>Test Roles for ' + esc(cx.name) + "</label>" +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button class="btn btn-sm ' + (currentRole === "Resident" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'resident\')">Resident</button>' +
-            '<button class="btn btn-sm ' + (currentRole === "Local Admin" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'local_admin\')">Local Admin</button>' +
-            '<button class="btn btn-sm ' + (currentRole === "App Admin" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'app_admin\')">App Admin</button>' +
-            "</div></div>";
+          // Quick-Switch Test Roles for the same complex (Test environment only)
+          if (isTestEnv() && cx) {
+            html +=
+              '<div class="field"><label>Test Roles for ' + esc(cx.name) + "</label>" +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button class="btn btn-sm ' + (currentRole === "Resident" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'resident\')">Resident</button>' +
+              '<button class="btn btn-sm ' + (currentRole === "Local Admin" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'local_admin\')">Local Admin</button>' +
+              '<button class="btn btn-sm ' + (currentRole === "App Admin" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'app_admin\')">App Admin</button>' +
+              "</div></div>";
+          }
 
           if (!me.verified) {
             html +=
-              '<div class="notice notice-warn">Demo verification code sent to ' + esc(me.email) + ": <strong>" + esc(me.verifyCode) + "</strong></div>" +
+              '<div class="notice notice-warn">' + (isTestEnv() ? "Demo verification code sent to " : "Verification code sent to ") + esc(me.email) + ": <strong>" + esc(me.verifyCode) + "</strong></div>" +
               '<form onsubmit="verifyUserEmail(event)" style="display:flex;gap:6px;margin-bottom:10px;">' +
               '<input type="text" id="verifyCodeInput" placeholder="6-digit code" required style="padding:6px 9px;border:1px solid var(--border);border-radius:8px;" />' +
               '<button type="submit" class="btn btn-sm btn-primary">Confirm Email</button>' +
@@ -3911,47 +4000,51 @@
           }
         }
 
-        // Switch or Register Resident
-        var userOpts = "";
-        state.users.forEach(function (u) {
-          var uCx = state.complexes.find(function (c) { return c.id === u.complexId; });
-          var uRole = getUserRoleLabel(u, uCx);
-          var uScope = isAppAdminEmail(u.email) ? "All Complexes" : (uCx ? uCx.name : "Unattached");
-          userOpts += '<option value="' + u.id + '"' + (me && u.id === me.id ? " selected" : "") + ">@" + esc(u.username) + " — " + esc(uRole) + " (" + esc(uScope) + ")</option>";
-        });
-        html +=
-          '<div class="field"><label>Switch Active Account (All Test Users)</label>' +
-          '<select onchange="switchUser(this.value)">' + userOpts + "</select></div>";
-
-        var cxAddrsForReg = ensureComplexAddresses(cx);
-        var regEntranceField = "";
-        if (cxAddrsForReg.length > 1) {
-          var regEntOpts = '<option value="">Not specified</option>';
-          cxAddrsForReg.forEach(function (a) {
-            regEntOpts += '<option value="' + esc(a.address) + '">' + esc(a.address) + "</option>";
+        // Switch or Quick-Register Test Resident (Test environment only)
+        if (isTestEnv()) {
+          var userOpts = "";
+          state.users.forEach(function (u) {
+            var uCx = state.complexes.find(function (c) { return c.id === u.complexId; });
+            var uRole = getUserRoleLabel(u, uCx);
+            var uScope = isAppAdminEmail(u.email) ? "All Complexes" : (uCx ? uCx.name : "Unattached");
+            userOpts += '<option value="' + u.id + '"' + (me && u.id === me.id ? " selected" : "") + ">@" + esc(u.username) + " — " + esc(uRole) + " (" + esc(uScope) + ")</option>";
           });
-          regEntranceField = '<div class="field"><label>Street (Optional — no apartment number)</label><select id="regEntrance">' + regEntOpts + "</select></div>";
-        }
+          html +=
+            '<div class="field"><label>Switch Active Account (All Test Users)</label>' +
+            '<select onchange="switchUser(this.value)">' + userOpts + "</select></div>";
 
-        html +=
-          '<details style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:700;font-size:13px;">+ Register New Neighbor (Anti-Bot + Email Verification)</summary>' +
-          '<form onsubmit="registerNewUser(event)" style="margin-top:8px;">' +
-          '<input type="text" name="hp_company" class="hp-trap" tabindex="-1" autocomplete="off" />' +
-          '<div class="field"><label>Username</label><input type="text" id="regUsername" required placeholder="e.g. sofie_2th" /></div>' +
-          '<div class="field"><label>Email</label><input type="email" id="regEmail" required placeholder="name@example.com" /></div>' +
-          regEntranceField +
-          '<div class="field"><label>Apartment / Street Number (Private — never shown to others)</label>' +
-          '<input type="text" id="regUnitNumber" placeholder="e.g. 4B, 3. tv, or House 14 (optional)" />' +
-          '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Kept strictly private. If another verified resident already uses this number, they will be notified to verify you (or the case goes to App Admin).</div>' +
-          "</div>" +
-          '<div class="field"><label>Anti-Bot Check: What is 4 + 3?</label><input type="number" id="regCaptcha" required /></div>' +
-          '<button type="submit" class="btn btn-sm btn-primary">Create Account &amp; Send Code</button>' +
-          "</form></details>";
+          var cxAddrsForReg = cx ? ensureComplexAddresses(cx) : [];
+          var regEntranceField = "";
+          if (cxAddrsForReg.length > 1) {
+            var regEntOpts = '<option value="">Not specified</option>';
+            cxAddrsForReg.forEach(function (a) {
+              regEntOpts += '<option value="' + esc(a.address) + '">' + esc(a.address) + "</option>";
+            });
+            regEntranceField = '<div class="field"><label>Street (Optional — no apartment number)</label><select id="regEntrance">' + regEntOpts + "</select></div>";
+          }
+
+          if (cx) {
+            html +=
+              '<details style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:700;font-size:13px;">+ Register New Neighbor (Anti-Bot + Email Verification)</summary>' +
+              '<form onsubmit="registerNewUser(event)" style="margin-top:8px;">' +
+              '<input type="text" name="hp_company" class="hp-trap" tabindex="-1" autocomplete="off" />' +
+              '<div class="field"><label>Username</label><input type="text" id="regUsername" required placeholder="e.g. sofie_2th" /></div>' +
+              '<div class="field"><label>Email</label><input type="email" id="regEmail" required placeholder="name@example.com" /></div>' +
+              regEntranceField +
+              '<div class="field"><label>Apartment / Street Number (Private — never shown to others)</label>' +
+              '<input type="text" id="regUnitNumber" placeholder="e.g. 4B, 3. tv, or House 14 (optional)" />' +
+              '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Kept strictly private. If another verified resident already uses this number, they will be notified to verify you (or the case goes to App Admin).</div>' +
+              "</div>" +
+              '<div class="field"><label>Anti-Bot Check: What is 4 + 3?</label><input type="number" id="regCaptcha" required /></div>' +
+              '<button type="submit" class="btn btn-sm btn-primary">Create Account &amp; Send Code</button>' +
+              "</form></details>";
+          }
+        }
 
         // 3. Create New Complex / Opgang / HOA (Guided Setup Wizard; 1 Complex per User unless App Admin)
         if (!mainAdm && me && me.complexId) {
           html +=
-            '<div class="notice">Your account is attached to <strong>' + esc(cx.name) + "</strong>. Residents and Local Admins can only belong to <strong>1 complex/HOA</strong> — sign out to create a new user &amp; complex, or use App Admin.</div>";
+            '<div class="notice">Your account is attached to <strong>' + esc(cx ? cx.name : "your complex") + "</strong>. Residents and Local Admins can only belong to <strong>1 complex/HOA</strong> — sign out to create a new user &amp; complex, or use App Admin.</div>";
         } else {
           html +=
             '<div style="margin-bottom:10px;">' +
@@ -3960,13 +4053,17 @@
         }
 
         // 4. Admin Controls
-        html += '<div class="section-divider">Admin &amp; Building Governance</div>';
-        html +=
-          '<div style="margin-bottom:10px;">' +
-          '<button class="btn btn-sm" onclick="toggleMainAdminPreview()">[app admin preview: ' + (state.mainAdminPreview ? "ON" : "OFF") + "]</button>" +
-          "</div>";
+        if (isTestEnv() || admin) {
+          html += '<div class="section-divider">Admin &amp; Building Governance</div>';
+        }
+        if (isTestEnv()) {
+          html +=
+            '<div style="margin-bottom:10px;">' +
+            '<button class="btn btn-sm" onclick="toggleMainAdminPreview()">[app admin preview: ' + (state.mainAdminPreview ? "ON" : "OFF") + "]</button>" +
+            "</div>";
+        }
 
-        if (admin) {
+        if (admin && cx) {
           // Building Topics Toggles
           var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
           html += '<div class="field"><label>Building Topics (' + esc(cx.name) + ")</label><div class='checkbox-grid'>";
@@ -4153,10 +4250,12 @@
 
         // 5. JSON Backup & Restore
         html +=
-          '<div class="section-divider">Data Backup &amp; Restore</div>' +
+          '<div class="section-divider">Data Backup' + (isTestEnv() || mainAdm ? " &amp; Restore" : "") + "</div>" +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button class="btn btn-sm" onclick="exportJsonBackup()">Export JSON Backup</button>' +
-          '<label class="btn btn-sm" style="cursor:pointer;">Import JSON <input type="file" accept="application/json" style="display:none;" onchange="importJsonBackup(event)" /></label>' +
+          (isTestEnv() || mainAdm
+            ? '<label class="btn btn-sm" style="cursor:pointer;">Import JSON <input type="file" accept="application/json" style="display:none;" onchange="importJsonBackup(event)" /></label>'
+            : "") +
           "</div>";
 
         document.getElementById("profileModalBody").innerHTML = html;
@@ -4190,6 +4289,7 @@
       window.toggleProdPreview = function () {
         if (runtimeAppEnv !== "test") return;
         simulatedProdPreview = !simulatedProdPreview;
+        if (simulatedProdPreview) state.mainAdminPreview = false;
         applyLanguagePolicy(getCurrentComplex());
         saveState();
         openProfileModal();
@@ -4197,8 +4297,10 @@
       };
 
       window.switchSampleRole = function (role) {
+        if (!isTestEnv()) return;
         ensureSampleRoleUsers(state);
         var cx = getCurrentComplex();
+        if (!cx) return;
         var target = null;
         if (role === "app_admin") {
           target = state.users.find(function (u) { return isAppAdminEmail(u.email); });
@@ -4223,6 +4325,7 @@
       };
 
       window.switchUser = function (userId) {
+        if (!isTestEnv()) return;
         var wasSignedOut = Boolean(state.signedOut);
         state.currentUserId = userId;
         state.signedOut = false;
@@ -4251,6 +4354,7 @@
 
       window.registerNewUser = function (e) {
         e.preventDefault();
+        if (!isTestEnv()) return;
         if (e.target.querySelector('[name="hp_company"]').value) return;
         var ans = Number(document.getElementById("regCaptcha").value);
         if (ans !== 7) {
@@ -4535,7 +4639,7 @@
         if (me && !isMainAdmin() && !me.complexId) {
           me.complexId = id;
         }
-        ensureSampleRoleUsers(state);
+        if (isTestEnv()) ensureSampleRoleUsers(state);
         state.activeComplexId = id;
         state.activeEntrance = "ALL";
         saveState();
@@ -4601,6 +4705,7 @@
       };
 
       window.toggleMainAdminPreview = function () {
+        if (!isTestEnv()) return;
         state.mainAdminPreview = !state.mainAdminPreview;
         if (!isMainAdmin()) {
           var me = getCurrentUser();
@@ -4747,7 +4852,7 @@
           typeof fetch === "function" &&
           typeof location !== "undefined" &&
           /^https?:$/i.test(location.protocol || "") &&
-          !/[?&]env=(?:prod|test)(?:&|$)/i.test(location.search || "")
+          !(isLocalOrTestHost() && /[?&]env=(?:prod|test)(?:&|$)/i.test(location.search || ""))
         ) {
           fetch("/api/config")
             .then(function (r) { return r.ok ? r.json() : null; })
@@ -4755,6 +4860,14 @@
               if (cfg && (cfg.appEnv === "test" || cfg.appEnv === "prod") && cfg.appEnv !== runtimeAppEnv) {
                 runtimeAppEnv = cfg.appEnv;
                 simulatedProdPreview = false;
+                if (runtimeAppEnv === "prod") {
+                  state = loadState();
+                  state.mainAdminPreview = false;
+                } else {
+                  state = loadState();
+                  ensureSampleRoleUsers(state);
+                }
+                saveState();
                 renderAll();
               }
             })
@@ -4763,7 +4876,7 @@
       } catch (err) {
         document.body.innerHTML =
           '<div style="padding:20px;font-family:sans-serif;"><h2>Opgang Recovery</h2><p>Resetting corrupted local cache...</p></div>';
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(getStorageKey());
       }
     })();
   </script>
