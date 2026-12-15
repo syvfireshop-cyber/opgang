@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS user_vouches (
 CREATE TABLE IF NOT EXISTS private_messages (
   id TEXT PRIMARY KEY,
   complex_id TEXT NOT NULL,
+  post_id TEXT NOT NULL DEFAULT '',
   from_user_id TEXT NOT NULL,
   to_user_id TEXT NOT NULL,
   context_title TEXT NOT NULL DEFAULT '',
@@ -210,3 +211,5 @@ CREATE INDEX IF NOT EXISTS idx_user_vouches_target
   ON user_vouches (complex_id, target_user_id);
 CREATE INDEX IF NOT EXISTS idx_private_messages_participants
   ON private_messages (complex_id, from_user_id, to_user_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_private_messages_post
+  ON private_messages (complex_id, post_id, created_at ASC);

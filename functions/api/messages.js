@@ -24,27 +24,37 @@ async function isVerifiedOrAdmin(env, complexId, user) {
   return Number((row && row.cnt) || 0) >= VOUCH_THRESHOLD;
 }
 
-// GET /api/messages?complexId=...&userId=...
+// GET /api/messages?complexId=...&userId=...[&postId=...]
+// Strictly returns private messages where the caller is the poster (from_user_id) or the recipient (to_user_id).
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const complexId = url.searchParams.get("complexId");
   const userId = url.searchParams.get("userId");
+  const postId = url.searchParams.get("postId");
   if (!complexId || !userId) {
     return Response.json({ error: "complexId and userId are required" }, { status: 400 });
   }
 
-  const { results } = await env.DB.prepare(
-    `SELECT * FROM private_messages
-     WHERE complex_id = ? AND (from_user_id = ? OR to_user_id = ?)
-     ORDER BY created_at ASC`
-  ).bind(complexId, userId, userId).all();
+  const sql = postId
+    ? `SELECT * FROM private_messages
+       WHERE complex_id = ? AND post_id = ? AND (from_user_id = ? OR to_user_id = ?)
+       ORDER BY created_at ASC`
+    : `SELECT * FROM private_messages
+       WHERE complex_id = ? AND (from_user_id = ? OR to_user_id = ?)
+       ORDER BY created_at ASC`;
+
+  const stmt = postId
+    ? env.DB.prepare(sql).bind(complexId, postId, userId, userId)
+    : env.DB.prepare(sql).bind(complexId, userId, userId);
+
+  const { results } = await stmt.all();
 
   return Response.json({ messages: results });
 }
 
 // POST /api/messages — Verified Residents & Admins can start a thread; recipients can reply in an existing thread.
 export async function onRequestPost({ request, env }) {
-  const { complexId, fromUserId, toUserId, contextTitle = "", body } = await request.json();
+  const { complexId, postId = "", fromUserId, toUserId, contextTitle = "", body } = await request.json();
   if (!complexId || !fromUserId || !toUserId || !String(body || "").trim()) {
     return Response.json({ error: "complexId, fromUserId, toUserId, and body are required" }, { status: 400 });
   }
@@ -88,9 +98,9 @@ export async function onRequestPost({ request, env }) {
   const id = "dm-" + crypto.randomUUID();
   const now = Date.now();
   await env.DB.prepare(
-    `INSERT INTO private_messages (id, complex_id, from_user_id, to_user_id, context_title, body, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).bind(id, complexId, fromUserId, toUserId, String(contextTitle).trim(), String(body).trim(), now).run();
+    `INSERT INTO private_messages (id, complex_id, post_id, from_user_id, to_user_id, context_title, body, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(id, complexId, String(postId || "").trim(), fromUserId, toUserId, String(contextTitle).trim(), String(body).trim(), now).run();
 
   return Response.json({ id, createdAt: now }, { status: 201 });
 }

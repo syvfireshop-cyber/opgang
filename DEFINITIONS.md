@@ -1,4 +1,4 @@
-#  Opgang — Product & Logic Definitions
+#  lOpgang — Product & Logic Definitions
 
 This document is the living source of truth for **Opgang**'s roles, rules, housing model, workflows, and conventions. Keep it updated whenever product logic changes.
 
@@ -30,7 +30,7 @@ Every non-App-Admin user can be attached to **at most 1 complex/HOA** (enforced 
 
 ### Role Definitions
 - **Resident:** Verified-email neighbor attached to a single complex/HOA. Can post, reply, add resources, vouch for other neighbors, and reply inside private message threads started by a Verified Resident or Admin.
-- **Verified Resident:** A Resident who has been vouched for (**Vouch** / *Sig god for*) by **2 distinct other neighbors** in the same complex. Displays a `✓ Verified Resident` badge and unlocks **Message Privately** directly from board posts and replies (ideal for privately sharing unit numbers, phone numbers, or pickup details).
+- **Verified Resident:** A Resident who has been vouched for (**Vouch** / *Sig god for*) by **2 distinct other neighbors** in the same complex. Displays a `✓ Verified Resident` badge and unlocks **Message Privately** directly inside board post threads (displayed in the thread, but **only visible to the poster and the recipient** — ideal for privately sharing unit numbers, phone numbers, or pickup details).
 - **Local Admin:** Handles every management and moderation task for their single complex/HOA, and starts with Verified Resident privileges. The user who creates a new complex is automatically assigned as its initial **Local Admin**.
 - **App Admin:** Platform administrator identified by a defined list of email addresses (`APP_ADMIN_EMAILS` in `wrangler.toml` / Cloudflare env vars; configurable for production).
 - **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all four roles (**Resident**, **Verified Resident**, **Local Admin**, **App Admin**) exist for the same complex along with role/account switchers and preview toggles. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
@@ -124,7 +124,7 @@ When opening the app while signed out, users see three entry paths (while still 
 
 - **Consistent Minimal Brand Icon:** Use the simple geometric Opgang doorway SVG icon (`appIcon()`, favicon, and `manifest.json`) consistently everywhere in place of generic house emojis, reflecting the app's simplicity.
 - **Topic-Colored Cards:** In Classic List view, the entire outer post card background uses the topic color (white text); in Modern Cards view, the outer topic group box uses the topic color. All **nested cards** (replies boxes, modern subcards, notices) have a **white (`#ffffff`) background**.
-- **About / Pitch:** Kept warm, inviting, and non-technical (bilingual EN/DA), including neighbor outreach tips, one-click invite message copy, a **printable stairwell/lobby poster** customized to the active complex, and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
+- **About / Pitch:** Kept warm, inviting, and non-technical (bilingual EN/DA), with the 4 feature cards under *Why neighbors love Opgang* arranged in 1 single row, neighbor outreach tips, one-click invite message copy, a **printable stairwell/lobby poster** customized to the active complex, and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
 
 ---
 
