@@ -1,0 +1,182 @@
+-- Opgang Multi-Complex SQLite Schema (Cloudflare D1)
+-- Enforces single-instance uniqueness per opgang / street address / complex name + postal code.
+
+CREATE TABLE IF NOT EXISTS complexes (
+  id TEXT PRIMARY KEY,
+  invite_code TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  normalized_name TEXT NOT NULL,
+  address TEXT NOT NULL,
+  normalized_address TEXT NOT NULL,
+  postal_code TEXT NOT NULL,
+  country TEXT NOT NULL DEFAULT 'US',
+  community_type TEXT NOT NULL DEFAULT 'complex',
+  enabled_topics_json TEXT NOT NULL DEFAULT '["general","update","free","favor","amenity"]',
+  created_by_email TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_complexes_unique_address
+  ON complexes (normalized_address, postal_code);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_complexes_unique_name
+  ON complexes (normalized_name, postal_code);
+
+CREATE TABLE IF NOT EXISTS complex_addresses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  complex_id TEXT NOT NULL,
+  address TEXT NOT NULL,
+  normalized_address TEXT NOT NULL,
+  postal_code TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT '',
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  UNIQUE(normalized_address, postal_code),
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS complex_admins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  complex_id TEXT NOT NULL,
+  identifier TEXT NOT NULL,
+  added_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE(complex_id, identifier),
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  username TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  entrance_or_street TEXT NOT NULL DEFAULT '',
+  unit_number TEXT NOT NULL DEFAULT '',
+  normalized_unit TEXT NOT NULL DEFAULT '',
+  unit_status TEXT NOT NULL DEFAULT 'none',
+  verified INTEGER NOT NULL DEFAULT 0,
+  verify_code TEXT DEFAULT '',
+  flagged INTEGER NOT NULL DEFAULT 0,
+  flag_reason TEXT DEFAULT '',
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS unit_verifications (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  street TEXT NOT NULL DEFAULT '',
+  unit_number TEXT NOT NULL,
+  normalized_unit TEXT NOT NULL,
+  applicant_user_id TEXT NOT NULL,
+  notified_user_ids_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'pending_resident',
+  reason TEXT NOT NULL DEFAULT '',
+  resolved_by TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE,
+  FOREIGN KEY (applicant_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS posts (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  entrance_or_street TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active',
+  status_reason TEXT DEFAULT '',
+  pinned INTEGER NOT NULL DEFAULT 0,
+  image_url TEXT DEFAULT '',
+  created_at INTEGER NOT NULL,
+  last_activity_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS post_revisions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id TEXT NOT NULL,
+  complex_id TEXT NOT NULL,
+  prev_title TEXT NOT NULL,
+  prev_body TEXT NOT NULL,
+  edited_at INTEGER NOT NULL,
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS replies (
+  id TEXT PRIMARY KEY,
+  post_id TEXT NOT NULL,
+  complex_id TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  flagged INTEGER NOT NULL DEFAULT 0,
+  flag_reason TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS resources (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  author_id TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL,
+  title TEXT NOT NULL,
+  contact_or_note TEXT NOT NULL,
+  flagged INTEGER NOT NULL DEFAULT 0,
+  flag_reason TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open',
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sign_in_logs (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT,
+  email TEXT NOT NULL,
+  event TEXT NOT NULL,
+  ip_country TEXT DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS email_notifications (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  post_id TEXT NOT NULL,
+  scope TEXT NOT NULL DEFAULT 'COMPLEX',
+  subject TEXT NOT NULL,
+  recipient_emails_json TEXT NOT NULL DEFAULT '[]',
+  recipient_count INTEGER NOT NULL DEFAULT 0,
+  delivery_status TEXT NOT NULL DEFAULT 'queued',
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE,
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_complex_addresses_complex
+  ON complex_addresses (complex_id, is_primary DESC, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_users_complex_unit
+  ON users (complex_id, normalized_unit);
+CREATE INDEX IF NOT EXISTS idx_unit_verifications_status
+  ON unit_verifications (complex_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_posts_complex_pinned_activity
+  ON posts (complex_id, pinned DESC, last_activity_at DESC);
+CREATE INDEX IF NOT EXISTS idx_replies_complex_post
+  ON replies (complex_id, post_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_revisions_post
+  ON post_revisions (post_id, edited_at DESC);
+CREATE INDEX IF NOT EXISTS idx_signin_logs_created
+  ON sign_in_logs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_email_notifications_complex
+  ON email_notifications (complex_id, created_at DESC);

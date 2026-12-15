@@ -1,0 +1,61 @@
+function isAppAdminEmail(email, env) {
+  const em = String(email || "").trim().toLowerCase();
+  if (!em) return false;
+  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (configured.includes(em)) return true;
+  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
+}
+
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const complexId = url.searchParams.get("complexId");
+  const actorEmail = (request.headers.get("x-actor-email") || url.searchParams.get("actorEmail") || "").trim().toLowerCase();
+  if (!complexId) return Response.json({ error: "complexId is required" }, { status: 400 });
+
+  const isOwner = isAppAdminEmail(actorEmail, env);
+  if (actorEmail && !isOwner) {
+    const u = await env.DB.prepare("SELECT complex_id FROM users WHERE LOWER(email) = ?").bind(actorEmail).first();
+    if (!u || u.complex_id !== complexId) {
+      return Response.json({ error: "Forbidden: Users can only access reports for their own complex/HOA." }, { status: 403 });
+    }
+  }
+
+  const [reportsRes, flaggedUsersRes, logsRes] = await Promise.all([
+    env.DB.prepare("SELECT * FROM reports WHERE complex_id = ? ORDER BY created_at DESC").bind(complexId).all(),
+    env.DB.prepare("SELECT id, username, email, flagged, flag_reason FROM users WHERE complex_id = ? AND flagged = 1").bind(complexId).all(),
+    isOwner
+      ? env.DB.prepare("SELECT * FROM sign_in_logs ORDER BY created_at DESC LIMIT 50").all()
+      : env.DB.prepare("SELECT * FROM sign_in_logs WHERE complex_id = ? ORDER BY created_at DESC LIMIT 50").bind(complexId).all()
+  ]);
+
+  return Response.json({
+    reports: reportsRes.results,
+    flaggedUsers: flaggedUsersRes.results,
+    signInLogs: logsRes.results
+  });
+}
+
+export async function onRequestPost({ request, env }) {
+  const { complexId, targetType, targetId, reason } = await request.json();
+  if (!complexId || !targetType || !targetId || !reason) {
+    return Response.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  const id = "rep-" + crypto.randomUUID();
+  const now = Date.now();
+
+  await env.DB.prepare(
+    "INSERT INTO reports (id, complex_id, target_type, target_id, reason, status, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?)"
+  ).bind(id, complexId, targetType, targetId, reason.trim(), now).run();
+
+  if (targetType === "user") {
+    await env.DB.prepare(
+      "UPDATE users SET flagged = 1, flag_reason = ? WHERE id = ? AND complex_id = ?"
+    ).bind(reason.trim(), targetId, complexId).run();
+  }
+
+  return Response.json({ id, createdAt: now }, { status: 201 });
+}

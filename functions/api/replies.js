@@ -1,0 +1,142 @@
+function isAppAdminEmail(email, env) {
+  const em = String(email || "").trim().toLowerCase();
+  if (!em) return false;
+  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (configured.includes(em)) return true;
+  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
+}
+
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const complexId = url.searchParams.get("complexId");
+  const postId = url.searchParams.get("postId");
+  if (!complexId || !postId) {
+    return Response.json({ error: "complexId and postId are required" }, { status: 400 });
+  }
+
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM replies WHERE complex_id = ? AND post_id = ? ORDER BY created_at ASC"
+  ).bind(complexId, postId).all();
+
+  return Response.json({ replies: results });
+}
+
+export async function onRequestPost({ request, env }) {
+  const { complexId, postId, authorId, body } = await request.json();
+  if (!complexId || !postId || !authorId || !body) {
+    return Response.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  const author = await env.DB.prepare("SELECT complex_id, email, unit_status FROM users WHERE id = ?").bind(authorId).first();
+  if (!author || (!isAppAdminEmail(author.email, env) && author.complex_id !== complexId)) {
+    return Response.json(
+      { error: "Forbidden: Residents can only reply inside their own complex/HOA." },
+      { status: 403 }
+    );
+  }
+  if (!isAppAdminEmail(author.email, env) && (author.unit_status === "pending_coresident" || author.unit_status === "escalated_admin" || author.unit_status === "rejected")) {
+    return Response.json(
+      { error: "Forbidden: Your shared apartment/street number must be verified by an existing household resident or App Admin before replying." },
+      { status: 403 }
+    );
+  }
+
+  const post = await env.DB.prepare(
+    "SELECT status FROM posts WHERE id = ? AND complex_id = ?"
+  ).bind(postId, complexId).first();
+
+  if (!post) return Response.json({ error: "Post not found" }, { status: 404 });
+  if (post.status === "disabled") {
+    return Response.json({ error: "Thread is locked by admin" }, { status: 403 });
+  }
+
+  const id = "r-" + crypto.randomUUID();
+  const now = Date.now();
+
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO replies (id, post_id, complex_id, author_id, body, flagged, flag_reason, created_at) VALUES (?, ?, ?, ?, ?, 0, '', ?)"
+    ).bind(id, postId, complexId, authorId, body.trim(), now),
+    env.DB.prepare(
+      "UPDATE posts SET last_activity_at = ?, status = CASE WHEN status = 'archived' THEN 'active' ELSE status END WHERE id = ? AND complex_id = ?"
+    ).bind(now, postId, complexId)
+  ]);
+
+  return Response.json({ id, createdAt: now }, { status: 201 });
+}
+
+async function isLocalOrAppAdmin(env, complexId, actorEmail) {
+  if (isAppAdminEmail(actorEmail, env)) return true;
+  if (!actorEmail) return false;
+  const row = await env.DB.prepare(
+    "SELECT 1 FROM complex_admins WHERE complex_id = ? AND identifier = ?"
+  ).bind(complexId, actorEmail.toLowerCase()).first();
+  return Boolean(row);
+}
+
+// Residents can flag replies; Local Admins / App Admins can clear flags.
+export async function onRequestPatch({ request, env }) {
+  const { replyId, complexId, action, actorUserId = "", actorEmail = "", reason = "" } = await request.json();
+  if (!replyId || !complexId || !action) {
+    return Response.json({ error: "replyId, complexId, and action are required" }, { status: 400 });
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT * FROM replies WHERE id = ? AND complex_id = ?"
+  ).bind(replyId, complexId).first();
+  if (!existing) return Response.json({ error: "Reply not found" }, { status: 404 });
+
+  if (action === "flag") {
+    if (actorUserId) {
+      const u = await env.DB.prepare("SELECT complex_id, email, verified FROM users WHERE id = ?").bind(actorUserId).first();
+      if (!u || (!isAppAdminEmail(u.email, env) && (u.complex_id !== complexId || !u.verified))) {
+        return Response.json({ error: "Forbidden: Verified resident of this complex required" }, { status: 403 });
+      }
+    }
+    const cleanReason = String(reason || "").trim() || "Flagged by resident";
+    const repId = "rep-" + crypto.randomUUID();
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE replies SET flagged = 1, flag_reason = ? WHERE id = ? AND complex_id = ?").bind(cleanReason, replyId, complexId),
+      env.DB.prepare(
+        "INSERT INTO reports (id, complex_id, target_type, target_id, reason, status, created_at) VALUES (?, ?, 'reply', ?, ?, 'open', ?)"
+      ).bind(repId, complexId, replyId, cleanReason, now)
+    ]);
+    return Response.json({ ok: true, flagged: true, flagReason: cleanReason });
+  }
+
+  if (action === "clear_flag") {
+    if (!(await isLocalOrAppAdmin(env, complexId, actorEmail))) {
+      return Response.json({ error: "Forbidden: Local Admin or App Admin required" }, { status: 403 });
+    }
+    await env.DB.prepare("UPDATE replies SET flagged = 0, flag_reason = '' WHERE id = ? AND complex_id = ?").bind(replyId, complexId).run();
+    return Response.json({ ok: true, flagged: false });
+  }
+
+  return Response.json({ error: "Unsupported action" }, { status: 400 });
+}
+
+// Reply author, Local Admin, or App Admin can remove a reply.
+export async function onRequestDelete({ request, env }) {
+  const { replyId, complexId, actorUserId = "", actorEmail = "" } = await request.json();
+  if (!replyId || !complexId) {
+    return Response.json({ error: "replyId and complexId are required" }, { status: 400 });
+  }
+
+  const existing = await env.DB.prepare(
+    "SELECT * FROM replies WHERE id = ? AND complex_id = ?"
+  ).bind(replyId, complexId).first();
+  if (!existing) return Response.json({ error: "Reply not found" }, { status: 404 });
+
+  const isAuthor = Boolean(actorUserId && existing.author_id === actorUserId);
+  const isAdmin = await isLocalOrAppAdmin(env, complexId, actorEmail);
+  if (!isAuthor && !isAdmin) {
+    return Response.json({ error: "Forbidden: Only the reply author, Local Admin, or App Admin can remove this reply." }, { status: 403 });
+  }
+
+  await env.DB.prepare("DELETE FROM replies WHERE id = ? AND complex_id = ?").bind(replyId, complexId).run();
+  return Response.json({ ok: true });
+}
