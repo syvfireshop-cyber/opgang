@@ -649,6 +649,62 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
+    .badge-verified {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .dm-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .dm-bubble {
+      max-width: 86%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .dm-bubble.mine {
+      align-self: flex-end;
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .dm-bubble.theirs {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .dm-meta {
+      font-size: 11px;
+      opacity: 0.78;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+    .dm-unread-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
     @media print {
       body { background: #ffffff !important; }
       body.printing-poster .app-shell,
@@ -700,7 +756,10 @@
         <button class="tab-btn" id="tab-resources" onclick="setTab('resources')" data-i18n="tabResources">Resources</button>
         <button class="tab-btn" id="tab-pitch" onclick="setTab('pitch')" data-i18n="tabPitch">About / Pitch</button>
       </div>
-      <div id="userStatusPill" style="font-size:12px;color:var(--muted);font-weight:600;"></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="dmInboxTrigger"></span>
+        <div id="userStatusPill" style="font-size:12px;color:var(--muted);font-weight:600;"></div>
+      </div>
     </div>
 
     <!-- Notification Banner for Household Co-Resident Verification & App Admin Escalations -->
@@ -772,6 +831,7 @@
       var STORAGE_KEY = "opgang_persistent_v1";
       var LEGACY_KEYS = ["opgang_state_v1", "hallway_state_v4", "hallway_state_v3", "hallway_state_v2", "hallway_state_v1"];
       var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+      var VOUCH_THRESHOLD = 2;
       var DEFAULT_BUILDING_TOPICS = ["general", "update", "free", "favor", "amenity"];
       // Defined App Admin email addresses (add real production emails here later)
       var APP_ADMIN_EMAILS = ["admin@opgang.app", "owner@opgang.app"];
@@ -929,6 +989,7 @@
             archiveOpen: false,
             collapsedGroups: {},
             collapsedPosts: {},
+            collapsedResources: {},
             mainAdminPreview: false,
             signedOut: true,
             currentUserId: "",
@@ -939,7 +1000,8 @@
             resources: [],
             signInLogs: [],
             unitVerifications: [],
-            emailNotifications: []
+            emailNotifications: [],
+            privateMessages: []
           };
         }
         return {
@@ -953,6 +1015,7 @@
           archiveOpen: false,
           collapsedGroups: {},
           collapsedPosts: {},
+          collapsedResources: {},
           mainAdminPreview: false,
           signedOut: true,
           currentUserId: locale.defaultComplexId === "cx-strand-2770" ? "u-demo-dk" : "u-demo-1",
@@ -1016,6 +1079,21 @@
               unitStatus: "verified",
               verified: true,
               verifyCode: "314159",
+              vouches: [],
+              flagged: false,
+              flagReason: ""
+            },
+            {
+              id: "u-demo-verified",
+              complexId: "cx-ocean-90401",
+              username: "claire_verified",
+              email: "claire@oceanpark.example",
+              entrance: "2410 Ocean Park Blvd",
+              unitNumber: "5C",
+              unitStatus: "verified",
+              verified: true,
+              verifyCode: "271828",
+              vouches: ["u-demo-1", "u-demo-2"],
               flagged: false,
               flagReason: ""
             },
@@ -1055,6 +1133,21 @@
               unitStatus: "verified",
               verified: true,
               verifyCode: "654321",
+              vouches: [],
+              flagged: false,
+              flagReason: ""
+            },
+            {
+              id: "u-demo-dk-verified",
+              complexId: "cx-strand-2770",
+              username: "kasper_1th",
+              email: "kasper@strand14.example",
+              entrance: "Strandvejen 14",
+              unitNumber: "1. th",
+              unitStatus: "verified",
+              verified: true,
+              verifyCode: "112233",
+              vouches: ["u-demo-dk", "u-demo-dk-res"],
               flagged: false,
               flagReason: ""
             },
@@ -1158,7 +1251,8 @@
             { id: "log-1", email: "maya@oceanpark.example", event: "Verified sign-in", complexId: "cx-ocean-90401", at: now - 3600 * 1000 * 6 }
           ],
           unitVerifications: [],
-          emailNotifications: []
+          emailNotifications: [],
+          privateMessages: []
         };
       }
 
@@ -1421,11 +1515,97 @@
         });
       }
 
+      function getUserVouches(user) {
+        if (!user || !Array.isArray(user.vouches)) return [];
+        var seen = {};
+        var list = [];
+        user.vouches.forEach(function (id) {
+          var s = String(id || "").trim();
+          if (s && !seen[s] && s !== user.id) {
+            seen[s] = true;
+            list.push(s);
+          }
+        });
+        return list;
+      }
+
+      function isVerifiedResident(user, cx) {
+        if (!user) return false;
+        if (isAppAdminEmail(user.email)) return true;
+        var targetCx = cx || (state && state.complexes ? state.complexes.find(function (c) { return c.id === user.complexId; }) : null);
+        if (targetCx && isUserLocalAdminOf(user, targetCx)) return true;
+        return getUserVouches(user).length >= VOUCH_THRESHOLD;
+      }
+
+      function canVouchFor(voucher, target, cx) {
+        if (!voucher || !target || !cx) return false;
+        if (voucher.id === target.id) return false;
+        if (!voucher.verified || (!isAppAdminEmail(voucher.email) && isUserUnitBlocked(voucher))) return false;
+        if (!isAppAdminEmail(voucher.email) && voucher.complexId !== cx.id) return false;
+        if (target.complexId !== cx.id) return false;
+        if (isVerifiedResident(target, cx)) return false;
+        return getUserVouches(target).indexOf(voucher.id) === -1;
+      }
+
+      function hasExistingDmThread(userAId, userBId, complexId) {
+        if (!userAId || !userBId) return false;
+        return (state.privateMessages || []).some(function (pm) {
+          if (complexId && pm.complexId && pm.complexId !== complexId) return false;
+          return (
+            (pm.fromUserId === userAId && pm.toUserId === userBId) ||
+            (pm.fromUserId === userBId && pm.toUserId === userAId)
+          );
+        });
+      }
+
+      function canInitiatePrivateMessage(sender, target, cx) {
+        if (!sender || !target || !cx) return false;
+        if (sender.id === target.id) return false;
+        if (!sender.verified) return false;
+        if (!isAppAdminEmail(sender.email) && isUserUnitBlocked(sender)) return false;
+        if (!isVerifiedResident(sender, cx)) return false;
+        if (!isAppAdminEmail(sender.email) && sender.complexId !== cx.id) return false;
+        if (!isAppAdminEmail(target.email) && target.complexId && target.complexId !== cx.id) return false;
+        return true;
+      }
+
+      function canSendPrivateMessage(sender, target, cx) {
+        if (canInitiatePrivateMessage(sender, target, cx)) return true;
+        if (!sender || !target || !cx || sender.id === target.id) return false;
+        if (!sender.verified || isUserUnitBlocked(sender)) return false;
+        if (sender.complexId !== cx.id) return false;
+        return hasExistingDmThread(sender.id, target.id, cx.id);
+      }
+
+      function getUserDmThreads(user, cx) {
+        if (!user) return [];
+        var mainAdm = isAppAdminEmail(user.email) || (isTestEnv() && state.mainAdminPreview);
+        var map = {};
+        (state.privateMessages || []).forEach(function (pm) {
+          if (pm.fromUserId !== user.id && pm.toUserId !== user.id) return;
+          if (!mainAdm && cx && pm.complexId && pm.complexId !== cx.id) return;
+          var otherId = pm.fromUserId === user.id ? pm.toUserId : pm.fromUserId;
+          if (!map[otherId]) {
+            map[otherId] = { otherUserId: otherId, messages: [], unreadCount: 0, lastAt: 0 };
+          }
+          map[otherId].messages.push(pm);
+          if (pm.createdAt > map[otherId].lastAt) map[otherId].lastAt = pm.createdAt;
+          var readBy = Array.isArray(pm.readBy) ? pm.readBy : [];
+          if (pm.toUserId === user.id && readBy.indexOf(user.id) === -1) {
+            map[otherId].unreadCount++;
+          }
+        });
+        return Object.keys(map)
+          .map(function (k) { return map[k]; })
+          .sort(function (a, b) { return b.lastAt - a.lastAt; });
+      }
+
       function getUserRoleLabel(user, cx) {
         if (!user) return "Resident";
         if (isAppAdminEmail(user.email)) return "App Admin";
         var targetCx = cx || (state && state.complexes ? state.complexes.find(function (c) { return c.id === user.complexId; }) : null);
         if (targetCx && isUserLocalAdminOf(user, targetCx)) return "Local Admin";
+        if (isVerifiedResident(user, targetCx)) return "Verified Resident";
         return "Resident";
       }
 
@@ -1485,7 +1665,7 @@
           }
 
           var hasCleanResident = st.users.some(function (u) {
-            return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx) && !u.flagged;
+            return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx) && !isVerifiedResident(u, cx) && !u.flagged;
           });
           if (!hasCleanResident) {
             var resEmail = "resident_" + slug + "@sample.opgang.test";
@@ -1500,6 +1680,34 @@
               unitStatus: "verified",
               verified: true,
               verifyCode: "222222",
+              vouches: [],
+              flagged: false,
+              flagReason: ""
+            });
+          }
+
+          var hasVerifiedResident = st.users.some(function (u) {
+            return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx) && isVerifiedResident(u, cx) && !u.flagged;
+          });
+          if (!hasVerifiedResident) {
+            var vEmail = "verified_" + slug + "@sample.opgang.test";
+            var vUsername = "verified_" + slug;
+            var voucherIds = st.users
+              .filter(function (u) { return u.complexId === cx.id; })
+              .slice(0, 2)
+              .map(function (u) { return u.id; });
+            while (voucherIds.length < VOUCH_THRESHOLD) voucherIds.push("u-owner-" + voucherIds.length);
+            st.users.push({
+              id: "u-sample-vres-" + cx.id,
+              complexId: cx.id,
+              username: vUsername,
+              email: vEmail,
+              entrance: primaryStreet,
+              unitNumber: "3C",
+              unitStatus: "verified",
+              verified: true,
+              verifyCode: "333333",
+              vouches: voucherIds,
               flagged: false,
               flagReason: ""
             });
@@ -1674,12 +1882,14 @@
         var container = document.getElementById("complexSelectorContainer");
         if (!container) return;
 
+        var dmTriggerEl = document.getElementById("dmInboxTrigger");
         if (state.signedOut) {
           var isDaOut = state.lang === "da";
           container.innerHTML =
             '<div class="complex-static">' +
             (isDaOut ? "Velkommen · Log ind eller opret opgang" : "Welcome · Sign in or set up your complex") +
             "</div>";
+          if (dmTriggerEl) dmTriggerEl.innerHTML = "";
           document.getElementById("userStatusPill").textContent =
             (isDaOut ? "Ikke logget ind" : "Signed out") + (isTestEnv() ? " [TEST]" : "");
           document.getElementById("tab-board").textContent = t("tabBoard");
@@ -1693,6 +1903,7 @@
         var envBadge = isTestEnv() ? " [TEST]" : "";
         if (!cx) {
           container.innerHTML = '<div class="complex-static">No complex set up yet</div>';
+          if (dmTriggerEl) dmTriggerEl.innerHTML = "";
           document.getElementById("userStatusPill").textContent = (u ? "@" + u.username + (isMainAdmin() ? " · App Admin" : "") : "Guest") + envBadge;
           document.getElementById("tab-board").textContent = t("tabBoard");
           document.getElementById("tab-resources").textContent = t("tabResources");
@@ -1727,11 +1938,29 @@
           ? " · App Admin"
           : isComplexAdmin(cx)
           ? " · Local Admin"
+          : isVerifiedResident(u, cx)
+          ? " · Verified Resident"
           : " · Resident";
         var verBadge = u && !u.verified ? " (Unverified)" : "";
         document.getElementById("userStatusPill").textContent = (u
           ? "@" + u.username + roleBadge + verBadge
           : "Guest") + envBadge;
+
+        if (dmTriggerEl) {
+          var threads = u ? getUserDmThreads(u, cx) : [];
+          var unread = threads.reduce(function (sum, th) { return sum + th.unreadCount; }, 0);
+          if (u && (isVerifiedResident(u, cx) || threads.length > 0)) {
+            var isDaDm = state.lang === "da";
+            dmTriggerEl.innerHTML =
+              '<button class="btn btn-sm" onclick="openMessagesInboxModal()" title="' +
+              (isDaDm ? "Private beskeder" : "Private Messages") + '">' +
+              "&#x2709;&#xFE0F; " + (isDaDm ? "Beskeder" : "Messages") +
+              (unread > 0 ? '<span class="dm-unread-dot">' + unread + "</span>" : "") +
+              "</button>";
+          } else {
+            dmTriggerEl.innerHTML = "";
+          }
+        }
 
         document.getElementById("tab-board").textContent = t("tabBoard");
         document.getElementById("tab-resources").textContent = t("tabResources");
@@ -1907,10 +2136,15 @@
           : ' <span class="badge" style="background:rgba(255,255,255,0.22);color:#ffffff;">&#x1F310; ' + (isDa ? "Til alle" : "For Everyone") + "</span>";
         badges += scopeBadge;
 
+        var authorVerifiedBadge =
+          author && author.id && isVerifiedResident(author, cx) && !isAppAdminEmail(author.email) && !isUserLocalAdminOf(author, cx)
+            ? ' <span class="badge badge-verified">&#x2713; ' + (isDa ? "Verificeret beboer" : "Verified Resident") + "</span>"
+            : "";
+
         var html = '<article class="' + cls + '"' + cardStyle + ">";
         html +=
           '<div class="post-meta">' +
-          "<div>" + badges + " &middot; <strong>@" + esc(author.username) + "</strong></div>" +
+          "<div>" + badges + " &middot; <strong>@" + esc(author.username) + "</strong>" + authorVerifiedBadge + "</div>" +
           '<button class="btn btn-sm" onclick="togglePostCollapse(\'' + post.id + '\')">' + (collapsed ? "+" : "&minus;") + "</button>" +
           "</div>";
 
@@ -1932,6 +2166,27 @@
           html += '<div class="post-actions">';
           if (isOP && !isDisabled) {
             html += '<button class="btn btn-sm" onclick="openEditPostModal(\'' + post.id + '\')">Edit Post</button>';
+          }
+          if (me && !isOP && author && author.id) {
+            if (canInitiatePrivateMessage(me, author, cx)) {
+              html +=
+                '<button class="btn btn-sm" onclick="openDirectMessageModal(\'' + author.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
+                (isDa ? "Privat besked" : "Message") + "</button>";
+            } else if (canSendPrivateMessage(me, author, cx)) {
+              html +=
+                '<button class="btn btn-sm" onclick="openDirectMessageModal(\'' + author.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
+                (isDa ? "Svar privat" : "Reply Privately") + "</button>";
+            }
+            if (canVouchFor(me, author, cx)) {
+              var pVouches = getUserVouches(author).length;
+              html +=
+                '<button class="btn btn-sm" onclick="vouchForUser(\'' + author.id + '\')">&#x1F91D; ' +
+                (isDa ? "Sig god for" : "Vouch") + " (" + pVouches + "/" + VOUCH_THRESHOLD + ")</button>";
+            } else if (author.complexId === cx.id && !isVerifiedResident(author, cx) && getUserVouches(author).indexOf(me.id) !== -1) {
+              html +=
+                '<span class="badge badge-verified" style="align-self:center;">&#x2713; ' +
+                (isDa ? "Sagt god for" : "Vouched") + " (" + getUserVouches(author).length + "/" + VOUCH_THRESHOLD + ")</span>";
+            }
           }
           if (me && me.verified && !isOP) {
             html += '<button class="btn btn-sm" onclick="flagPost(\'' + post.id + '\')">&#x1F6A9; Flag</button>';
@@ -1967,8 +2222,32 @@
             replies.forEach(function (r) {
               var rUser = getUserById(r.authorId);
               var isReplyAuthor = Boolean(me && me.id === r.authorId);
+              var rVerifiedBadge =
+                rUser && rUser.id && isVerifiedResident(rUser, cx) && !isAppAdminEmail(rUser.email) && !isUserLocalAdminOf(rUser, cx)
+                  ? ' <span class="badge badge-verified">&#x2713; ' + (isDa ? "Verificeret" : "Verified") + "</span>"
+                  : "";
               var replyFlagBadge = r.flagged ? ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>' : "";
               var replyActions = "";
+              if (me && !isReplyAuthor && rUser && rUser.id) {
+                if (canInitiatePrivateMessage(me, rUser, cx)) {
+                  replyActions +=
+                    '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openDirectMessageModal(\'' + rUser.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
+                    (isDa ? "Besked" : "Message") + "</button>";
+                } else if (canSendPrivateMessage(me, rUser, cx)) {
+                  replyActions +=
+                    '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openDirectMessageModal(\'' + rUser.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
+                    (isDa ? "Svar privat" : "Reply") + "</button>";
+                }
+                if (canVouchFor(me, rUser, cx)) {
+                  replyActions +=
+                    '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="vouchForUser(\'' + rUser.id + '\')">&#x1F91D; ' +
+                    (isDa ? "Sig god for" : "Vouch") + " (" + getUserVouches(rUser).length + "/" + VOUCH_THRESHOLD + ")</button>";
+                } else if (rUser.complexId === cx.id && !isVerifiedResident(rUser, cx) && getUserVouches(rUser).indexOf(me.id) !== -1) {
+                  replyActions +=
+                    '<span class="badge badge-verified" style="font-size:10px;align-self:center;">&#x2713; ' +
+                    (isDa ? "Sagt god for" : "Vouched") + " (" + getUserVouches(rUser).length + "/" + VOUCH_THRESHOLD + ")</span>";
+                }
+              }
               if (me && me.verified && !isReplyAuthor) {
                 replyActions += '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="flagReply(\'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9; Flag</button>';
               }
@@ -1980,8 +2259,8 @@
               }
               html +=
                 '<div class="reply-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
-                "<div><strong>@" + esc(rUser.username) + ":</strong> " + esc(r.body) + replyFlagBadge + "</div>" +
-                (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;">' + replyActions + "</div>" : "") +
+                "<div><strong>@" + esc(rUser.username) + "</strong>" + rVerifiedBadge + ": " + esc(r.body) + replyFlagBadge + "</div>" +
+                (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;">' + replyActions + "</div>" : "") +
                 "</div>";
             });
           }
@@ -2009,46 +2288,59 @@
         var me = getCurrentUser();
         var admin = isComplexAdmin(cx);
         var isDa = state.lang === "da";
+        if (!state.collapsedResources) state.collapsedResources = {};
         // Resources are NEVER archived — all active resources for the complex stay permanently visible
         var items = (state.resources || []).filter(function (r) { return r.complexId === cx.id; });
         var html =
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
-          '<div style="font-size:12.5px;color:var(--muted);">' +
+          '<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">' +
           (isDa
-            ? "Nyttige kontakter, håndværkere og info — beboere kan tilføje ressourcer, og de arkiveres aldrig."
-            : "Helpful building contacts, tradespeople &amp; guides — residents can add resources, and they are never archived.") +
-          "</div>" +
-          '<button class="btn btn-sm btn-primary" onclick="openResourceModal()">+ ' + (isDa ? "Tilføj ressource" : "Add Resource") + "</button>" +
+            ? "Nyttige kontakter, håndværkere og info — brug <strong>+ post</strong> i toppen for at tilføje en ressource."
+            : "Helpful building contacts, tradespeople &amp; guides — click <strong>+ post</strong> in the header to add a resource.") +
           "</div>";
 
         html += '<div class="classic-list">';
         items.forEach(function (r) {
           var isAuthor = Boolean(me && r.authorId && me.id === r.authorId);
           var author = r.authorId ? getUserById(r.authorId) : null;
-          var badges = '<span class="badge" style="background:#e0f2fe;color:#0369a1;">' + esc(r.category) + "</span>";
+          var collapsed = Boolean(state.collapsedResources[r.id]);
+          var metaLeft = author ? "<strong>@" + esc(author.username) + "</strong>" : "";
           if (r.flagged) {
-            badges += ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>';
+            metaLeft += (metaLeft ? " " : "") + '<span class="badge badge-disabled">&#x1F6A9; Flagged</span>';
           }
           html +=
-            '<div class="post-card">' +
-            '<div class="post-meta"><div>' + badges + (author ? " &middot; <strong>@" + esc(author.username) + "</strong>" : "") + "</div></div>" +
-            '<h3 class="post-title" style="cursor:default;">' + esc(r.title) + "</h3>" +
-            '<p class="post-body" style="margin-bottom:8px;">' + esc(r.contact) + "</p>" +
-            (r.flagged && admin && r.flagReason
-              ? '<div class="notice notice-warn"><strong>Flagged reason:</strong> ' + esc(r.flagReason) + "</div>"
-              : "") +
-            '<div class="post-actions">' +
-            (me && me.verified ? '<button class="btn btn-sm" onclick="flagResource(\'' + r.id + '\')">&#x1F6A9; Flag</button>' : "") +
-            (admin && r.flagged ? '<button class="btn btn-sm" onclick="clearResourceFlag(\'' + r.id + '\')">Clear Flag</button>' : "") +
-            (isAuthor || admin ? '<button class="btn btn-sm btn-danger" onclick="removeResource(\'' + r.id + '\')">Remove</button>' : "") +
-            "</div></div>";
+            '<article class="post-card">' +
+            '<div class="post-meta">' +
+            "<div>" + metaLeft + "</div>" +
+            '<button class="btn btn-sm" onclick="toggleResourceCollapse(\'' + r.id + '\')">' + (collapsed ? "+" : "&minus;") + "</button>" +
+            "</div>" +
+            '<h3 class="post-title" onclick="toggleResourceCollapse(\'' + r.id + '\')">' + esc(r.title) + "</h3>";
+          if (!collapsed) {
+            html +=
+              '<p class="post-body" style="margin-bottom:8px;">' + esc(r.contact) + "</p>" +
+              (r.flagged && admin && r.flagReason
+                ? '<div class="notice notice-warn"><strong>Flagged reason:</strong> ' + esc(r.flagReason) + "</div>"
+                : "") +
+              '<div class="post-actions">' +
+              (me && me.verified ? '<button class="btn btn-sm" onclick="flagResource(\'' + r.id + '\')">&#x1F6A9; Flag</button>' : "") +
+              (admin && r.flagged ? '<button class="btn btn-sm" onclick="clearResourceFlag(\'' + r.id + '\')">Clear Flag</button>' : "") +
+              (isAuthor || admin ? '<button class="btn btn-sm btn-danger" onclick="removeResource(\'' + r.id + '\')">Remove</button>' : "") +
+              "</div>";
+          }
+          html += "</article>";
         });
         if (!items.length) {
-          html += '<div class="notice">' + (isDa ? "Ingen ressourcer tilføjet endnu. Klik på <strong>+ Tilføj ressource</strong> for at dele en nyttig kontakt." : "No building contacts or resources listed yet. Click <strong>+ Add Resource</strong> to share a helpful contact.") + "</div>";
+          html += '<div class="notice">' + (isDa ? "Ingen ressourcer tilføjet endnu. Klik på <strong>+ post</strong> for at dele en nyttig kontakt." : "No building contacts or resources listed yet. Click <strong>+ post</strong> to share a helpful contact.") + "</div>";
         }
         html += "</div>";
         document.getElementById("view-resources").innerHTML = html;
       }
+
+      window.toggleResourceCollapse = function (resId) {
+        if (!state.collapsedResources) state.collapsedResources = {};
+        state.collapsedResources[resId] = !state.collapsedResources[resId];
+        saveState();
+        renderResources();
+      };
 
       window.openResourceModal = function () {
         if (state.signedOut) {
@@ -2077,13 +2369,6 @@
         document.getElementById("postModalBody").innerHTML =
           '<form onsubmit="submitNewResource(event)">' +
           '<input type="text" name="website_url" class="hp-trap" tabindex="-1" autocomplete="off" />' +
-          '<div class="field"><label>' + (isDa ? "Kategori" : "Category") + '</label><select id="newResCategory">' +
-          '<option value="Emergency & Building">' + (isDa ? "Ejendom & Vagt" : "Emergency & Building") + "</option>" +
-          '<option value="HOA & Board">' + (isDa ? "Bestyrelse & Forening" : "HOA & Board") + "</option>" +
-          '<option value="Local Trades & Services">' + (isDa ? "Håndværkere & Service" : "Local Trades & Services") + "</option>" +
-          '<option value="Trash & Laundry">' + (isDa ? "Affald & Vaskeri" : "Trash & Laundry") + "</option>" +
-          '<option value="Building Guides">' + (isDa ? "Husregler & Guides" : "Building Guides") + "</option>" +
-          "</select></div>" +
           '<div class="field"><label>' + (isDa ? "Titel" : "Title") + '</label><input type="text" id="newResTitle" required maxlength="120" placeholder="e.g. Reliable Local Locksmith or Recycling Schedule" /></div>' +
           '<div class="field"><label>' + (isDa ? "Kontaktinfo / Detaljer" : "Contact / Details") + '</label><textarea id="newResContact" required maxlength="1000" placeholder="Phone number, email, website, hours, or helpful notes..."></textarea></div>' +
           '<button type="submit" class="btn btn-primary">' + (isDa ? "Gem ressource" : "Add Resource") + "</button>" +
@@ -2100,7 +2385,6 @@
         }
         var me = getCurrentUser();
         var cx = getCurrentComplex();
-        var category = document.getElementById("newResCategory").value;
         var title = document.getElementById("newResTitle").value.trim();
         var contact = document.getElementById("newResContact").value.trim();
         if (!title || !contact) return;
@@ -2110,7 +2394,7 @@
           id: "res-" + now,
           complexId: cx.id,
           authorId: me.id,
-          category: category,
+          category: "",
           title: title,
           contact: contact,
           flagged: false,
@@ -2120,6 +2404,205 @@
         saveState();
         closeModal("postModal");
         renderResources();
+      };
+
+      window.vouchForUser = function (targetUserId) {
+        var me = getCurrentUser();
+        var cx = getCurrentComplex();
+        var target = state.users.find(function (u) { return u.id === targetUserId; });
+        if (!me || !cx || !target) return;
+        if (!canVouchFor(me, target, cx)) {
+          alert("Unable to vouch for this neighbor (you cannot vouch for yourself, twice for the same neighbor, or across complexes).");
+          return;
+        }
+        if (!Array.isArray(target.vouches)) target.vouches = [];
+        target.vouches.push(me.id);
+        var count = getUserVouches(target).length;
+        var upgraded = count >= VOUCH_THRESHOLD;
+        state.signInLogs.unshift({
+          id: "log-" + Date.now(),
+          email: target.email,
+          event: upgraded
+            ? "Upgraded to Verified Resident (" + count + "/" + VOUCH_THRESHOLD + " neighbor vouches; vouched by @" + me.username + ")"
+            : "Neighbor vouch received (" + count + "/" + VOUCH_THRESHOLD + ") from @" + me.username,
+          complexId: target.complexId,
+          at: Date.now()
+        });
+        saveState();
+        renderAll();
+        if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
+      };
+
+      window.openDirectMessageModal = function (targetUserId, contextPostId) {
+        if (state.signedOut) return;
+        var me = getCurrentUser();
+        var cx = getCurrentComplex();
+        var target = state.users.find(function (u) { return u.id === targetUserId; });
+        if (!me || !cx || !target) return;
+        if (!canSendPrivateMessage(me, target, cx)) {
+          alert("Only Verified Residents (2 neighbor vouches) or Local Admins can start a new private message. Once a Verified Resident messages you, you can reply in the private thread.");
+          return;
+        }
+        if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+
+        var contextPost = contextPostId
+          ? state.posts.find(function (p) { return p.id === contextPostId; })
+          : null;
+        var contextTitle = contextPost ? contextPost.title : "";
+        var isDa = state.lang === "da";
+
+        // Mark incoming messages in this thread as read
+        var markedRead = false;
+        var threadMsgs = state.privateMessages
+          .filter(function (pm) {
+            if (pm.complexId && cx.id && pm.complexId !== cx.id && !isMainAdmin()) return false;
+            return (
+              (pm.fromUserId === me.id && pm.toUserId === target.id) ||
+              (pm.fromUserId === target.id && pm.toUserId === me.id)
+            );
+          })
+          .sort(function (a, b) { return a.createdAt - b.createdAt; });
+
+        threadMsgs.forEach(function (pm) {
+          if (pm.toUserId === me.id) {
+            if (!Array.isArray(pm.readBy)) pm.readBy = [pm.fromUserId];
+            if (pm.readBy.indexOf(me.id) === -1) {
+              pm.readBy.push(me.id);
+              markedRead = true;
+            }
+          }
+        });
+        if (markedRead) {
+          saveState();
+          renderHeader();
+        }
+
+        var targetRole = getUserRoleLabel(target, cx);
+        document.getElementById("inspectModalTitle").textContent =
+          (isDa ? "Privat besked med @" : "Private Message with @") + target.username;
+
+        var html =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
+          '<span style="font-size:12px;color:var(--muted);"><strong>@' + esc(target.username) + "</strong> &middot; " + esc(targetRole) + "</span>" +
+          '<button class="btn btn-sm" onclick="openMessagesInboxModal()">&larr; ' + (isDa ? "Alle beskeder" : "All Messages") + "</button>" +
+          "</div>" +
+          '<div class="notice">' +
+          (isDa
+            ? "&#x1F512; Privat samtale mellem dig og <strong>@" + esc(target.username) + "</strong> — oplagt til at dele lejligheds-/husnummer, telefonnummer eller afhentning."
+            : "&#x1F512; Private conversation between you and <strong>@" + esc(target.username) + "</strong> — ideal for sharing your unit number, phone number, or pickup details.") +
+          "</div>";
+
+        html += '<div class="dm-thread">';
+        if (!threadMsgs.length) {
+          html +=
+            '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px 4px;">' +
+            (isDa ? "Ingen beskeder endnu. Skriv en venlig privat besked nedenfor." : "No messages yet. Send a friendly private note below.") +
+            "</div>";
+        } else {
+          threadMsgs.forEach(function (pm) {
+            var isMine = pm.fromUserId === me.id;
+            var sender = getUserById(pm.fromUserId);
+            html +=
+              '<div class="dm-bubble ' + (isMine ? "mine" : "theirs") + '">' +
+              '<div class="dm-meta">@' + esc(sender.username) + (pm.contextTitle ? " &middot; Re: " + esc(pm.contextTitle) : "") + "</div>" +
+              "<div>" + esc(pm.body) + "</div>" +
+              "</div>";
+          });
+        }
+        html += "</div>";
+
+        html +=
+          '<form onsubmit="submitDirectMessage(event, \'' + target.id + '\', \'' + esc(contextPostId || "") + '\')">' +
+          (contextTitle
+            ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Re: <strong>' + esc(contextTitle) + "</strong></div>"
+            : "") +
+          '<div class="field"><textarea id="dmBodyInput" required maxlength="1000" placeholder="' +
+          (isDa ? "Skriv en privat besked (f.eks. lejlighedsnummer eller telefon)..." : "Write a private message (e.g. unit number, phone, or pickup time)...") +
+          '" style="min-height:72px;"></textarea></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          (me.unitNumber
+            ? '<button type="button" class="btn btn-sm" onclick="insertMyUnitIntoDm()">&#x1F512; ' +
+              (isDa ? "Indsæt mit lejligheds-/husnr." : "Insert my unit #") + "</button>"
+            : "<span></span>") +
+          '<button type="submit" class="btn btn-primary">' + (isDa ? "Send privat besked" : "Send Private Message") + "</button>" +
+          "</div></form>";
+
+        document.getElementById("inspectModalBody").innerHTML = html;
+        openModal("inspectModal");
+      };
+
+      window.insertMyUnitIntoDm = function () {
+        var me = getCurrentUser();
+        var el = document.getElementById("dmBodyInput");
+        if (!me || !me.unitNumber || !el) return;
+        var snippet = (state.lang === "da" ? "Mit lejligheds-/husnr. er: " : "My unit / street # is: ") + me.unitNumber;
+        el.value = el.value ? el.value.trim() + "\n" + snippet : snippet;
+      };
+
+      window.submitDirectMessage = function (e, targetUserId, contextPostId) {
+        e.preventDefault();
+        var me = getCurrentUser();
+        var cx = getCurrentComplex();
+        var target = state.users.find(function (u) { return u.id === targetUserId; });
+        if (!me || !cx || !target || !canSendPrivateMessage(me, target, cx)) return;
+        var input = document.getElementById("dmBodyInput");
+        var body = input ? input.value.trim() : "";
+        if (!body) return;
+        var contextPost = contextPostId
+          ? state.posts.find(function (p) { return p.id === contextPostId; })
+          : null;
+        if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+        state.privateMessages.push({
+          id: "dm-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          complexId: cx.id,
+          fromUserId: me.id,
+          toUserId: target.id,
+          contextTitle: contextPost ? contextPost.title : "",
+          body: body,
+          readBy: [me.id],
+          createdAt: Date.now()
+        });
+        saveState();
+        renderHeader();
+        openDirectMessageModal(targetUserId, "");
+      };
+
+      window.openMessagesInboxModal = function () {
+        if (state.signedOut) return;
+        var me = getCurrentUser();
+        var cx = getCurrentComplex();
+        if (!me || !cx) return;
+        var isDa = state.lang === "da";
+        var threads = getUserDmThreads(me, cx);
+        document.getElementById("inspectModalTitle").textContent = isDa ? "Private beskeder" : "Private Messages";
+        var html = "";
+        if (!threads.length) {
+          html =
+            '<div class="notice">' +
+            (isVerifiedResident(me, cx)
+              ? (isDa
+                  ? "Ingen private beskeder endnu. Klik på <strong>&#x2709;&#xFE0F; Privat besked</strong> på et opslag eller svar på tavlen for at skrive privat til en nabo."
+                  : "No private messages yet. Click <strong>&#x2709;&#xFE0F; Message</strong> on any post or reply on the board to message a neighbor privately.")
+              : (isDa
+                  ? "Ingen private beskeder endnu. Når 2 naboer siger god for dig (Verificeret beboer) — eller en verificeret beboer skriver til dig — vises dine private samtaler her."
+                  : "No private messages yet. Once 2 neighbors vouch for you (Verified Resident) — or a Verified Resident messages you — your private conversations will appear here.")) +
+            "</div>";
+        } else {
+          threads.forEach(function (th) {
+            var other = getUserById(th.otherUserId);
+            var last = th.messages[th.messages.length - 1];
+            var unreadTag = th.unreadCount > 0 ? ' <span class="dm-unread-dot">' + th.unreadCount + "</span>" : "";
+            html +=
+              '<div class="notice" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              '<div><strong>@' + esc(other.username) + "</strong>" + unreadTag +
+              '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + esc(last ? last.body.slice(0, 90) : "") + "</div></div>" +
+              '<button class="btn btn-sm btn-primary" onclick="openDirectMessageModal(\'' + other.id + '\', \'\')">' +
+              (isDa ? "Åbn" : "Open") + "</button>" +
+              "</div>";
+          });
+        }
+        document.getElementById("inspectModalBody").innerHTML = html;
+        openModal("inspectModal");
       };
 
       window.flagResource = function (resId) {
@@ -2772,8 +3255,10 @@
             "</div>" +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
             '<button class="btn btn-sm" onclick="switchUser(\'u-demo-resident\')">Ocean Park: Resident</button>' +
+            '<button class="btn btn-sm" onclick="switchUser(\'u-demo-verified\')">Ocean Park: Verified Resident</button>' +
             '<button class="btn btn-sm" onclick="switchUser(\'u-demo-1\')">Ocean Park: Local Admin</button>' +
             '<button class="btn btn-sm" onclick="switchUser(\'u-demo-dk-res\')">Strandvejen DK: Resident</button>' +
+            '<button class="btn btn-sm" onclick="switchUser(\'u-demo-dk-verified\')">Strandvejen DK: Verified Resident</button>' +
             '<button class="btn btn-sm" onclick="switchUser(\'u-demo-dk\')">Strandvejen DK: Local Admin</button>' +
             '<button class="btn btn-sm btn-primary" onclick="switchUser(\'u-owner\')">App Admin (All)</button>' +
             "</div></div>";
@@ -3566,6 +4051,10 @@
           renderAll();
           return;
         }
+        if (state.activeTab === "resources") {
+          openResourceModal();
+          return;
+        }
         var me = getCurrentUser();
         if (!me || !me.verified) {
           alert("Please verify your email address in Profile before posting.");
@@ -3900,7 +4389,14 @@
         html += '<div class="section-divider">Resident Identity &amp; Verification</div>';
         if (me) {
           var myCx = state.complexes.find(function (c) { return c.id === me.complexId; });
-          var currentRole = mainAdm ? "App Admin" : admin ? "Local Admin" : "Resident";
+          var currentRole = mainAdm
+            ? "App Admin"
+            : admin
+            ? "Local Admin"
+            : isVerifiedResident(me, cx)
+            ? "Verified Resident"
+            : "Resident";
+          var myVouchCount = getUserVouches(me).length;
           var accessLabel = mainAdm
             ? "All complexes / HOAs (App Admin)"
             : myCx
@@ -3922,6 +4418,11 @@
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
             "<div>Signed in as <strong>@" + esc(me.username) + "</strong> (" + esc(me.email) + ")<br/>" +
             "Role: <strong>" + esc(currentRole) + "</strong> &middot; Access: <strong>" + accessLabel + "</strong><br/>" +
+            (currentRole === "Resident"
+              ? "Neighbor Vouches: <strong>" + myVouchCount + " / " + VOUCH_THRESHOLD + "</strong> <span style=\"font-size:11px;color:var(--muted);\">(2 neighbor vouches unlock Verified Resident &amp; starting private messages)</span><br/>"
+              : currentRole === "Verified Resident"
+              ? 'Neighbor Trust: <strong style="color:var(--ok);">&#x2713; Vouched by ' + myVouchCount + " neighbors</strong> (can message neighbors privately)<br/>"
+              : "") +
             "Email Status: " + (me.verified ? '<strong style="color:var(--ok);">Verified</strong>' : '<strong style="color:var(--warn);">Pending Email Verification</strong>') +
             (!isAppAdminEmail(me.email)
               ? "<br/>Private Apartment / Street #: <strong>" + esc(me.unitNumber || "Not set") + "</strong> &middot; " + unitStatusText +
@@ -3929,6 +4430,7 @@
               : "") +
             "</div>" +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button class="btn btn-sm" onclick="closeModal(\'profileModal\');openMessagesInboxModal()">&#x2709;&#xFE0F; Messages</button>' +
             '<button class="btn btn-sm" onclick="signOut()">Sign Out</button>' +
             (!isAppAdminEmail(me.email) ? '<button class="btn btn-sm btn-danger" onclick="deleteMyAccount()">Moved Out / Delete Account</button>' : "") +
             "</div>" +
@@ -3940,6 +4442,7 @@
               '<div class="field"><label>Test Roles for ' + esc(cx.name) + "</label>" +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               '<button class="btn btn-sm ' + (currentRole === "Resident" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'resident\')">Resident</button>' +
+              '<button class="btn btn-sm ' + (currentRole === "Verified Resident" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'verified_resident\')">Verified Resident</button>' +
               '<button class="btn btn-sm ' + (currentRole === "Local Admin" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'local_admin\')">Local Admin</button>' +
               '<button class="btn btn-sm ' + (currentRole === "App Admin" ? "btn-primary" : "") + '" onclick="switchSampleRole(\'app_admin\')">App Admin</button>' +
               "</div></div>";
@@ -4309,11 +4812,16 @@
           target = state.users.find(function (u) {
             return u.complexId === cx.id && !isAppAdminEmail(u.email) && isUserLocalAdminOf(u, cx);
           });
+        } else if (role === "verified_resident") {
+          state.mainAdminPreview = false;
+          target = state.users.find(function (u) {
+            return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx) && isVerifiedResident(u, cx) && !u.flagged;
+          });
         } else {
           state.mainAdminPreview = false;
           target =
             state.users.find(function (u) {
-              return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx) && !u.flagged;
+              return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx) && !isVerifiedResident(u, cx) && !u.flagged;
             }) ||
             state.users.find(function (u) {
               return u.complexId === cx.id && !isAppAdminEmail(u.email) && !isUserLocalAdminOf(u, cx);

@@ -1,0 +1,96 @@
+const VOUCH_THRESHOLD = 2;
+
+function isAppAdminEmail(email, env) {
+  const em = String(email || "").trim().toLowerCase();
+  if (!em) return false;
+  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (configured.includes(em)) return true;
+  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
+}
+
+async function isVerifiedOrAdmin(env, complexId, user) {
+  if (!user) return false;
+  if (isAppAdminEmail(user.email, env)) return true;
+  const adm = await env.DB.prepare(
+    "SELECT 1 FROM complex_admins WHERE complex_id = ? AND identifier = ?"
+  ).bind(complexId, String(user.email || "").toLowerCase()).first();
+  if (adm) return true;
+  const row = await env.DB.prepare(
+    "SELECT COUNT(*) AS cnt FROM user_vouches WHERE complex_id = ? AND target_user_id = ?"
+  ).bind(complexId, user.id).first();
+  return Number((row && row.cnt) || 0) >= VOUCH_THRESHOLD;
+}
+
+// GET /api/messages?complexId=...&userId=...
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const complexId = url.searchParams.get("complexId");
+  const userId = url.searchParams.get("userId");
+  if (!complexId || !userId) {
+    return Response.json({ error: "complexId and userId are required" }, { status: 400 });
+  }
+
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM private_messages
+     WHERE complex_id = ? AND (from_user_id = ? OR to_user_id = ?)
+     ORDER BY created_at ASC`
+  ).bind(complexId, userId, userId).all();
+
+  return Response.json({ messages: results });
+}
+
+// POST /api/messages — Verified Residents & Admins can start a thread; recipients can reply in an existing thread.
+export async function onRequestPost({ request, env }) {
+  const { complexId, fromUserId, toUserId, contextTitle = "", body } = await request.json();
+  if (!complexId || !fromUserId || !toUserId || !String(body || "").trim()) {
+    return Response.json({ error: "complexId, fromUserId, toUserId, and body are required" }, { status: 400 });
+  }
+  if (fromUserId === toUserId) {
+    return Response.json({ error: "Cannot send a private message to yourself." }, { status: 400 });
+  }
+
+  const sender = await env.DB.prepare(
+    "SELECT id, complex_id, email, verified, unit_status FROM users WHERE id = ?"
+  ).bind(fromUserId).first();
+  if (!sender) return Response.json({ error: "Sender not found" }, { status: 404 });
+
+  const isAppAdmin = isAppAdminEmail(sender.email, env);
+  if (!isAppAdmin) {
+    if (sender.complex_id !== complexId) {
+      return Response.json({ error: "Forbidden: Private messages are restricted to your own complex." }, { status: 403 });
+    }
+    if (!sender.verified) {
+      return Response.json({ error: "Email verification required." }, { status: 403 });
+    }
+    if (sender.unit_status === "pending_coresident" || sender.unit_status === "escalated_admin" || sender.unit_status === "rejected") {
+      return Response.json({ error: "Household verification required." }, { status: 403 });
+    }
+  }
+
+  const canStart = await isVerifiedOrAdmin(env, complexId, sender);
+  if (!canStart) {
+    const existing = await env.DB.prepare(
+      `SELECT 1 FROM private_messages
+       WHERE complex_id = ? AND ((from_user_id = ? AND to_user_id = ?) OR (from_user_id = ? AND to_user_id = ?))
+       LIMIT 1`
+    ).bind(complexId, fromUserId, toUserId, toUserId, fromUserId).first();
+    if (!existing) {
+      return Response.json(
+        { error: "Only Verified Residents (2 neighbor vouches) or Admins can start a new private message." },
+        { status: 403 }
+      );
+    }
+  }
+
+  const id = "dm-" + crypto.randomUUID();
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO private_messages (id, complex_id, from_user_id, to_user_id, context_title, body, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).bind(id, complexId, fromUserId, toUserId, String(contextTitle).trim(), String(body).trim(), now).run();
+
+  return Response.json({ id, createdAt: now }, { status: 201 });
+}

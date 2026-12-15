@@ -59,7 +59,7 @@ export async function onRequestGet({ request, env }) {
 
 // Any verified resident in the complex (or App Admin) can add a resource.
 export async function onRequestPost({ request, env }) {
-  const { complexId, authorId, category = "General", title, contactOrNote, honeypot = "" } = await request.json();
+  const { complexId, authorId, category = "", title, contactOrNote, honeypot = "" } = await request.json();
   if (honeypot) return Response.json({ error: "Rejected" }, { status: 400 });
   if (!complexId || !authorId || !title || !contactOrNote) {
     return Response.json({ error: "complexId, authorId, title, and contactOrNote are required" }, { status: 400 });

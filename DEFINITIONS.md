@@ -8,28 +8,32 @@ This document is the living source of truth for **Opgang**'s roles, rules, housi
 
 Every non-App-Admin user can be attached to **at most 1 complex/HOA** (enforced by unique email per user). Only an **App Admin** can access all complexes.
 
-| Capability | Resident | Local Admin | App Admin |
-| --- | :---: | :---: | :---: |
-| Scope | 1 attached complex | 1 attached complex | All complexes |
-| Read board, resources, pitch | Own complex | Own complex | All complexes |
-| Create / edit / remove own posts & replies | Yes (once verified) | Yes | Yes |
-| Flag posts, replies & resources | Yes | Yes | Yes |
-| Add / remove own resources | Yes | Yes | Yes |
-| Set private apartment / street # & verify co-residents | Yes | Yes | N/A |
-| Pin / disable / archive / remove any post or reply in complex | No | Yes | Yes |
-| Clear flags & remove any resource in complex | No | Yes | Yes |
-| Add / remove buildings & street addresses on complex | No | Yes | Yes |
-| Toggle enabled topics for complex | No | Yes | Yes |
-| Add / remove Local Admins for complex | No | Yes | Yes |
-| Inspect flagged residents & complex sign-in audit log | No | Own complex only | All complexes |
-| Switch between complexes & create additional complexes | No | No | Yes |
-| Review & approve/reject escalated household verifications | No | No | Yes |
+| Capability | Resident | Verified Resident | Local Admin | App Admin |
+| --- | :---: | :---: | :---: | :---: |
+| Scope | 1 attached complex | 1 attached complex | 1 attached complex | All complexes |
+| Read board, resources, pitch | Own complex | Own complex | Own complex | All complexes |
+| Create / edit / remove own posts & replies | Yes (once verified) | Yes | Yes | Yes |
+| Flag posts, replies & resources | Yes | Yes | Yes | Yes |
+| Add / remove own resources (via `+ post`) | Yes | Yes | Yes | Yes |
+| Vouch for another neighbor in complex | Yes | Yes | Yes | Yes |
+| Start private messages from board posts/replies | No | **Yes** | Yes | Yes |
+| Reply to received private messages | Yes | Yes | Yes | Yes |
+| Set private apartment / street # & verify co-residents | Yes | Yes | Yes | N/A |
+| Pin / disable / archive / remove any post or reply in complex | No | No | Yes | Yes |
+| Clear flags & remove any resource in complex | No | No | Yes | Yes |
+| Add / remove buildings & street addresses on complex | No | No | Yes | Yes |
+| Toggle enabled topics for complex | No | No | Yes | Yes |
+| Add / remove Local Admins for complex | No | No | Yes | Yes |
+| Inspect flagged residents & complex sign-in audit log | No | No | Own complex only | All complexes |
+| Switch between complexes & create additional complexes | No | No | No | Yes |
+| Review & approve/reject escalated household verifications | No | No | No | Yes |
 
 ### Role Definitions
-- **Resident:** Verified neighbor attached to a single complex/HOA.
-- **Local Admin:** Handles every management and moderation task for their single complex/HOA. The user who creates a new complex is automatically assigned as its initial **Local Admin**.
+- **Resident:** Verified-email neighbor attached to a single complex/HOA. Can post, reply, add resources, vouch for other neighbors, and reply inside private message threads started by a Verified Resident or Admin.
+- **Verified Resident:** A Resident who has been vouched for (**Vouch** / *Sig god for*) by **2 distinct other neighbors** in the same complex. Displays a `✓ Verified Resident` badge and unlocks **Message Privately** directly from board posts and replies (ideal for privately sharing unit numbers, phone numbers, or pickup details).
+- **Local Admin:** Handles every management and moderation task for their single complex/HOA, and starts with Verified Resident privileges. The user who creates a new complex is automatically assigned as its initial **Local Admin**.
 - **App Admin:** Platform administrator identified by a defined list of email addresses (`APP_ADMIN_EMAILS` in `wrangler.toml` / Cloudflare env vars; configurable for production).
-- **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all three roles (**Resident**, **Local Admin**, **App Admin**) exist for the same complex along with role/account switchers and preview toggles. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
+- **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all four roles (**Resident**, **Verified Resident**, **Local Admin**, **App Admin**) exist for the same complex along with role/account switchers and preview toggles. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
 - **Siloed Building Instances (Moving Out):** Every complex instance is strictly siloed — accounts are never transferred between complexes. If a resident moves to a new building, they delete their old building account (via **Moved Out / Delete Account**, releasing their email and private unit #) and create a brand-new user account for their new building. (A sole Local Admin must add another Local Admin before deleting their account.)
 - **Deleted User Posts:** Whenever a user account is deleted (whether self-deleted after moving out or removed by a Local/App Admin), **all of that user's posts are automatically disabled** (unpinned and locked read-only with reason *"Author account has been deleted."*).
 
@@ -108,7 +112,9 @@ When opening the app while signed out, users see three entry paths (while still 
 
 ## 6. Resources
 
-- **Resident-Contributed:** Any verified resident (as well as Local Admin / App Admin) can add resources (contacts, tradespeople, guides, HOA info).
+- **Resident-Contributed via `+ post`:** Any verified resident (as well as Verified Resident / Local Admin / App Admin) can add resources (contacts, tradespeople, guides, HOA info) using the header **`+ post`** button while on the **Resources** tab (no separate Add Resource button).
+- **Simple & Category-Free:** Resources have only a **Title** and **Contact / Details** (no categories).
+- **Collapsible Cards:** Each resource card can be collapsed or expanded (clicking the title or `+`/`−`), matching the board's calm layout.
 - **Flag & Remove:** Resources can be **flagged** by residents and **removed** by the author, Local Admin, or App Admin — identical to posts.
 - **Never Archived:** Resources stay permanently active and are **never** auto-archived or manually archived.
 

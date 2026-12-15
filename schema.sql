@@ -122,13 +122,39 @@ CREATE TABLE IF NOT EXISTS resources (
   id TEXT PRIMARY KEY,
   complex_id TEXT NOT NULL,
   author_id TEXT NOT NULL DEFAULT '',
-  category TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '',
   title TEXT NOT NULL,
   contact_or_note TEXT NOT NULL,
   flagged INTEGER NOT NULL DEFAULT 0,
   flag_reason TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL,
   FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS user_vouches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  complex_id TEXT NOT NULL,
+  voucher_user_id TEXT NOT NULL,
+  target_user_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  UNIQUE(voucher_user_id, target_user_id),
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE,
+  FOREIGN KEY (voucher_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS private_messages (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  from_user_id TEXT NOT NULL,
+  to_user_id TEXT NOT NULL,
+  context_title TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  read_at INTEGER,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE,
+  FOREIGN KEY (from_user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (to_user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS reports (
@@ -180,3 +206,7 @@ CREATE INDEX IF NOT EXISTS idx_signin_logs_created
   ON sign_in_logs (created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_email_notifications_complex
   ON email_notifications (complex_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_user_vouches_target
+  ON user_vouches (complex_id, target_user_id);
+CREATE INDEX IF NOT EXISTS idx_private_messages_participants
+  ON private_messages (complex_id, from_user_id, to_user_id, created_at ASC);
