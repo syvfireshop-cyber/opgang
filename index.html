@@ -745,7 +745,7 @@
 
       <div class="complex-select-wrap" id="complexSelectorContainer"></div>
 
-      <button class="btn btn-primary" onclick="openPostModal()">+ post</button>
+      <button class="btn btn-primary" id="newPostBtn" onclick="openPostModal()">+ post</button>
       <button class="btn" onclick="openProfileModal()" title="Profile, Settings & Admin">&#x1F6E1;&#xFE0F;</button>
     </header>
 
@@ -919,6 +919,7 @@
           tabBoard: "Board",
           tabResources: "Resources",
           tabPitch: "About / Pitch",
+          postBtn: "+ post",
           allTopics: "All",
           allEntrances: "All streets",
           archiveTitle: "Archived & Inactive Posts",
@@ -936,6 +937,7 @@
           tabBoard: "Opslagstavle",
           tabResources: "Ressourcer",
           tabPitch: "Om Opgang",
+          postBtn: "+ Opret",
           allTopics: "Alle",
           allEntrances: "Alle gader",
           archiveTitle: "Arkiverede & inaktive opslag",
@@ -1882,6 +1884,9 @@
         var container = document.getElementById("complexSelectorContainer");
         if (!container) return;
 
+        var postBtnEl = document.getElementById("newPostBtn");
+        if (postBtnEl) postBtnEl.textContent = t("postBtn");
+
         var dmTriggerEl = document.getElementById("dmInboxTrigger");
         if (state.signedOut) {
           var isDaOut = state.lang === "da";
@@ -2035,7 +2040,12 @@
 
         var boardEl = document.getElementById("boardContainer");
         if (!filtered.length) {
-          boardEl.innerHTML = '<div class="notice">No active posts in this topic yet. Click <strong>+ post</strong> to start one.</div>';
+          boardEl.innerHTML =
+            '<div class="notice">' +
+            (state.lang === "da"
+              ? "Ingen aktive opslag i dette emne endnu. Klik på <strong>+ Opret</strong> for at starte et."
+              : "No active posts in this topic yet. Click <strong>+ post</strong> to start one.") +
+            "</div>";
         } else if (state.viewMode === "modern") {
           var groupsHtml = '<div class="modern-groups">';
           ALL_TOPICS.forEach(function (tp) {
@@ -2294,7 +2304,7 @@
         var html =
           '<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">' +
           (isDa
-            ? "Nyttige kontakter, håndværkere og info — brug <strong>+ post</strong> i toppen for at tilføje en ressource."
+            ? "Nyttige kontakter, håndværkere og info — brug <strong>+ Opret</strong> i toppen for at tilføje en ressource."
             : "Helpful building contacts, tradespeople &amp; guides — click <strong>+ post</strong> in the header to add a resource.") +
           "</div>";
 
@@ -2329,7 +2339,7 @@
           html += "</article>";
         });
         if (!items.length) {
-          html += '<div class="notice">' + (isDa ? "Ingen ressourcer tilføjet endnu. Klik på <strong>+ post</strong> for at dele en nyttig kontakt." : "No building contacts or resources listed yet. Click <strong>+ post</strong> to share a helpful contact.") + "</div>";
+          html += '<div class="notice">' + (isDa ? "Ingen ressourcer tilføjet endnu. Klik på <strong>+ Opret</strong> for at dele en nyttig kontakt." : "No building contacts or resources listed yet. Click <strong>+ post</strong> to share a helpful contact.") + "</div>";
         }
         html += "</div>";
         document.getElementById("view-resources").innerHTML = html;
@@ -4093,17 +4103,17 @@
             "</select></div>";
         }
         state.formOpenedAt = Date.now();
-        document.getElementById("postModalTitle").textContent = "Create New Post";
+        document.getElementById("postModalTitle").textContent = isDaPost ? "Opret nyt opslag" : "Create New Post";
         document.getElementById("postModalBody").innerHTML =
           '<form onsubmit="submitNewPost(event)">' +
           '<input type="text" name="website_url" class="hp-trap" tabindex="-1" autocomplete="off" />' +
-          '<div class="field"><label>Topic</label><select id="newPostTopic" onchange="updatePostEmailPreview()">' + topicOpts + "</select></div>" +
+          '<div class="field"><label>' + (isDaPost ? "Emne" : "Topic") + '</label><select id="newPostTopic" onchange="updatePostEmailPreview()">' + topicOpts + "</select></div>" +
           entranceFieldHtml +
           '<div id="headsUpEmailPreview"></div>' +
-          '<div class="field"><label>Title</label><input type="text" id="newPostTitle" required maxlength="120" placeholder="Short, clear headline" /></div>' +
-          '<div class="field"><label>Details</label><textarea id="newPostBody" required maxlength="2000" placeholder="Share context with your neighbors..."></textarea></div>' +
-          '<div class="field"><label>Optional Photo</label><input type="file" id="newPostImage" accept="image/*" /></div>' +
-          '<button type="submit" class="btn btn-primary">Publish Post</button>' +
+          '<div class="field"><label>' + (isDaPost ? "Titel" : "Title") + '</label><input type="text" id="newPostTitle" required maxlength="120" placeholder="' + (isDaPost ? "Kort, tydelig overskrift" : "Short, clear headline") + '" /></div>' +
+          '<div class="field"><label>' + (isDaPost ? "Detaljer" : "Details") + '</label><textarea id="newPostBody" required maxlength="2000" placeholder="' + (isDaPost ? "Del beskeden med dine naboer..." : "Share context with your neighbors...") + '"></textarea></div>' +
+          '<div class="field"><label>' + (isDaPost ? "Valgfrit billede" : "Optional Photo") + '</label><input type="file" id="newPostImage" accept="image/*" /></div>' +
+          '<button type="submit" class="btn btn-primary">' + (isDaPost ? "Opret" : "Publish Post") + "</button>" +
           "</form>";
         updatePostEmailPreview();
         openModal("postModal");
