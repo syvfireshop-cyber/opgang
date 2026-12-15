@@ -931,7 +931,7 @@
           disabledBanner: "Thread locked by admin",
           pitchTitle: "Welcome to Opgang — a calmer way to stay in touch with your neighbors",
           pitchBody:
-            "In Danish, an opgang is the shared stairwell and front doorway where neighbors cross paths every day. In English, it also winks at OP gang — neighbors looking out for one another. Opgang brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
+            "In Danish, an opgang is the shared stairwell and front doorway where neighbors cross paths every day. Opgang brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
         },
         da: {
           tabBoard: "Opslagstavle",
@@ -2822,20 +2822,20 @@
             : "Designed to feel as warm and low-key as a friendly hello in the hallway.") +
           "</p>" +
           '<div class="pitch-grid">' +
-          '<div class="pitch-feature"><strong>&#x1F91D; ' + (isDa ? "Ét fælles sted for jeres hjem" : "One shared home for your building") + "</strong>" +
+          '<div class="pitch-feature"><strong>&#x1F91D; ' + (isDa ? "Ét fælles sted for jeres fællesskab" : "One shared home for your community") + "</strong>" +
           (isDa
             ? "Alle i opgangen, ejendommen eller grundejerforeningen samles på én tavle — ingen forvirrende dubletter eller glemte chatgrupper."
             : "Everyone in your building, stairwell, or HOA gathers on one shared board — no competing groups or lost group-chat messages.") +
           "</div>" +
-          '<div class="pitch-feature"><strong>&#x2709;&#xFE0F; ' + (isDa ? "Vigtige beskeder når frem" : "Helpful alerts, never noisy") + "</strong>" +
+          '<div class="pitch-feature"><strong>&#x2709;&#xFE0F; ' + (isDa ? "Vigtige beskeder når frem" : "Helpful updates, never noisy") + "</strong>" +
           (isDa
             ? "Orienteringer (Heads-Ups) kan sende en venlig e-mail til hele foreningen eller kun din opgang/gade. Ældre opslag rydder automatisk op i sig selv efter 7 dage."
             : "Important Heads-Ups can email just your building/street or the whole complex. Older notes tuck neatly into the archive after 7 days so the board stays calm and fresh.") +
           "</div>" +
           '<div class="pitch-feature"><strong>&#x1F512; ' + (isDa ? "Privatliv og tryghed først" : "Private &amp; neighbor-verified") + "</strong>" +
           (isDa
-            ? "Ingen reklamer, ingen algoritmer. Dit lejligheds- eller husnummer holdes helt privat og vises aldrig til andre beboere."
-            : "No ads, no algorithms, no commercial spam. Your apartment or house number stays strictly private and is never shown to other neighbors.") +
+            ? "Ingen reklamer, ingen algoritmer. Dit lejligheds- eller husnummer vises som standard ikke til andre — du deler det kun, hvis du selv vælger at sende det i en privat besked til en nabo."
+            : "No ads, no algorithms, no commercial spam. Your apartment or house number is not shown to others by default — you only share it if you choose to send it in a private message to a neighbor.") +
           "</div>" +
           '<div class="pitch-feature"><strong>&#x1F331; ' + (isDa ? "Drevet af naboer" : "Run by the people who live here") + "</strong>" +
           (isDa
@@ -2915,8 +2915,8 @@
           '<details open><summary>' + (isDa ? "Privatliv &amp; GDPR-beskyttelse" : "Privacy &amp; Data Protection (GDPR-Friendly)") + "</summary>" +
           "<p>" +
           (isDa
-            ? "Vi gemmer kun det mest nødvendige: dit valgte brugernavn, din e-mailadresse, hvilken ejendom/gade du tilhører samt de opslag og svar, du selv deler. Hvis du tilføjer dit lejligheds- eller husnummer, holdes det strengt privat — det vises aldrig til andre beboere og bruges udelukkende til at bekræfte husstande med flere brugere. E-mails fra Orienteringer (Heads-Ups) sendes via BCC, så naboers e-mailadresser ikke deles. Vi sælger aldrig data og viser ingen reklamer. Du kan til enhver tid eksportere eller få slettet dine oplysninger."
-            : "We store only the essentials: your chosen username, email address, complex/street membership, and the posts or replies you choose to publish. If you add an apartment or street number, it is kept strictly private — never displayed to other residents and used solely to verify shared households. Heads-Up notification emails are sent via BCC so neighbors' email addresses stay private. We never sell data or run tracking ads, and you can export or request deletion of your data at any time.") +
+            ? "Vi gemmer kun det mest nødvendige: dit valgte brugernavn, din e-mailadresse, hvilken ejendom/gade du tilhører samt de opslag og svar, du selv deler. Hvis du tilføjer dit lejligheds- eller husnummer, vises det som standard ikke til andre beboere — det bruges til at bekræfte husstande med flere brugere og deles kun, hvis du selv vælger at sende det i en privat besked. E-mails fra Orienteringer (Heads-Ups) sendes via BCC, så naboers e-mailadresser ikke deles. Vi sælger aldrig data og viser ingen reklamer. Du kan til enhver tid eksportere eller få slettet dine oplysninger."
+            : "We store only the essentials: your chosen username, email address, complex/street membership, and the posts or replies you choose to publish. If you add an apartment or street number, it is not shown to other residents by default — it is used to verify shared households and is only shared if you choose to send it in a private message. Heads-Up notification emails are sent via BCC so neighbors' email addresses stay private. We never sell data or run tracking ads, and you can export or request deletion of your data at any time.") +
           "</p></details>" +
           '<details><summary>' + (isDa ? "Brugervilkår &amp; god nabotone" : "Terms of Use &amp; Neighborly Conduct") + "</summary>" +
           "<p>" +
@@ -3237,7 +3237,7 @@
               '<div class="field"><label>' + (isDa ? "Brugernavn" : "Username") + '</label><input type="text" id="authJoinUsername" required placeholder="e.g. sofie_2th" /></div>' +
               '<div class="field"><label>Email</label><input type="email" id="authJoinEmail" required placeholder="name@example.com" /></div>' +
               streetField +
-              '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (valgfrit — vises aldrig til andre)" : "Private Apartment / Street Number (Optional — never shown to others)") + "</label>" +
+              '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (valgfrit — vises som standard ikke til andre)" : "Private Apartment / Street Number (Optional — per default not shown to others)") + "</label>" +
               '<input type="text" id="authJoinUnit" placeholder="e.g. 4B or 3. tv" /></div>' +
               '<div class="field"><label>' + (isDa ? "Anti-bot tjek: Hvad er 4 + 3?" : "Anti-Bot Check: What is 4 + 3?") + '</label><input type="number" id="authJoinCaptcha" required /></div>' +
               '<button type="submit" class="btn btn-primary">' + (isDa ? "Opret bruger &amp; send kode" : "Create Account &amp; Send Code") + "</button>" +
@@ -3641,7 +3641,7 @@
             '<form onsubmit="wizardFinish(event)">' +
             '<div class="field"><label>' + (isDa ? "Brugernavn" : "Username") + '</label><input type="text" id="wizUsername" value="' + esc(wiz.username) + '" required placeholder="e.g. maja_2tv" /></div>' +
             '<div class="field"><label>Email</label><input type="email" id="wizEmail" value="' + esc(wiz.email) + '" required placeholder="name@example.com" /></div>' +
-            '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (valgfrit — vises aldrig til andre)" : "Private Apartment / Street Number (Optional — never shown to others)") + "</label>" +
+            '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (valgfrit — vises som standard ikke til andre)" : "Private Apartment / Street Number (Optional — per default not shown to others)") + "</label>" +
             '<input type="text" id="wizUnitNumber" value="' + esc(wiz.unitNumber) + '" placeholder="e.g. 2. tv or 4B" /></div>' +
             '<div class="field"><label>' + (isDa ? "Anti-bot tjek: Hvad er 4 + 3?" : "Anti-Bot Check: What is 4 + 3?") + '</label><input type="number" id="wizCaptcha" required /></div>' +
             '<div class="wizard-footer">' +
@@ -4436,7 +4436,7 @@
             "Email Status: " + (me.verified ? '<strong style="color:var(--ok);">Verified</strong>' : '<strong style="color:var(--warn);">Pending Email Verification</strong>') +
             (!isAppAdminEmail(me.email)
               ? "<br/>Private Apartment / Street #: <strong>" + esc(me.unitNumber || "Not set") + "</strong> &middot; " + unitStatusText +
-                ' <span style="font-size:11px;color:var(--muted);">(private — never shown to others)</span>'
+                ' <span style="font-size:11px;color:var(--muted);">(private — per default not shown to others)</span>'
               : "") +
             "</div>" +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
@@ -4544,9 +4544,9 @@
               '<div class="field"><label>Username</label><input type="text" id="regUsername" required placeholder="e.g. sofie_2th" /></div>' +
               '<div class="field"><label>Email</label><input type="email" id="regEmail" required placeholder="name@example.com" /></div>' +
               regEntranceField +
-              '<div class="field"><label>Apartment / Street Number (Private — never shown to others)</label>' +
+              '<div class="field"><label>Apartment / Street Number (Optional — per default not shown to others)</label>' +
               '<input type="text" id="regUnitNumber" placeholder="e.g. 4B, 3. tv, or House 14 (optional)" />' +
-              '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Kept strictly private. If another verified resident already uses this number, they will be notified to verify you (or the case goes to App Admin).</div>' +
+              '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Per default not shown to others (only shared if you choose to send it in a private message). If another verified resident already uses this number, they will be notified to verify you (or the case goes to App Admin).</div>' +
               "</div>" +
               '<div class="field"><label>Anti-Bot Check: What is 4 + 3?</label><input type="number" id="regCaptcha" required /></div>' +
               '<button type="submit" class="btn btn-sm btn-primary">Create Account &amp; Send Code</button>' +

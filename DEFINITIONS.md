@@ -74,7 +74,7 @@ When opening the app while signed out, users see three entry paths (while still 
 
 ## 4. Private Apartment / Street Number & Co-Resident Verification
 
-- **Optional & Strictly Private:** Residents may add their apartment number or house/street number (during signup or later in Profile). It is **never displayed** to other residents on posts, replies, headers, or public lists.
+- **Optional & Private by Default:** Residents may add their apartment number or house/street number (during signup or later in Profile). Per default it is **not shown** to other residents on posts, replies, headers, or public lists — it is only shared if the resident explicitly chooses to send it in a private message.
 - **Shared Households Allowed (When Verified):** Multiple residents may share the same apartment/street number once verified.
 - **Verification & Escalation Flow:**
   1. If no verified resident in that complex/street holds the normalized number, the claim is verified immediately.
