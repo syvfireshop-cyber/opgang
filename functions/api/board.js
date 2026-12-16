@@ -104,6 +104,7 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const requestedComplexId = url.searchParams.get("complexId");
   const inviteCode = (url.searchParams.get("inviteCode") || "").trim().toUpperCase();
+  const addressQuery = (url.searchParams.get("addressQuery") || "").trim();
   const actorEmail = getActorEmail(request, url);
   const isOwner = isAppAdminEmail(actorEmail, env);
 
@@ -117,6 +118,27 @@ export async function onRequestGet({ request, env }) {
       "SELECT id, complex_id, address, postal_code, label, is_primary, created_at FROM complex_addresses WHERE complex_id = ? ORDER BY is_primary DESC, created_at ASC"
     ).bind(cx.id).all();
     return Response.json({ complexes: [{ ...cx, addresses: addrs }] });
+  }
+
+  // Street-address lookup lets an unattached resident find their complex without knowing an invite code
+  if (addressQuery && !isOwner) {
+    const qLike = `%${addressQuery.toLowerCase()}%`;
+    const { results: matchedComplexes } = await env.DB.prepare(
+      `SELECT DISTINCT c.id, c.invite_code, c.name, c.address, c.postal_code, c.country, c.community_type, c.enabled_topics_json, c.created_at
+       FROM complexes c
+       LEFT JOIN complex_addresses a ON a.complex_id = c.id
+       WHERE LOWER(c.address) LIKE ? OR LOWER(c.name) LIKE ? OR LOWER(c.postal_code) LIKE ? OR LOWER(COALESCE(a.address, '')) LIKE ?
+       LIMIT 10`
+    ).bind(qLike, qLike, qLike, qLike).all();
+
+    const complexesWithAddrs = [];
+    for (const cx of matchedComplexes || []) {
+      const { results: addrs } = await env.DB.prepare(
+        "SELECT id, complex_id, address, postal_code, label, is_primary, created_at FROM complex_addresses WHERE complex_id = ? ORDER BY is_primary DESC, created_at ASC"
+      ).bind(cx.id).all();
+      complexesWithAddrs.push({ ...cx, addresses: addrs });
+    }
+    return Response.json({ complexes: complexesWithAddrs });
   }
 
   let allowedComplexId = requestedComplexId;

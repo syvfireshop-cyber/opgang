@@ -1,7 +1,7 @@
 {
   "name": "OPGANG — Resident-Led Community Board",
   "short_name": "OPGANG",
-  "description": "Calm, resident-led noticeboard for apartment stairwells (opgange) and HOAs.",
+  "description": "Calm, resident-led noticeboard for apartment entrances (opgange) and HOAs.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f5f7",

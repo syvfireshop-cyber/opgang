@@ -1,4 +1,4 @@
-#  lOpgang — Product & Logic Definitions
+# Opgang — Product & Logic Definitions
 
 This document is the living source of truth for **Opgang**'s roles, rules, housing model, workflows, and conventions. Keep it updated whenever product logic changes.
 
@@ -30,7 +30,7 @@ Every non-App-Admin user can be attached to **at most 1 complex/HOA** (enforced 
 
 ### Role Definitions
 - **Resident:** Verified-email neighbor attached to a single complex/HOA. Can post, reply, add resources, vouch for other neighbors, and reply inside private message threads started by a Verified Resident or Admin.
-- **Verified Resident:** A Resident who has been vouched for (**Vouch** / *Sig god for*) by **2 distinct other neighbors** in the same complex. Displays a `✓ Verified Resident` badge and unlocks **Message Privately** directly inside board post threads (displayed in the thread, but **only visible to the poster and the recipient** — ideal for privately sharing unit numbers, phone numbers, or pickup details).
+- **Verified Resident:** A Resident who has been vouched for (**Vouch** / *Sig god for*) by **2 distinct other neighbors** in the same complex. Displays a `✓ Verified Resident` badge and unlocks **Message Privately** directly inside board post threads (displayed in the thread, but **only visible to the poster and the recipient** — ideal for privately sharing unit numbers, phone numbers, or pickup details). All private messages are handled inside board threads; replying to a private message always produces a private reply marked **`🔒 Private Reply`** and restricted to sender and recipient.
 - **Local Admin:** Handles every management and moderation task for their single complex/HOA, and starts with Verified Resident privileges. The user who creates a new complex is automatically assigned as its initial **Local Admin**.
 - **App Admin:** Platform administrator identified by a defined list of email addresses (`APP_ADMIN_EMAILS` in `wrangler.toml` / Cloudflare env vars; configurable for production).
 - **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all four roles (**Resident**, **Verified Resident**, **Local Admin**, **App Admin**) exist for the same complex along with role/account switchers and preview toggles. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
@@ -45,7 +45,7 @@ Every non-App-Admin user can be attached to **at most 1 complex/HOA** (enforced 
 We only need to know whether a complex/organisation spans **one** or **more than one** main street address:
 - **Single-address (`single_building`):** 1 main street address (e.g. 1 building / 1 *opgang*, with 1 street name and 1 street number).
   - **No location dropdown** is shown when filtering the board, joining, or creating posts.
-- **Multi-address (`multi_address`):** Spans more than 1 main street address (e.g. multi-building complex or street-grouped HOA).
+- **Multi-address (`multi_address` / Multi Address Complex / HOA):** Spans more than 1 main street address (e.g. multi-building complex or street-grouped HOA).
   - Shows building/street filter and post audience selector.
 
 ### Street Address & Uniqueness Rules
@@ -63,11 +63,11 @@ We only need to know whether a complex/organisation spans **one** or **more than
 
 When opening the app while signed out, users see a clean login screen (with **Board**, **Resources**, **About**, and **`+ post`** hidden) offering three entry paths:
 1. **Sign In (Email Verification):** Enter email → receive 6-digit verification code → confirm to sign in to the user's attached complex.
-2. **Create User (Join Existing Complex):** Enter complex invite code + username + email + optional private apartment/street # + anti-bot check → confirm 6-digit email code → join as **Resident**.
+2. **Create User (Join Existing Complex):** Search by **street address / postal code** (or optionally enter a complex invite code) to locate the complex + username + email + optional private apartment/street # + anti-bot check → confirm 6-digit email code → join as **Resident**.
 3. **Create User & Complex (Setup Wizard):**
-   - **Step 1:** Choose country/location (`DK` or `US`), organisation type (single address vs. multiple addresses), and postal code.
+   - **Step 1:** Choose country/location (`DK` or `US`), organisation type (`Single Building` vs. `Multi Address Complex / HOA`), and postal code.
    - **Step 2:** Enter main street address(es) (no apartment numbers) and confirm or edit the auto-defaulted organisation name.
-   - **Step 3:** Select relevant topics from the predefined topic list (at least 1 required).
+   - **Step 3:** Select relevant topics from the predefined topic list (**General** is always included and cannot be excluded).
    - **Step 4 & 5:** Create the creator's account (automatically **Local Admin**) and verify email via 6-digit code.
 
 ---
@@ -89,12 +89,13 @@ When opening the app while signed out, users see a clean login screen (with **Bo
 
 ### Predefined Topics
 `General` (`general`), `Heads-Ups` (`update`), `Free & Borrow` (`free`), `Favors & Pets` (`favor`), `Amenities` (`amenity`), `Storage` (`storage`), `Recs & Appliances` (`recs`).
-- Local Admins can enable/disable topics per complex (at least 1 must remain enabled).
+- **`General` is mandatory** and cannot be excluded or disabled.
+- Local Admins can enable/disable optional topics per complex under **Admin → Topics**.
+- **Active Post Protection:** A topic cannot be disabled/removed while it still has active posts — the admin must first choose either **Move active posts to General** or **Archive active posts**.
 
 ### Audience Scope
-- **Single-address complex:** No location dropdown; all posts are for everyone (`For Everyone` / `Til alle`).
-- **Multi-address complex:** OP selects either **Everyone (Entire Complex)** or **Restricted to: \<Building / Street\>**.
-- Every post displays a clear badge showing whether it is **For Everyone** or **Restricted to: \<Location\>**.
+- **Single-address complex:** No location dropdown and no restriction/scope badge shown on posts (the building only has 1 address).
+- **Multi-address complex:** OP selects either **Everyone (Entire Complex)** or **Restricted to: \<Building / Street\>**, and every post displays a clear scope badge showing whether it is **For Everyone** or **Restricted to: \<Location\>**.
 
 ### Heads-Ups Email Notifications
 - Any post published in **Heads-Ups** (`topic = "update"`) triggers an email notification to all other verified residents (not unit-blocked) matching the OP's selected scope:
@@ -123,9 +124,12 @@ When opening the app while signed out, users see a clean login screen (with **Bo
 ## 7. Visual, Pitch & Legal Conventions
 
 - **Consistent Minimal Brand Icon & Wordmark:** Use the simple geometric OPGANG doorway SVG icon (`appIcon()`, favicon, and `manifest.json`) together with the all-uppercase rune-inspired `Skranji` wordmark (`.opgang-wordmark`) consistently everywhere the **OPGANG** name is shown.
-- **Topic-Colored Cards:** In Classic List view, the entire outer post card background uses the topic color (white text); in Modern Cards view, the outer topic group box uses the topic color. All **nested cards** (replies boxes, modern subcards, notices) have a **white (`#ffffff`) background**.
-- **Navigation & Admin Tabs:** Once signed in, **About** (DA: *Om*) lives in the top header alongside **`+ post`** / **`+ Opret`**, while **Board** and **Resources** sit in the sub-bar. In the Profile modal, Admin governance is organized into three tabs: **Addresses, Admins & Topics**, **Posts (`N`)** (flagged posts/replies/resources count + Heads-Up log), and **Users (`N`)** (flagged residents + escalated household verification cases count + audit log).
-- **About:** Kept warm, inviting, and non-technical (bilingual EN/DA), with the 4 feature cards under *Why neighbors love OPGANG* arranged in 1 single row, neighbor outreach tips, one-click invite message copy, a **printable stairwell/lobby poster** customized to the active complex, and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
+- **Consistent Minimal Brand Icon & Wordmark:** Use the simple geometric OPGANG doorway SVG icon (`appIcon()`, favicon, and `manifest.json`) together with the all-uppercase rune-inspired `Skranji` wordmark (`.opgang-wordmark`) consistently everywhere the **OPGANG** name is shown. Inside the app header, **OPGANG** is merged directly with the active complex name, wrapping naturally so the full complex name remains readable even on narrow mobile/iPhone viewports.
+- **View Styles (`1px` borders):**
+  - **Classic List (Default):** Simple, squarish cards (`5px` radius, `1px` border) with toned-down, desaturated topic colors on the outer post card and white (`#ffffff`) nested reply/notice cards.
+  - **Modern Cards:** Edgy (`6px`/`5px` radius) glassy cards (`rgba` translucency + `backdrop-filter: blur(12px)`) where the topic-colored `1px` border shade fades softly inward into the white card content.
+- **Navigation & Admin Tab:** Once signed in, the top bar holds the merged **OPGANG · \<Complex\>** brand on the left and **`+ post`** / **`+ Opret`** plus Profile (`🛡️`) on the right. The sub-bar holds **Board**, **Resources**, **About** (*Om*), and (for Local/App Admins only) **Admin (`N`)**. User-specific preferences and verification remain in the **Profile** modal, while all admin governance lives exclusively under the top-level **Admin** tab across four sub-tabs: **Addresses & Admins**, **Topics**, **Posts (`N`)** (flagged posts/replies/resources count + Heads-Up log), and **Users (`N`)** (flagged residents + escalated household verification cases count + audit log).
+- **About:** Kept warm, inviting, and non-technical (bilingual EN/DA), using the English term **Entrance** (*Opgang*), with the 4 feature cards under *Why neighbors love OPGANG* arranged in 1 single row, neighbor outreach tips, one-click invite message copy, a **printable entrance/lobby poster** customized to the active complex, and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
 
 ---
 

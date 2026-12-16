@@ -50,14 +50,64 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(244, 245, 247, 0.94);
+      background: rgba(244, 245, 247, 0.95);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       padding: 8px 0 10px;
       border-bottom: 1px solid var(--border);
       flex-wrap: nowrap;
+    }
+    .brand-merged {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .brand-merged-main {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      cursor: pointer;
+    }
+    .brand-complex-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.94);
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .brand-complex-select {
+      max-width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .brand-complex-select option {
+      color: var(--text);
+      background: #ffffff;
+    }
+    .topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .brand-btn {
       display: inline-flex;
@@ -167,9 +217,14 @@
     }
     .admin-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 12px;
+    }
+    @media (max-width: 560px) {
+      .admin-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
     .admin-tab-btn {
       border: 1px solid var(--border);
@@ -243,23 +298,26 @@
       color: #fff;
     }
 
-    /* Classic List View */
+    /* Classic Default View — Simple, Squarish & Muted */
     .classic-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
     .post-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 5px;
       padding: 12px 14px;
       overflow: hidden;
       word-wrap: break-word;
+      box-shadow: none;
     }
     .post-card:not(.topic-colored):nth-child(even) { background: #fafbfc; }
     .post-card.topic-colored {
       color: #ffffff;
+      border-radius: 5px;
+      border-width: 1px;
     }
     .post-card.topic-colored .post-meta {
       color: rgba(255, 255, 255, 0.92);
@@ -276,7 +334,8 @@
     .post-card.topic-colored .replies-box {
       background: #ffffff;
       color: var(--text);
-      border-color: rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 4px;
     }
     .post-card.topic-colored .notice {
       background: #ffffff;
@@ -290,19 +349,23 @@
       opacity: 0.8;
     }
 
-    /* Modern Cards Grouped View */
+    /* Modern Edgy Glassy Cards View — Border Shade Fading Into White Card Content */
     .modern-groups {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
     .modern-group-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      position: relative;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      padding: 13px;
       overflow: hidden;
-      color: #ffffff;
+      color: var(--text);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     .modern-group-header {
       display: flex;
@@ -310,9 +373,9 @@
       justify-content: space-between;
       cursor: pointer;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       margin-bottom: 10px;
-      color: #ffffff;
+      color: var(--text);
     }
     .modern-group-posts {
       display: flex;
@@ -321,9 +384,11 @@
     }
     .modern-subcard {
       border: 1px solid rgba(15, 23, 42, 0.12);
-      border-radius: 12px;
+      border-radius: 5px;
       padding: 12px;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: var(--text);
       overflow: hidden;
     }
@@ -389,7 +454,7 @@
       padding: 10px;
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 6px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -418,7 +483,7 @@
     .archive-section {
       margin-top: 22px;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 6px;
       background: var(--surface);
       padding: 12px 14px;
     }
@@ -698,8 +763,8 @@
       margin-top: 4px;
     }
     .radio-card {
-      border: 2px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 10px 12px;
       cursor: pointer;
       background: #ffffff;
@@ -834,30 +899,33 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Single-Row Sticky Header -->
+    <!-- Sticky Header: Merged OPGANG + Full Complex Name -->
     <header class="topbar">
-      <button class="brand-btn" onclick="setTab('pitch')" title="About OPGANG">
-        <svg class="opgang-icon" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="16" fill="#0f172a"/>
-          <path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>
-        </svg>
-        <span class="opgang-wordmark">OPGANG</span>
-      </button>
+      <div class="brand-merged" id="complexSelectorContainer">
+        <div class="brand-merged-main" onclick="setTab('pitch')" title="About OPGANG">
+          <svg class="opgang-icon" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#0f172a"/>
+            <path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>
+          </svg>
+          <span class="opgang-wordmark">OPGANG</span>
+        </div>
+      </div>
 
-      <div class="complex-select-wrap" id="complexSelectorContainer"></div>
-
-      <button class="btn tab-btn" id="tab-pitch" onclick="setTab('pitch')" data-i18n="tabPitch">About</button>
-      <button class="btn btn-primary" id="newPostBtn" onclick="openPostModal()">+ post</button>
-      <button class="btn" id="profileBtn" onclick="openProfileModal()" title="Profile, Settings & Admin">&#x1F6E1;&#xFE0F;</button>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="newPostBtn" onclick="openPostModal()">+ post</button>
+        <button class="btn" id="profileBtn" onclick="openProfileModal()" title="Profile &amp; Settings">&#x1F6E1;&#xFE0F;</button>
+      </div>
     </header>
 
-    <!-- Sub Navigation -->
+    <!-- Sub Navigation Tabs -->
     <div class="subbar">
       <div class="tabs" id="subbarTabs">
         <button class="tab-btn active" id="tab-board" onclick="setTab('board')" data-i18n="tabBoard">Board</button>
         <button class="tab-btn" id="tab-resources" onclick="setTab('resources')" data-i18n="tabResources">Resources</button>
+        <button class="tab-btn" id="tab-pitch" onclick="setTab('pitch')" data-i18n="tabPitch">About</button>
+        <button class="tab-btn" id="tab-admin" onclick="setTab('admin')" style="display:none;">Admin</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="dmInboxTrigger"></span>
@@ -881,6 +949,7 @@
 
     <main id="view-resources" style="display:none;"></main>
     <main id="view-pitch" style="display:none;"></main>
+    <main id="view-admin" style="display:none;"></main>
   </div>
 
   <!-- Create / Edit Post Modal -->
@@ -1008,14 +1077,58 @@
       }
 
       var ALL_TOPICS = [
-        { id: "general", color: "#475569", en: "General", da: "Generelt" },
-        { id: "update", color: "#0284c7", en: "Heads-Ups", da: "Orientering" },
-        { id: "free", color: "#16a34a", en: "Free & Borrow", da: "Gratis & Lån" },
-        { id: "favor", color: "#d97706", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
-        { id: "amenity", color: "#7c3aed", en: "Amenities", da: "Faciliteter" },
-        { id: "storage", color: "#0d9488", en: "Storage", da: "Kælder & Opbevaring" },
-        { id: "recs", color: "#db2777", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
+        { id: "general", color: "#475569", classicColor: "#5a6370", rgb: "71, 85, 105", en: "General", da: "Generelt" },
+        { id: "update", color: "#0284c7", classicColor: "#486e88", rgb: "2, 132, 199", en: "Heads-Ups", da: "Orientering" },
+        { id: "free", color: "#16a34a", classicColor: "#4b745a", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
+        { id: "favor", color: "#d97706", classicColor: "#8f6f47", rgb: "217, 119, 6", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
+        { id: "amenity", color: "#7c3aed", classicColor: "#695d84", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
+        { id: "storage", color: "#0d9488", classicColor: "#487570", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
+        { id: "recs", color: "#db2777", classicColor: "#88586c", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
       ];
+
+      function ensureComplexTopics(cx) {
+        if (!cx) return DEFAULT_BUILDING_TOPICS.slice();
+        var list = Array.isArray(cx.enabledTopics) ? cx.enabledTopics.slice() : DEFAULT_BUILDING_TOPICS.slice();
+        if (list.indexOf("general") === -1) list.unshift("general");
+        cx.enabledTopics = list;
+        return list;
+      }
+
+      function getActivePostsByTopic(cx, topicId) {
+        if (!cx) return [];
+        return (state.posts || []).filter(function (p) {
+          return p.complexId === cx.id && p.topic === topicId && !isPostArchived(p) && p.status !== "disabled";
+        });
+      }
+
+      function getAdminIssueCounts(cx) {
+        if (!cx) return { postIssues: 0, userIssues: 0, totalIssues: 0 };
+        var mainAdm = isMainAdmin();
+        var flaggedResources = (state.resources || []).filter(function (r) {
+          return r.flagged && (mainAdm || r.complexId === cx.id);
+        });
+        var flaggedPosts = (state.posts || []).filter(function (p) {
+          return p.flagged && (mainAdm || p.complexId === cx.id);
+        });
+        var flaggedRepliesCount = 0;
+        (state.posts || []).forEach(function (p) {
+          if (!mainAdm && p.complexId !== cx.id) return;
+          (p.replies || []).forEach(function (r) {
+            if (r.flagged) flaggedRepliesCount++;
+          });
+        });
+        var flaggedUsersCount = (state.users || []).filter(function (u) {
+          return u.flagged && (mainAdm || u.complexId === cx.id);
+        }).length;
+        var casesCount = mainAdm
+          ? (state.unitVerifications || []).filter(function (uv) {
+              return uv.status === "escalated_admin" || uv.status === "pending_resident";
+            }).length
+          : 0;
+        var postIssues = flaggedResources.length + flaggedPosts.length + flaggedRepliesCount;
+        var userIssues = flaggedUsersCount + casesCount;
+        return { postIssues: postIssues, userIssues: userIssues, totalIssues: postIssues + userIssues };
+      }
 
       var I18N = {
         en: {
@@ -1034,7 +1147,7 @@
           disabledBanner: "Thread locked by admin",
           pitchTitle: "Welcome to OPGANG — a calmer way to stay in touch with your neighbors",
           pitchBody:
-            "In Danish, an opgang is the shared stairwell and front doorway where neighbors cross paths every day. OPGANG brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
+            "In Danish, an opgang is the shared entrance and front doorway where neighbors cross paths every day. OPGANG brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
         },
         da: {
           tabBoard: "Opslagstavle",
@@ -1999,19 +2112,27 @@
         var postBtnEl = document.getElementById("newPostBtn");
         var profileBtnEl = document.getElementById("profileBtn");
         var aboutBtnEl = document.getElementById("tab-pitch");
+        var adminTabEl = document.getElementById("tab-admin");
         var subbarTabsEl = document.getElementById("subbarTabs");
         if (postBtnEl) postBtnEl.textContent = t("postBtn");
 
         var dmTriggerEl = document.getElementById("dmInboxTrigger");
+        var brandLogoHtml =
+          '<div class="brand-merged-main" onclick="setTab(\'pitch\')" title="About OPGANG">' +
+          appIcon(22) +
+          ' <span class="opgang-wordmark">OPGANG</span>';
+
         if (state.signedOut) {
           var isDaOut = state.lang === "da";
           container.innerHTML =
-            '<div class="complex-static">' +
-            (isDaOut ? "Velkommen · Log ind eller opret opgang" : "Welcome · Sign in or set up your complex") +
-            "</div>";
+            brandLogoHtml +
+            '<span class="brand-complex-name">&middot; ' +
+            (isDaOut ? "Velkommen" : "Welcome") +
+            "</span></div>";
           if (postBtnEl) postBtnEl.style.display = "none";
           if (profileBtnEl) profileBtnEl.style.display = "none";
           if (aboutBtnEl) aboutBtnEl.style.display = "none";
+          if (adminTabEl) adminTabEl.style.display = "none";
           if (subbarTabsEl) subbarTabsEl.style.display = "none";
           if (dmTriggerEl) dmTriggerEl.innerHTML = "";
           document.getElementById("userStatusPill").textContent =
@@ -2031,7 +2152,12 @@
         var u = getCurrentUser();
         var envBadge = isTestEnv() ? " [TEST]" : "";
         if (!cx) {
-          container.innerHTML = '<div class="complex-static">No complex set up yet</div>';
+          container.innerHTML =
+            brandLogoHtml +
+            '<span class="brand-complex-name">&middot; ' +
+            (state.lang === "da" ? "Ingen opgang endnu" : "No complex set up yet") +
+            "</span></div>";
+          if (adminTabEl) adminTabEl.style.display = isMainAdmin() ? "inline-block" : "none";
           if (dmTriggerEl) dmTriggerEl.innerHTML = "";
           document.getElementById("userStatusPill").textContent = (u ? "@" + u.username + (isMainAdmin() ? " · App Admin" : "") : "Guest") + envBadge;
           document.getElementById("tab-board").textContent = t("tabBoard");
@@ -2044,21 +2170,20 @@
         var addrSummary = addrs.map(function (a) { return a.address; }).join(" · ");
         var canSwitchAll = isMainAdmin() && state.complexes.length > 1;
         if (!canSwitchAll) {
-          var streetCountTag = addrs.length > 1 ? " · " + addrs.length + " streets" : "";
           container.innerHTML =
-            '<div class="complex-static" title="' + esc(cx.name + " · " + addrSummary) + '">' +
-            esc(cx.name) + " (" + esc(cx.inviteCode) + streetCountTag + ")" +
-            "</div>";
+            brandLogoHtml +
+            '<span class="brand-complex-name complex-static" title="' + esc(cx.name + " · " + cx.inviteCode + " · " + addrSummary) + '">' +
+            "&middot; " + esc(cx.name) +
+            "</span></div>";
         } else {
           var opts = "";
           state.complexes.forEach(function (item) {
-            var itemAddrs = ensureComplexAddresses(item);
-            var suffix = itemAddrs.length > 1 ? " · " + itemAddrs.length + " streets" : "";
             var sel = item.id === cx.id ? " selected" : "";
-            opts += '<option value="' + esc(item.id) + '"' + sel + ">" + esc(item.name) + " (" + esc(item.inviteCode) + suffix + ")</option>";
+            opts += '<option value="' + esc(item.id) + '"' + sel + ">" + esc(item.name) + " (" + esc(item.inviteCode) + ")</option>";
           });
           container.innerHTML =
-            '<select class="complex-select" aria-label="Select complex" title="' + esc(addrSummary) + '" onchange="switchComplex(this.value)">' +
+            brandLogoHtml + "</div>" +
+            '<select class="brand-complex-select" aria-label="Select complex" title="' + esc(addrSummary) + '" onchange="switchComplex(this.value)">' +
             opts +
             "</select>";
         }
@@ -2075,6 +2200,19 @@
           ? "@" + u.username + roleBadge + verBadge
           : "Guest") + envBadge;
 
+        if (adminTabEl) {
+          var isAdm = isComplexAdmin(cx);
+          adminTabEl.style.display = isAdm ? "inline-block" : "none";
+          if (isAdm) {
+            var counts = getAdminIssueCounts(cx);
+            adminTabEl.innerHTML =
+              "Admin" +
+              (counts.totalIssues > 0
+                ? ' <span class="issue-pill has-issues">(' + counts.totalIssues + ")</span>"
+                : "");
+          }
+        }
+
         if (dmTriggerEl) {
           var threads = u ? getUserDmThreads(u, cx) : [];
           var unread = threads.reduce(function (sum, th) { return sum + th.unreadCount; }, 0);
@@ -2082,7 +2220,7 @@
             var isDaDm = state.lang === "da";
             dmTriggerEl.innerHTML =
               '<button class="btn btn-sm" onclick="openMessagesInboxModal()" title="' +
-              (isDaDm ? "Private beskeder" : "Private Messages") + '">' +
+              (isDaDm ? "Private beskeder på tavlen" : "Private Messages on the Board") + '">' +
               "&#x2709;&#xFE0F; " + (isDaDm ? "Beskeder" : "Messages") +
               (unread > 0 ? '<span class="dm-unread-dot">' + unread + "</span>" : "") +
               "</button>";
@@ -2178,11 +2316,16 @@
             var groupPosts = filtered.filter(function (p) { return p.topic === tp.id; });
             if (!groupPosts.length) return;
             var isCollapsed = Boolean(state.collapsedGroups[tp.id]);
+            var rgb = tp.rgb || "71, 85, 105";
+            var groupStyle =
+              "border-color:rgba(" + rgb + ",0.34);" +
+              "background:linear-gradient(180deg, rgba(" + rgb + ",0.12) 0%, rgba(255,255,255,0.9) 28%, rgba(255,255,255,0.96) 100%);" +
+              "box-shadow:inset 0 0 18px rgba(" + rgb + ",0.11), 0 8px 22px rgba(15,23,42,0.06);";
             groupsHtml +=
-              '<div class="modern-group-box" style="background:' + tp.color + ';border-color:' + tp.color + ';">' +
+              '<div class="modern-group-box" style="' + groupStyle + '">' +
               '<div class="modern-group-header" onclick="toggleGroup(\'' + tp.id + '\')">' +
-              '<strong style="color:#ffffff;">' + esc(topicLabel(tp)) + " (" + groupPosts.length + ")</strong>" +
-              '<span style="font-size:12px;color:rgba(255,255,255,0.9);">' + (isCollapsed ? "&#x25BC;" : "&#x25B2;") + "</span>" +
+              '<strong style="color:' + (tp.classicColor || tp.color) + ';">' + esc(topicLabel(tp)) + " (" + groupPosts.length + ")</strong>" +
+              '<span style="font-size:12px;color:var(--muted);">' + (isCollapsed ? "&#x25BC;" : "&#x25B2;") + "</span>" +
               "</div>";
             if (!isCollapsed) {
               groupsHtml += '<div class="modern-group-posts">';
@@ -2239,13 +2382,15 @@
 
         var cls = isModernSubcard ? "modern-subcard" : "post-card topic-colored";
         if (isDisabled) cls += " disabled-post";
+        var tpRgb = tp.rgb || "71, 85, 105";
+        var mutedBg = tp.classicColor || tp.color;
         var cardStyle = isModernSubcard
-          ? ""
-          : ' style="background:' + tp.color + ';border-color:' + tp.color + ';"';
+          ? ' style="border-color:rgba(' + tpRgb + ',0.28);background:linear-gradient(180deg, rgba(' + tpRgb + ',0.08) 0%, rgba(255,255,255,0.94) 30%, #ffffff 100%);box-shadow:inset 0 0 14px rgba(' + tpRgb + ',0.09), 0 4px 14px rgba(15,23,42,0.05);"'
+          : ' style="background:' + mutedBg + ';border-color:' + mutedBg + ';"';
 
         var badges = isModernSubcard
           ? '<span class="badge" style="background:' + tp.color + '18;color:' + tp.color + ';">' + esc(topicLabel(tp)) + "</span>"
-          : '<span class="badge" style="background:#ffffff;color:' + tp.color + ';">' + esc(topicLabel(tp)) + "</span>";
+          : '<span class="badge" style="background:#ffffff;color:' + mutedBg + ';">' + esc(topicLabel(tp)) + "</span>";
         if (post.pinned) badges += ' <span class="badge badge-pin">&#x1F4CC; ' + esc(t("pinned")) + "</span>";
         if (autoArch) badges += ' <span class="badge badge-archive">&#x23F1; ' + esc(t("autoArchived")) + "</span>";
         if (isDisabled) badges += ' <span class="badge badge-disabled">&#x1F512; Disabled</span>';
@@ -2262,13 +2407,15 @@
 
         var cxAddresses = ensureComplexAddresses(cx);
         var isDa = state.lang === "da";
-        var isLocationRestricted = Boolean(cxAddresses.length > 1 && post.entrance);
-        var scopeBadge = isLocationRestricted
-          ? ' <span class="badge badge-pin">&#x1F4CD; ' + (isDa ? "Kun for: " : "Restricted to: ") + esc(post.entrance) + "</span>"
-          : isModernSubcard
-          ? ' <span class="badge badge-archive">&#x1F310; ' + (isDa ? "Til alle" : "For Everyone") + "</span>"
-          : ' <span class="badge" style="background:rgba(255,255,255,0.22);color:#ffffff;">&#x1F310; ' + (isDa ? "Til alle" : "For Everyone") + "</span>";
-        badges += scopeBadge;
+        if (cxAddresses.length > 1) {
+          var isLocationRestricted = Boolean(post.entrance);
+          var scopeBadge = isLocationRestricted
+            ? ' <span class="badge badge-pin">&#x1F4CD; ' + (isDa ? "Kun for: " : "Restricted to: ") + esc(post.entrance) + "</span>"
+            : isModernSubcard
+            ? ' <span class="badge badge-archive">&#x1F310; ' + (isDa ? "Til alle" : "For Everyone") + "</span>"
+            : ' <span class="badge" style="background:rgba(255,255,255,0.22);color:#ffffff;">&#x1F310; ' + (isDa ? "Til alle" : "For Everyone") + "</span>";
+          badges += scopeBadge;
+        }
 
         var authorVerifiedBadge =
           author && author.id && isVerifiedResident(author, cx) && !isAppAdminEmail(author.email) && !isUserLocalAdminOf(author, cx)
@@ -2422,10 +2569,16 @@
               var otherUser = getUserById(otherId);
               var readBy = Array.isArray(pm.readBy) ? pm.readBy : [];
               var isUnread = pm.toUserId === me.id && readBy.indexOf(me.id) === -1;
+              var replyTag = pm.isPrivateReply
+                ? '<span class="badge badge-edited" style="margin-right:4px;">&#x1F512; ' +
+                  (isDa ? "Privat svar" : "Private Reply") +
+                  (pm.replyToUsername ? " &rarr; @" + esc(pm.replyToUsername) : "") +
+                  "</span>"
+                : "";
               html +=
                 '<div class="private-msg-item">' +
                 '<div class="private-msg-meta">' +
-                "<span>&#x1F512; " +
+                "<span>" + replyTag + "&#x1F512; " +
                 (isDa
                   ? "Privat besked (@" + esc(pmFrom.username) + " &rarr; @" + esc(pmTo.username) + " &middot; kun synlig for jer to)"
                   : "Private message (@" + esc(pmFrom.username) + " &rarr; @" + esc(pmTo.username) + " &middot; only visible to you two)") +
@@ -2436,7 +2589,7 @@
                   ? '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="markPmRead(\'' + pm.id + '\')">' + (isDa ? "Markér læst" : "Mark read") + "</button>"
                   : "") +
                 (otherUser && otherUser.id && canSendPrivateMessage(me, otherUser, cx)
-                  ? '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openDirectMessageModal(\'' + otherUser.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
+                  ? '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openDirectMessageModal(\'' + otherUser.id + '\', \'' + post.id + '\', false, \'' + pm.id + '\')">&#x2709;&#xFE0F; ' +
                     (isDa ? "Svar privat" : "Reply Privately") + "</button>"
                   : "") +
                 "</span>" +
@@ -2449,12 +2602,17 @@
           if (inlinePmState && inlinePmState.postId === post.id && me) {
             var inlineTarget = state.users.find(function (u) { return u.id === inlinePmState.targetUserId; });
             if (inlineTarget && canSendPrivateMessage(me, inlineTarget, cx)) {
+              var isReplyingToPm = Boolean(inlinePmState.replyToPmId);
               html +=
                 '<div class="inline-pm-box">' +
                 '<div style="font-size:11.5px;font-weight:700;color:#0369a1;margin-bottom:6px;">&#x1F512; ' +
-                (isDa
-                  ? "Privat besked i tråden til @" + esc(inlineTarget.username) + " (kun synlig for dig og @" + esc(inlineTarget.username) + ")"
-                  : "Private message in thread to @" + esc(inlineTarget.username) + " (only visible to you and @" + esc(inlineTarget.username) + ")") +
+                (isReplyingToPm
+                  ? (isDa
+                      ? "Privat svar til @" + esc(inlineTarget.username) + " (svar på en privat besked er altid private — kun synlig for dig og @" + esc(inlineTarget.username) + ")"
+                      : "Private reply to @" + esc(inlineTarget.username) + " (replies to a private message are always private — only visible to you and @" + esc(inlineTarget.username) + ")")
+                  : (isDa
+                      ? "Privat besked i tråden til @" + esc(inlineTarget.username) + " (kun synlig for dig og @" + esc(inlineTarget.username) + ")"
+                      : "Private message in thread to @" + esc(inlineTarget.username) + " (only visible to you and @" + esc(inlineTarget.username) + ")")) +
                 "</div>" +
                 '<form onsubmit="submitInlineDirectMessage(event, \'' + post.id + '\', \'' + inlineTarget.id + '\')">' +
                 '<div class="field" style="margin-bottom:6px;"><textarea id="inlinePmInput-' + post.id + '" required maxlength="1000" placeholder="' +
@@ -2468,7 +2626,9 @@
                   : "") +
                 '<button type="button" class="btn btn-sm" onclick="closeInlinePm()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
                 "</div>" +
-                '<button type="submit" class="btn btn-sm btn-primary">' + (isDa ? "Send privat" : "Send Privately") + "</button>" +
+                '<button type="submit" class="btn btn-sm btn-primary">' +
+                (isReplyingToPm ? (isDa ? "Send privat svar" : "Send Private Reply") : (isDa ? "Send privat" : "Send Privately")) +
+                "</button>" +
                 "</div></form></div>";
             }
           }
@@ -2678,12 +2838,21 @@
           ? state.posts.find(function (p) { return p.id === postId; })
           : null;
         if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
+        var isReply = Boolean(
+          (inlinePmState && inlinePmState.replyToPmId) ||
+          state.privateMessages.some(function (pm) {
+            return pm.postId === postId && pm.fromUserId === target.id && pm.toUserId === me.id;
+          })
+        );
         state.privateMessages.push({
           id: "dm-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
           complexId: cx.id,
           postId: postId || "",
           fromUserId: me.id,
           toUserId: target.id,
+          isPrivateReply: isReply,
+          parentPmId: (inlinePmState && inlinePmState.replyToPmId) || "",
+          replyToUsername: isReply ? target.username : "",
           contextTitle: contextPost ? contextPost.title : "",
           body: body,
           readBy: [me.id],
@@ -2694,13 +2863,27 @@
         renderAll();
       };
 
-      window.jumpToPostThread = function (postId) {
+      window.jumpToPostThread = function (postId, targetUserId) {
         if (!postId) return;
         closeModal("inspectModal");
         state.activeTab = "board";
         state.selectedTopic = "all";
         state.activeEntrance = "ALL";
         if (state.collapsedPosts) state.collapsedPosts[postId] = false;
+        if (targetUserId) {
+          var me = getCurrentUser();
+          var cx = getCurrentComplex();
+          var target = state.users.find(function (u) { return u.id === targetUserId; });
+          if (me && cx && target && canSendPrivateMessage(me, target, cx)) {
+            (state.privateMessages || []).forEach(function (pm) {
+              if (pm.postId === postId && pm.toUserId === me.id && pm.fromUserId === target.id) {
+                if (!Array.isArray(pm.readBy)) pm.readBy = [pm.fromUserId];
+                if (pm.readBy.indexOf(me.id) === -1) pm.readBy.push(me.id);
+              }
+            });
+            inlinePmState = { postId: postId, targetUserId: target.id, replyToPmId: "board" };
+          }
+        }
         saveState();
         renderAll();
         try {
@@ -2711,19 +2894,19 @@
         } catch (err) {}
       };
 
-      window.openDirectMessageModal = function (targetUserId, contextPostId, forceModal) {
+      window.openDirectMessageModal = function (targetUserId, contextPostId, forceModal, replyToPmId) {
         if (state.signedOut) return;
         var me = getCurrentUser();
         var cx = getCurrentComplex();
         var target = state.users.find(function (u) { return u.id === targetUserId; });
         if (!me || !cx || !target) return;
         if (!canSendPrivateMessage(me, target, cx)) {
-          alert("Only Verified Residents (2 neighbor vouches) or Local Admins can start a new private message. Once a Verified Resident messages you, you can reply in the private thread.");
+          alert("Only Verified Residents (2 neighbor vouches) or Local Admins can start a new private message. Once a Verified Resident messages you, you can reply privately on the board.");
           return;
         }
         if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
 
-        if (contextPostId && !forceModal) {
+        if (contextPostId) {
           if (state.collapsedPosts) state.collapsedPosts[contextPostId] = false;
           var changedRead = false;
           state.privateMessages.forEach(function (pm) {
@@ -2739,150 +2922,26 @@
               }
             }
           });
-          inlinePmState = { postId: contextPostId, targetUserId: target.id };
+          inlinePmState = { postId: contextPostId, targetUserId: target.id, replyToPmId: replyToPmId || "" };
           if (changedRead) saveState();
           renderAll();
           return;
         }
 
-        var contextPost = contextPostId
-          ? state.posts.find(function (p) { return p.id === contextPostId; })
-          : null;
-        var contextTitle = contextPost ? contextPost.title : "";
-        var isDa = state.lang === "da";
-
-        // Mark incoming messages in this thread as read
-        var markedRead = false;
-        var threadMsgs = state.privateMessages
-          .filter(function (pm) {
-            if (pm.complexId && cx.id && pm.complexId !== cx.id && !isMainAdmin()) return false;
-            return (
-              (pm.fromUserId === me.id && pm.toUserId === target.id) ||
-              (pm.fromUserId === target.id && pm.toUserId === me.id)
-            );
-          })
-          .sort(function (a, b) { return a.createdAt - b.createdAt; });
-
-        threadMsgs.forEach(function (pm) {
-          if (pm.toUserId === me.id) {
-            if (!Array.isArray(pm.readBy)) pm.readBy = [pm.fromUserId];
-            if (pm.readBy.indexOf(me.id) === -1) {
-              pm.readBy.push(me.id);
-              markedRead = true;
-            }
-          }
+        // All private messages are handled via the board — jump to the associated board thread if no postId was passed
+        var threadMsgs = state.privateMessages.filter(function (pm) {
+          return (
+            pm.postId &&
+            ((pm.fromUserId === me.id && pm.toUserId === target.id) ||
+              (pm.fromUserId === target.id && pm.toUserId === me.id))
+          );
         });
-        if (markedRead) {
-          saveState();
-          renderHeader();
-          renderBoard();
+        if (threadMsgs.length) {
+          var latest = threadMsgs[threadMsgs.length - 1];
+          jumpToPostThread(latest.postId, target.id);
+          return;
         }
-
-        var effectivePostId = contextPostId;
-        if (!effectivePostId) {
-          for (var ti = threadMsgs.length - 1; ti >= 0; ti--) {
-            if (threadMsgs[ti].postId) {
-              effectivePostId = threadMsgs[ti].postId;
-              break;
-            }
-          }
-        }
-
-        var targetRole = getUserRoleLabel(target, cx);
-        document.getElementById("inspectModalTitle").textContent =
-          (isDa ? "Privat besked med @" : "Private Message with @") + target.username;
-
-        var html =
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
-          '<span style="font-size:12px;color:var(--muted);"><strong>@' + esc(target.username) + "</strong> &middot; " + esc(targetRole) + "</span>" +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          (effectivePostId
-            ? '<button class="btn btn-sm" onclick="jumpToPostThread(\'' + esc(effectivePostId) + '\')">' +
-              (isDa ? "Vis i tråd" : "View in Thread") + "</button>"
-            : "") +
-          '<button class="btn btn-sm" onclick="openMessagesInboxModal()">&larr; ' + (isDa ? "Alle beskeder" : "All Messages") + "</button>" +
-          "</div></div>" +
-          '<div class="notice">' +
-          (isDa
-            ? "&#x1F512; Privat samtale mellem dig og <strong>@" + esc(target.username) + "</strong> — kun synlig for afsender og modtager."
-            : "&#x1F512; Private conversation between you and <strong>@" + esc(target.username) + "</strong> — only visible to the poster and recipient.") +
-          "</div>";
-
-        html += '<div class="dm-thread">';
-        if (!threadMsgs.length) {
-          html +=
-            '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px 4px;">' +
-            (isDa ? "Ingen beskeder endnu. Skriv en venlig privat besked nedenfor." : "No messages yet. Send a friendly private note below.") +
-            "</div>";
-        } else {
-          threadMsgs.forEach(function (pm) {
-            var isMine = pm.fromUserId === me.id;
-            var sender = getUserById(pm.fromUserId);
-            html +=
-              '<div class="dm-bubble ' + (isMine ? "mine" : "theirs") + '">' +
-              '<div class="dm-meta">@' + esc(sender.username) + (pm.contextTitle ? " &middot; Re: " + esc(pm.contextTitle) : "") + "</div>" +
-              "<div>" + esc(pm.body) + "</div>" +
-              "</div>";
-          });
-        }
-        html += "</div>";
-
-        html +=
-          '<form onsubmit="submitDirectMessage(event, \'' + target.id + '\', \'' + esc(effectivePostId || "") + '\')">' +
-          (contextTitle
-            ? '<div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">Re: <strong>' + esc(contextTitle) + "</strong></div>"
-            : "") +
-          '<div class="field"><textarea id="dmBodyInput" required maxlength="1000" placeholder="' +
-          (isDa ? "Skriv en privat besked (f.eks. lejlighedsnummer eller telefon)..." : "Write a private message (e.g. unit number, phone, or pickup time)...") +
-          '" style="min-height:72px;"></textarea></div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          (me.unitNumber
-            ? '<button type="button" class="btn btn-sm" onclick="insertMyUnitIntoDm()">&#x1F512; ' +
-              (isDa ? "Indsæt mit lejligheds-/husnr." : "Insert my unit #") + "</button>"
-            : "<span></span>") +
-          '<button type="submit" class="btn btn-primary">' + (isDa ? "Send privat besked" : "Send Private Message") + "</button>" +
-          "</div></form>";
-
-        document.getElementById("inspectModalBody").innerHTML = html;
-        openModal("inspectModal");
-      };
-
-      window.insertMyUnitIntoDm = function () {
-        var me = getCurrentUser();
-        var el = document.getElementById("dmBodyInput");
-        if (!me || !me.unitNumber || !el) return;
-        var snippet = (state.lang === "da" ? "Mit lejligheds-/husnr. er: " : "My unit / street # is: ") + me.unitNumber;
-        el.value = el.value ? el.value.trim() + "\n" + snippet : snippet;
-      };
-
-      window.submitDirectMessage = function (e, targetUserId, contextPostId) {
-        e.preventDefault();
-        var me = getCurrentUser();
-        var cx = getCurrentComplex();
-        var target = state.users.find(function (u) { return u.id === targetUserId; });
-        if (!me || !cx || !target || !canSendPrivateMessage(me, target, cx)) return;
-        var input = document.getElementById("dmBodyInput");
-        var body = input ? input.value.trim() : "";
-        if (!body) return;
-        var contextPost = contextPostId
-          ? state.posts.find(function (p) { return p.id === contextPostId; })
-          : null;
-        if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
-        state.privateMessages.push({
-          id: "dm-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          complexId: cx.id,
-          postId: contextPostId || "",
-          fromUserId: me.id,
-          toUserId: target.id,
-          contextTitle: contextPost ? contextPost.title : "",
-          body: body,
-          readBy: [me.id],
-          createdAt: Date.now()
-        });
-        saveState();
-        renderHeader();
-        renderBoard();
-        openDirectMessageModal(targetUserId, contextPostId || "", true);
+        openMessagesInboxModal();
       };
 
       window.openMessagesInboxModal = function () {
@@ -2916,14 +2975,11 @@
               '<div><strong>@' + esc(other.username) + "</strong>" + unreadTag +
               (last && last.contextTitle ? ' <span style="font-size:11px;color:var(--muted);">(' + esc(last.contextTitle) + ")</span>" : "") +
               '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + esc(last ? last.body.slice(0, 90) : "") + "</div></div>" +
-              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               (threadPostId
-                ? '<button class="btn btn-sm" onclick="jumpToPostThread(\'' + esc(threadPostId) + '\')">' +
-                  (isDa ? "Vis i tråd" : "View in Thread") + "</button>"
+                ? '<button class="btn btn-sm btn-primary" onclick="jumpToPostThread(\'' + esc(threadPostId) + '\', \'' + other.id + '\')">' +
+                  (isDa ? "Åbn på tavlen" : "Open on Board") + "</button>"
                 : "") +
-              '<button class="btn btn-sm btn-primary" onclick="openDirectMessageModal(\'' + other.id + '\', \'' + esc(threadPostId) + '\', true)">' +
-              (isDa ? "Åbn" : "Open") + "</button>" +
-              "</div></div>";
+              "</div>";
           });
         }
         document.getElementById("inspectModalBody").innerHTML = html;
@@ -2943,7 +2999,7 @@
         res.flagged = true;
         res.flagReason = reason.trim() || "Flagged by @" + me.username;
         saveState();
-        renderResources();
+        renderAll();
       };
 
       window.clearResourceFlag = function (resId) {
@@ -2954,7 +3010,7 @@
         res.flagged = false;
         res.flagReason = "";
         saveState();
-        renderResources();
+        renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
@@ -2971,7 +3027,7 @@
         if (!confirm("Remove this resource?")) return;
         state.resources = state.resources.filter(function (r) { return r.id !== resId; });
         saveState();
-        renderResources();
+        renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
@@ -2988,7 +3044,7 @@
         post.flagged = true;
         post.flagReason = reason.trim() || "Flagged by @" + me.username;
         saveState();
-        renderBoard();
+        renderAll();
       };
 
       window.clearPostFlag = function (postId) {
@@ -2999,7 +3055,7 @@
         post.flagged = false;
         post.flagReason = "";
         saveState();
-        renderBoard();
+        renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
@@ -3016,7 +3072,7 @@
         if (!confirm("Remove this post?")) return;
         state.posts = state.posts.filter(function (p) { return p.id !== postId; });
         saveState();
-        renderBoard();
+        renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
@@ -3034,7 +3090,7 @@
         reply.flagged = true;
         reply.flagReason = reason.trim() || "Flagged by @" + me.username;
         saveState();
-        renderBoard();
+        renderAll();
       };
 
       window.clearReplyFlag = function (postId, replyId) {
@@ -3046,7 +3102,7 @@
         reply.flagged = false;
         reply.flagReason = "";
         saveState();
-        renderBoard();
+        renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
@@ -3064,7 +3120,7 @@
         if (!confirm("Remove this reply?")) return;
         post.replies = (post.replies || []).filter(function (r) { return r.id !== replyId; });
         saveState();
-        renderBoard();
+        renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
       };
 
@@ -3146,7 +3202,7 @@
           '<div class="pitch-feature"><strong>&#x1F91D; ' + (isDa ? "Ét fælles sted for jeres fællesskab" : "One shared home for your community") + "</strong>" +
           (isDa
             ? "Alle i opgangen, ejendommen eller grundejerforeningen samles på én tavle — ingen forvirrende dubletter eller glemte chatgrupper."
-            : "Everyone in your building, stairwell, or HOA gathers on one shared board — no competing groups or lost group-chat messages.") +
+            : "Everyone in your building, entrance, or HOA gathers on one shared board — no competing groups or lost group-chat messages.") +
           "</div>" +
           '<div class="pitch-feature"><strong>&#x2709;&#xFE0F; ' + (isDa ? "Vigtige beskeder når frem" : "Helpful updates, never noisy") + "</strong>" +
           (isDa
@@ -3165,10 +3221,10 @@
           "</div>" +
           "</div></div>";
 
-        // 3. Invite Neighbors & Printable Stairwell Poster
+        // 3. Invite Neighbors & Printable Entrance Poster
         html +=
           '<div class="post-card">' +
-          '<h3 style="margin:0 0 6px;">&#x1F4E3; ' + (isDa ? "Inviter dine naboer &amp; lav en opgangsplakat" : "Invite your neighbors &amp; print a hallway poster") + "</h3>" +
+          '<h3 style="margin:0 0 6px;">&#x1F4E3; ' + (isDa ? "Inviter dine naboer &amp; lav en opgangsplakat" : "Invite your neighbors &amp; print an entrance poster") + "</h3>" +
           '<p style="margin:0 0 10px;font-size:14px;">' +
           (isDa
             ? "En opslagstavle bliver bedst, når naboerne kender den! Det tager under et minut at hænge en venlig plakat ved postkasserne eller dele en besked i foreningen."
@@ -3210,7 +3266,7 @@
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           (cx
             ? '<button class="btn btn-primary" onclick="openPosterModal()">&#x1F5A8;&#xFE0F; ' +
-              (isDa ? "Åbn &amp; udskriv opgangsplakat" : "Preview &amp; Print Stairwell Poster") +
+              (isDa ? "Åbn &amp; udskriv opgangsplakat" : "Preview &amp; Print Entrance Poster") +
               "</button>" +
               '<button class="btn" onclick="copyInviteMessage()">&#x1F4CB; ' +
               (isDa ? "Kopiér invitationsbesked" : "Copy Invite Message") +
@@ -3298,7 +3354,7 @@
           ? location.origin
           : "https://opgang.app";
 
-        document.getElementById("inspectModalTitle").textContent = isDa ? "Opgangsplakat (klar til udskrift)" : "Printable Stairwell / Lobby Poster";
+        document.getElementById("inspectModalTitle").textContent = isDa ? "Opgangsplakat (klar til udskrift)" : "Printable Entrance / Lobby Poster";
         document.getElementById("inspectModalBody").innerHTML =
           '<div class="poster-sheet">' +
           '<div style="display:inline-flex;align-items:center;gap:8px;background:#0f172a;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;">' +
@@ -3408,7 +3464,7 @@
             html +=
               '<div class="notice notice-warn" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
               "<span><strong>&#x1F6E1;&#xFE0F; App Admin Queue:</strong> " + escalated.length + " escalated household verification case(s) need review.</span>" +
-              '<button class="btn btn-sm btn-primary" onclick="openProfileModal(\'users\')">Review Cases</button>' +
+              '<button class="btn btn-sm btn-primary" onclick="openAdminTab(\'users\')">Review Cases</button>' +
               "</div>";
           }
         }
@@ -3423,7 +3479,9 @@
         pendingSignInEmail: "",
         pendingSignInCode: "",
         pendingJoinUserId: "",
-        joinInviteCode: ""
+        joinInviteCode: "",
+        joinAddressQuery: "",
+        joinSelectedComplexId: ""
       };
 
       // Guided Complex Setup Wizard State
@@ -3467,6 +3525,41 @@
           .filter(Boolean);
       }
 
+      function buildAuthAddressMatchesHtml(matchedCx) {
+        var isDa = state.lang === "da";
+        var normAddrQ = normalizeStr(authState.joinAddressQuery || "");
+        if (normAddrQ.length < 2) return "";
+        var addrMatches = state.complexes.filter(function (c) {
+          var addrs = ensureComplexAddresses(c);
+          return (
+            normalizeStr(c.name).indexOf(normAddrQ) !== -1 ||
+            normalizeStr(c.postalCode).indexOf(normAddrQ) !== -1 ||
+            addrs.some(function (a) { return normalizeStr(a.address).indexOf(normAddrQ) !== -1; })
+          );
+        });
+        if (!addrMatches.length) {
+          return (
+            '<div class="notice" style="margin-top:6px;">' +
+            (isDa ? "Ingen adresser fundet endnu. Prøv et andet vejnavn eller brug foreningskode." : "No matching street addresses found yet. Try another street name, postal code, or invite code.") +
+            "</div>"
+          );
+        }
+        var out = '<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">';
+        addrMatches.slice(0, 6).forEach(function (mc) {
+          var mcAddrs = ensureComplexAddresses(mc).map(function (a) { return a.address; }).join(", ");
+          var isSel = matchedCx && matchedCx.id === mc.id;
+          out +=
+            '<div class="notice ' + (isSel ? "notice-ok" : "") + '" style="margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+            '<div><strong>' + esc(mc.name) + "</strong> (" + esc(mc.postalCode) + ")" +
+            '<div style="font-size:12px;color:var(--muted);">' + esc(mcAddrs) + "</div></div>" +
+            '<button type="button" class="btn btn-sm ' + (isSel ? "btn-primary" : "") + '" onclick="authSelectComplexForJoin(\'' + esc(mc.id) + '\')">' +
+            (isSel ? (isDa ? "Valgt &#x2713;" : "Selected &#x2713;") : (isDa ? "Vælg" : "Select")) +
+            "</button></div>";
+        });
+        out += "</div>";
+        return out;
+      }
+
       function renderAuthGate() {
         var el = document.getElementById("view-auth");
         if (!el) return;
@@ -3479,7 +3572,7 @@
           "<p>" +
           (isDa
             ? "Din rolige, beboerdrevne opslagstavle til opgangen, ejendommen eller grundejerforeningen. Log ind med e-mailbekræftelse, opret dig i din ejendom, eller start en ny opgang med opsætningsguiden."
-            : "Your calm, resident-led noticeboard for your building, stairwell, or HOA. Sign in with email verification, join your existing complex, or launch the guided wizard to set up a new complex.") +
+            : "Your calm, resident-led noticeboard for your building, entrance, or HOA. Sign in with email verification, join your existing complex, or launch the guided wizard to set up a new complex.") +
           "</p>" +
           (isTestEnv()
             ? '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
@@ -3534,9 +3627,17 @@
               '<button type="submit" class="btn btn-primary">' + (isDa ? "Bekræft e-mail &amp; fortsæt" : "Confirm Email &amp; Enter") + "</button>" +
               "</form>";
           } else {
-            var matchedCx = state.complexes.find(function (c) {
-              return c.inviteCode.toUpperCase() === String(authState.joinInviteCode || "").trim().toUpperCase();
-            });
+            var codeQuery = String(authState.joinInviteCode || "").trim().toUpperCase();
+            var matchedCx =
+              (authState.joinSelectedComplexId
+                ? state.complexes.find(function (c) { return c.id === authState.joinSelectedComplexId; })
+                : null) ||
+              (codeQuery
+                ? state.complexes.find(function (c) { return c.inviteCode.toUpperCase() === codeQuery; })
+                : null);
+
+            var addrMatchesHtml = '<div id="authAddressMatches">' + buildAuthAddressMatchesHtml(matchedCx) + "</div>";
+
             var streetField = "";
             if (matchedCx) {
               var mAddrs = ensureComplexAddresses(matchedCx);
@@ -3549,8 +3650,12 @@
             html +=
               '<form onsubmit="authJoinComplex(event)">' +
               '<input type="text" name="hp_company" class="hp-trap" tabindex="-1" autocomplete="off" />' +
-              '<div class="field"><label>' + (isDa ? "Foreningskode (Invite Code)" : "Complex / HOA Invite Code") + "</label>" +
-              '<input type="text" id="authJoinCode" value="' + esc(authState.joinInviteCode) + '" oninput="authPreviewInviteCode(this.value)" required placeholder="' + (isTestEnv() ? "e.g. SANTA-90401 or STRAND-2770" : "e.g. OPGANG-1260") + '" />' +
+              '<div class="field"><label>' + (isDa ? "Find din opgang via adresse (vejnavn eller postnr.)" : "Find Your Complex by Street Address") + "</label>" +
+              '<input type="text" id="authJoinAddressSearch" value="' + esc(authState.joinAddressQuery || "") + '" oninput="authSearchAddress(this.value)" placeholder="' + (isTestEnv() ? "e.g. 2410 Ocean Park or Strandvejen 14" : "Type street address or postal code...") + '" />' +
+              addrMatchesHtml +
+              "</div>" +
+              '<div class="field"><label>' + (isDa ? "Eller foreningskode (valgfrit hvis valgt via adresse)" : "Or Complex / HOA Invite Code (Optional if found by address)") + "</label>" +
+              '<input type="text" id="authJoinCode" value="' + esc(authState.joinInviteCode) + '" oninput="authPreviewInviteCode(this.value)" placeholder="' + (isTestEnv() ? "e.g. SANTA-90401 or STRAND-2770" : "e.g. OPGANG-1260") + '" />' +
               (matchedCx
                 ? '<div style="font-size:12px;color:var(--ok);font-weight:700;margin-top:4px;">&#x2705; ' + esc(matchedCx.name) + " (" + esc(matchedCx.postalCode) + ")</div>"
                 : "") +
@@ -3610,8 +3715,28 @@
         renderAuthGate();
       };
 
+      window.authSearchAddress = function (val) {
+        authState.joinAddressQuery = val;
+        authState.joinSelectedComplexId = "";
+        var matchesEl = document.getElementById("authAddressMatches");
+        if (matchesEl) {
+          matchesEl.innerHTML = buildAuthAddressMatchesHtml(null);
+        } else {
+          renderAuthGate();
+        }
+      };
+
+      window.authSelectComplexForJoin = function (complexId) {
+        var cx = state.complexes.find(function (c) { return c.id === complexId; });
+        if (!cx) return;
+        authState.joinSelectedComplexId = cx.id;
+        authState.joinInviteCode = cx.inviteCode;
+        renderAuthGate();
+      };
+
       window.authPreviewInviteCode = function (val) {
         authState.joinInviteCode = val;
+        authState.joinSelectedComplexId = "";
         var matched = state.complexes.find(function (c) {
           return c.inviteCode.toUpperCase() === String(val || "").trim().toUpperCase();
         });
@@ -3673,10 +3798,21 @@
           alert("Please answer 4 + 3 = 7 to verify you are human.");
           return;
         }
-        var codeVal = document.getElementById("authJoinCode").value.trim().toUpperCase();
-        var targetCx = state.complexes.find(function (c) { return c.inviteCode.toUpperCase() === codeVal; });
+        var codeEl = document.getElementById("authJoinCode");
+        var codeVal = (codeEl ? codeEl.value : authState.joinInviteCode || "").trim().toUpperCase();
+        var targetCx =
+          (authState.joinSelectedComplexId
+            ? state.complexes.find(function (c) { return c.id === authState.joinSelectedComplexId; })
+            : null) ||
+          (codeVal
+            ? state.complexes.find(function (c) { return c.inviteCode.toUpperCase() === codeVal; })
+            : null);
         if (!targetCx) {
-          alert('Invite code "' + codeVal + '" was not found. Ask your Local Admin or check the stairwell poster.');
+          alert(
+            codeVal
+              ? 'Invite code "' + codeVal + '" was not found. Search by street address above or ask your Local Admin.'
+              : "Please select your complex by typing your street address or entering an invite code."
+          );
           return;
         }
         var username = document.getElementById("authJoinUsername").value.trim().replace(/^@/, "");
@@ -3745,6 +3881,8 @@
         state.activeEntrance = "ALL";
         authState.pendingJoinUserId = "";
         authState.joinInviteCode = "";
+        authState.joinAddressQuery = "";
+        authState.joinSelectedComplexId = "";
         state.signInLogs.unshift({
           id: "log-" + Date.now(),
           email: user.email,
@@ -3846,7 +3984,7 @@
               (isDa ? "1 hovedgade og 1 husnummer (f.eks. Bredgade 22)" : "1 main street address and 1 street number (e.g. Bredgade 22)") +
               "</div></label>" +
               '<label class="radio-card ' + (wiz.orgType === "multi_address" ? "selected" : "") + '" onclick="wizardSetOrgType(\'multi_address\')">' +
-              '<strong>&#x1F3D8;&#xFE0F; ' + (isDa ? "Flere adresser / forening" : "Multiple Addresses") + "</strong>" +
+              '<strong>&#x1F3D8;&#xFE0F; ' + (isDa ? "Flere adresser / forening" : "Multi Address Complex / HOA") + "</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">' +
               (isDa ? "Tilføj mindst 1 hovedadresse nu — flere kan tilføjes senere" : "Add at least 1 main street address now — add more later") +
               "</div></label>" +
@@ -3859,7 +3997,7 @@
               "<strong>" + appIcon(18) + " Single Building</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">One main building street address</div></label>' +
               '<label class="radio-card ' + (wiz.orgType === "multi_address" ? "selected" : "") + '" onclick="wizardSetOrgType(\'multi_address\')">' +
-              "<strong>&#x1F3D8;&#xFE0F; Multiple Addresses / HOA</strong>" +
+              "<strong>&#x1F3D8;&#xFE0F; Multi Address Complex / HOA</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">Add 1+ main street addresses now; more can be added later</div></label>' +
               "</div></div>";
           }
@@ -3936,12 +4074,16 @@
             "</div>" +
             '<div class="field"><label>' + (isDa ? "Relevante emner (vælg mindst 1)" : "Relevant Topics (select at least 1)") + '</label><div class="checkbox-grid">';
           ALL_TOPICS.forEach(function (tp) {
-            var checked = wiz.selectedTopics.indexOf(tp.id) !== -1 ? " checked" : "";
+            var isMandatory = tp.id === "general";
+            var checked = isMandatory || wiz.selectedTopics.indexOf(tp.id) !== -1 ? " checked" : "";
+            var disabledAttr = isMandatory ? " disabled" : "";
             var lbl = isDa ? tp.da : tp.en;
             html +=
-              '<label class="checkbox-item"><input type="checkbox"' + checked + ' onchange="wizardToggleTopic(\'' + tp.id + '\', this.checked)" /> ' +
+              '<label class="checkbox-item"><input type="checkbox"' + checked + disabledAttr + ' onchange="wizardToggleTopic(\'' + tp.id + '\', this.checked)" /> ' +
               '<span style="width:9px;height:9px;border-radius:99px;background:' + tp.color + ';display:inline-block;flex-shrink:0;"></span> ' +
-              esc(lbl) + "</label>";
+              esc(lbl) +
+              (isMandatory ? ' <small style="color:var(--muted);">(' + (isDa ? "påkrævet" : "required") + ")</small>" : "") +
+              "</label>";
           });
           html += "</div></div>";
 
@@ -4063,6 +4205,10 @@
 
       window.wizardToggleTopic = function (topicId, checked) {
         if (!wizardState) return;
+        if (topicId === "general") {
+          if (wizardState.selectedTopics.indexOf("general") === -1) wizardState.selectedTopics.unshift("general");
+          return;
+        }
         var idx = wizardState.selectedTopics.indexOf(topicId);
         if (checked && idx === -1) wizardState.selectedTopics.push(topicId);
         if (!checked && idx !== -1) wizardState.selectedTopics.splice(idx, 1);
@@ -4294,6 +4440,8 @@
           document.getElementById("view-board").style.display = "none";
           document.getElementById("view-resources").style.display = "none";
           document.getElementById("view-pitch").style.display = "none";
+          var admOut = document.getElementById("view-admin");
+          if (admOut) admOut.style.display = "none";
           document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
           var activeBtnOut = document.getElementById("tab-" + state.activeTab);
           if (activeBtnOut) activeBtnOut.classList.add("active");
@@ -4305,9 +4453,17 @@
         if (!state.signedOut) renderVerificationBanner();
         else document.getElementById("verificationBanner").innerHTML = "";
 
+        var curCx = getCurrentComplex();
+        var canAdm = isComplexAdmin(curCx);
+        if (state.activeTab === "admin" && !canAdm) {
+          state.activeTab = "board";
+        }
+
         document.getElementById("view-board").style.display = state.activeTab === "board" ? "block" : "none";
         document.getElementById("view-resources").style.display = state.activeTab === "resources" ? "block" : "none";
         document.getElementById("view-pitch").style.display = state.activeTab === "pitch" ? "block" : "none";
+        var viewAdminEl = document.getElementById("view-admin");
+        if (viewAdminEl) viewAdminEl.style.display = state.activeTab === "admin" ? "block" : "none";
 
         document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
         var activeBtn = document.getElementById("tab-" + state.activeTab);
@@ -4316,6 +4472,7 @@
         if (state.activeTab === "board") renderBoard();
         if (state.activeTab === "resources") renderResources();
         if (state.activeTab === "pitch") renderPitch();
+        if (state.activeTab === "admin") renderAdminView();
       }
 
       // Global Event Handlers
@@ -4670,11 +4827,272 @@
         renderBoard();
       };
 
-      window.setProfileAdminTab = function (tab) {
-        if (tab !== "settings" && tab !== "posts" && tab !== "users") return;
-        state.profileAdminTab = tab;
+      window.setAdminSubTab = function (subTab) {
+        if (subTab !== "addresses" && subTab !== "topics" && subTab !== "posts" && subTab !== "users") return;
+        state.adminSubTab = subTab;
         saveState();
-        openProfileModal(tab);
+        renderAdminView();
+      };
+
+      window.openAdminTab = function (subTab) {
+        if (subTab === "addresses" || subTab === "topics" || subTab === "posts" || subTab === "users") {
+          state.adminSubTab = subTab;
+        }
+        state.activeTab = "admin";
+        closeModal("profileModal");
+        saveState();
+        renderAll();
+      };
+
+      function renderAdminView() {
+        var el = document.getElementById("view-admin");
+        if (!el) return;
+        autoEscalateExpiredVerifications();
+        var cx = getCurrentComplex();
+        var me = getCurrentUser();
+        var admin = isComplexAdmin(cx);
+        var mainAdm = isMainAdmin();
+        var isDa = state.lang === "da";
+
+        if (!admin || !cx) {
+          el.innerHTML = '<div class="notice">' + (isDa ? "Kun for lokale admins og app-admins." : "Admin access is restricted to Local Admins and App Admins.") + "</div>";
+          return;
+        }
+
+        var activeSubTab = state.adminSubTab || "addresses";
+        if (activeSubTab !== "addresses" && activeSubTab !== "topics" && activeSubTab !== "posts" && activeSubTab !== "users") {
+          activeSubTab = "addresses";
+        }
+
+        var flaggedResources = (state.resources || []).filter(function (r) {
+          return r.flagged && (mainAdm || r.complexId === cx.id);
+        });
+        var flaggedPosts = (state.posts || []).filter(function (p) {
+          return p.flagged && (mainAdm || p.complexId === cx.id);
+        });
+        var flaggedReplies = [];
+        (state.posts || []).forEach(function (p) {
+          if (!mainAdm && p.complexId !== cx.id) return;
+          (p.replies || []).forEach(function (r) {
+            if (r.flagged) flaggedReplies.push({ post: p, reply: r });
+          });
+        });
+        var totalPostIssues = flaggedResources.length + flaggedPosts.length + flaggedReplies.length;
+
+        var flaggedUsers = state.users.filter(function (u) {
+          return u.flagged && (mainAdm || u.complexId === cx.id);
+        });
+        var allCases = mainAdm
+          ? (state.unitVerifications || []).filter(function (uv) {
+              return uv.status === "escalated_admin" || uv.status === "pending_resident";
+            })
+          : [];
+        var totalUserIssues = flaggedUsers.length + allCases.length;
+
+        var html = '<div class="post-card">';
+        html +=
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+          '<h3 style="margin:0;">&#x1F6E1;&#xFE0F; ' + (isDa ? "Admin · " : "Admin · ") + esc(cx.name) + "</h3>" +
+          (mainAdm
+            ? '<button class="btn btn-sm btn-primary" onclick="openComplexWizard(true)">&#x2728; ' + (isDa ? "Opret ny opgang" : "Launch New Complex Wizard") + "</button>"
+            : "") +
+          "</div>";
+
+        html +=
+          '<div class="admin-tabs">' +
+          '<button type="button" class="admin-tab-btn ' + (activeSubTab === "addresses" ? "active" : "") + '" onclick="setAdminSubTab(\'addresses\')">' +
+          (isDa ? "Adresser &amp; Admins" : "Addresses &amp; Admins") +
+          "</button>" +
+          '<button type="button" class="admin-tab-btn ' + (activeSubTab === "topics" ? "active" : "") + '" onclick="setAdminSubTab(\'topics\')">' +
+          (isDa ? "Emner" : "Topics") +
+          "</button>" +
+          '<button type="button" class="admin-tab-btn ' + (activeSubTab === "posts" ? "active" : "") + '" onclick="setAdminSubTab(\'posts\')">' +
+          (isDa ? "Opslag" : "Posts") + ' <span class="issue-pill ' + (totalPostIssues > 0 ? "has-issues" : "") + '">(' + totalPostIssues + ")</span>" +
+          "</button>" +
+          '<button type="button" class="admin-tab-btn ' + (activeSubTab === "users" ? "active" : "") + '" onclick="setAdminSubTab(\'users\')">' +
+          (isDa ? "Brugere" : "Users") + ' <span class="issue-pill ' + (totalUserIssues > 0 ? "has-issues" : "") + '">(' + totalUserIssues + ")</span>" +
+          "</button>" +
+          "</div>";
+
+        if (activeSubTab === "addresses") {
+          var cxAddrs = ensureComplexAddresses(cx);
+          html += '<div class="field"><label>Buildings &amp; Street Addresses (' + cxAddrs.length + " — Local Admin only, no apartment numbers)</label>";
+          cxAddrs.forEach(function (addrObj, idx) {
+            var primaryTag = idx === 0 ? ' <span class="badge badge-archive">Primary</span>' : "";
+            html +=
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:4px 0;">' +
+              "<span>" + esc(addrObj.address) + ", " + esc(addrObj.postalCode || cx.postalCode) + primaryTag + "</span>" +
+              (cxAddrs.length > 1
+                ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAddress(' + idx + ')">Remove</button>'
+                : "") +
+              "</div>";
+          });
+          html +=
+            '<form onsubmit="addComplexAddress(event)" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+            '<input type="text" id="newComplexAddress" placeholder="Main street address (no apt/unit #)" required style="flex:2 1 180px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
+            '<input type="text" id="newComplexAddressPostal" value="' + esc(cx.postalCode || "") + '" placeholder="Postal" required style="width:88px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
+            '<button type="submit" class="btn btn-sm btn-primary">Add Street Address</button>' +
+            "</form></div>";
+
+          html += '<div class="field" style="margin-top:14px;"><label>Local Admins (' + esc(cx.name) + ")</label>";
+          (cx.admins || []).forEach(function (a, idx) {
+            html +=
+              '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;">' +
+              "<span>@" + esc(a.username || "admin") + " (" + esc(a.email) + ")</span>" +
+              (cx.admins.length > 1
+                ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAdmin(' + idx + ')">Remove</button>'
+                : "") +
+              "</div>";
+          });
+          html +=
+            '<form onsubmit="addComplexAdmin(event)" style="display:flex;gap:6px;margin-top:6px;">' +
+            '<input type="text" id="newAdminIdentifier" placeholder="@username or email" required style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
+            '<button type="submit" class="btn btn-sm btn-primary">Add Admin</button>' +
+            "</form></div>";
+        } else if (activeSubTab === "topics") {
+          var enabled = ensureComplexTopics(cx);
+          html +=
+            '<div class="notice">' +
+            (isDa
+              ? "<strong>Generelt</strong> kan ikke fjernes. Hvis et andet emne har aktive opslag, skal de arkiveres eller flyttes til Generelt først."
+              : "<strong>General</strong> cannot be excluded. Topics with active posts cannot be removed until active posts are moved to General or archived.") +
+            "</div>";
+          html += '<div class="field"><label>' + (isDa ? "Emner for " : "Building Topics (") + esc(cx.name) + (isDa ? "" : ")") + "</label><div class='checkbox-grid'>";
+          ALL_TOPICS.forEach(function (tp) {
+            var isMandatory = tp.id === "general";
+            var chk = isMandatory || enabled.indexOf(tp.id) !== -1 ? " checked" : "";
+            var disAttr = isMandatory ? " disabled" : "";
+            var activeCnt = getActivePostsByTopic(cx, tp.id).length;
+            html +=
+              '<label class="checkbox-item"><input type="checkbox"' + chk + disAttr + ' onchange="toggleBuildingTopic(\'' + tp.id + '\', this.checked)" /> ' +
+              '<span style="width:8px;height:8px;border-radius:99px;background:' + tp.color + ';display:inline-block;flex-shrink:0;"></span> ' +
+              esc(topicLabel(tp)) +
+              (isMandatory
+                ? ' <small style="color:var(--muted);">(' + (isDa ? "påkrævet" : "required") + ")</small>"
+                : activeCnt > 0
+                ? ' <small style="color:var(--muted);">(' + activeCnt + " active)</small>"
+                : "") +
+              "</label>";
+          });
+          html += "</div></div>";
+        } else if (activeSubTab === "posts") {
+          html += '<div class="field"><label>Flagged Posts, Replies &amp; Resources (' + totalPostIssues + ")</label>";
+          if (!totalPostIssues) {
+            html += '<div class="notice">No flagged posts, replies, or resources.</div>';
+          } else {
+            flaggedResources.forEach(function (fr) {
+              html +=
+                '<div class="notice notice-warn">' +
+                "<strong>[Resource] " + esc(fr.title) + "</strong><br/>" +
+                "Reason: " + esc(fr.flagReason || "Flagged") +
+                '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" onclick="clearResourceFlag(\'' + fr.id + '\')">Clear Flag</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="removeResource(\'' + fr.id + '\')">Remove Resource</button>' +
+                "</div></div>";
+            });
+            flaggedPosts.forEach(function (fp) {
+              html +=
+                '<div class="notice notice-warn">' +
+                "<strong>[Post] " + esc(fp.title) + "</strong><br/>" +
+                "Reason: " + esc(fp.flagReason || "Flagged") +
+                '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" onclick="clearPostFlag(\'' + fp.id + '\')">Clear Flag</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="removePost(\'' + fp.id + '\')">Remove Post</button>' +
+                "</div></div>";
+            });
+            flaggedReplies.forEach(function (item) {
+              var ru = getUserById(item.reply.authorId);
+              html +=
+                '<div class="notice notice-warn">' +
+                "<strong>[Reply by @" + esc(ru.username) + " on \"" + esc(item.post.title) + "\"]</strong><br/>" +
+                esc(item.reply.body) + "<br/>" +
+                "Reason: " + esc(item.reply.flagReason || "Flagged") +
+                '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" onclick="clearReplyFlag(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Clear Flag</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="removeReply(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Remove Reply</button>' +
+                "</div></div>";
+            });
+          }
+          html += "</div>";
+
+          var visibleEmails = (state.emailNotifications || []).filter(function (n) {
+            return mainAdm || n.complexId === cx.id;
+          });
+          html += '<div class="field"><label>Heads-Up Email Dispatch Log (' + visibleEmails.length + ")</label>";
+          if (!visibleEmails.length) {
+            html += '<div class="notice">No Heads-Up email notifications sent yet.</div>';
+          } else {
+            html += '<table class="audit-table"><thead><tr><th>Subject</th><th>Scope</th><th>Recipients</th></tr></thead><tbody>';
+            visibleEmails.slice(0, 8).forEach(function (n) {
+              html +=
+                "<tr><td>" + esc(n.subject) + "</td><td>" + esc(n.scopeLabel) + "</td><td>" +
+                n.recipientCount + " (" + esc((n.recipients || []).map(function (r) { return "@" + r.username; }).join(", ") || "none") + ")" +
+                "</td></tr>";
+            });
+            html += "</tbody></table>";
+          }
+          html += "</div>";
+        } else {
+          html += '<div class="field"><label>Flagged Residents (' + flaggedUsers.length + ")</label>";
+          if (!flaggedUsers.length) {
+            html += '<div class="notice">No flagged residents.</div>';
+          } else {
+            flaggedUsers.forEach(function (fu) {
+              var userPostsCount = state.posts.filter(function (p) { return p.authorId === fu.id; }).length;
+              html +=
+                '<div class="notice notice-warn">' +
+                "<strong>@" + esc(fu.username) + "</strong> (" + esc(fu.email) + ")<br/>" +
+                "Reason: " + esc(fu.flagReason) + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" onclick="inspectUserPosts(\'' + fu.id + '\')">Inspect All Posts (' + userPostsCount + ")</button>" +
+                '<button class="btn btn-sm" onclick="clearUserFlag(\'' + fu.id + '\')">Clear Flag</button>' +
+                '<button class="btn btn-sm btn-danger" onclick="deleteFlaggedUser(\'' + fu.id + '\')">Delete User</button>' +
+                "</div></div>";
+            });
+          }
+          html += "</div>";
+
+          if (mainAdm) {
+            html += '<div class="field"><label>App Admin: Household Verification Cases (' + allCases.length + ")</label>";
+            if (!allCases.length) {
+              html += '<div class="notice">No escalated or pending household verification cases.</div>';
+            } else {
+              allCases.forEach(function (uv) {
+                var appUser = getUserById(uv.applicantUserId);
+                var uvCx = state.complexes.find(function (c) { return c.id === uv.complexId; });
+                var notifiedNames = (uv.notifiedUserIds || []).map(function (uid) { return "@" + getUserById(uid).username; }).join(", ");
+                html +=
+                  '<div class="notice notice-warn">' +
+                  "<strong>" + (uv.status === "escalated_admin" ? "ESCALATED" : "PENDING RESIDENT") + "</strong> &middot; " +
+                  esc(uvCx ? uvCx.name : uv.complexId) + "<br/>" +
+                  "Applicant: <strong>@" + esc(appUser.username) + "</strong> (" + esc(appUser.email) + ")<br/>" +
+                  "Private Unit Claimed: <strong>" + esc(uv.unitNumber) + "</strong>" + (uv.street ? " (" + esc(uv.street) + ")" : "") + "<br/>" +
+                  "Existing Verified Residents: " + esc(notifiedNames || "None") +
+                  (uv.reason ? "<br/>Reason: " + esc(uv.reason) : "") +
+                  '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
+                  '<button class="btn btn-sm btn-primary" onclick="approveUnitVerification(\'' + uv.id + '\')">Approve &amp; Verify Unit</button>' +
+                  '<button class="btn btn-sm btn-danger" onclick="rejectUnitVerification(\'' + uv.id + '\')">Reject Claim</button>' +
+                  "</div></div>";
+              });
+            }
+            html += "</div>";
+          }
+
+          var visibleLogs = (state.signInLogs || []).filter(function (lg) {
+            return mainAdm || lg.complexId === cx.id;
+          });
+          html += '<div class="field"><label>Sign-In Audit Log (Recent)</label><table class="audit-table"><thead><tr><th>Email</th><th>Event</th><th>Time</th></tr></thead><tbody>';
+          visibleLogs.slice(0, 8).forEach(function (lg) {
+            html += "<tr><td>" + esc(lg.email) + "</td><td>" + esc(lg.event) + "</td><td>" + new Date(lg.at).toLocaleTimeString() + "</td></tr>";
+          });
+          html += "</tbody></table></div>";
+        }
+
+        html += "</div>";
+        el.innerHTML = html;
+      }
+
+      window.setProfileAdminTab = function (tab) {
+        openAdminTab(tab);
       };
 
       window.openProfileModal = function (requestedAdminTab) {
@@ -4684,16 +5102,18 @@
           return;
         }
         autoEscalateExpiredVerifications();
-        if (requestedAdminTab === "settings" || requestedAdminTab === "posts" || requestedAdminTab === "users") {
-          state.profileAdminTab = requestedAdminTab;
-        } else if (state.profileAdminTab !== "settings" && state.profileAdminTab !== "posts" && state.profileAdminTab !== "users") {
-          state.profileAdminTab = "settings";
-        }
         var cx = getCurrentComplex();
         var me = getCurrentUser();
         var admin = isComplexAdmin(cx);
         var mainAdm = isMainAdmin();
         var isDa = state.lang === "da";
+
+        if (requestedAdminTab && admin) {
+          openAdminTab(requestedAdminTab);
+          return;
+        }
+
+        document.getElementById("profileModalTitle").textContent = isDa ? "Min profil & indstillinger" : "My Profile & Settings";
 
         var html = "";
 
@@ -4899,9 +5319,9 @@
             "</div>";
         }
 
-        // 4. Admin Controls
+        // 4. Admin Tab Shortcut & Test App Admin Toggle
         if (isTestEnv() || admin) {
-          html += '<div class="section-divider">Admin &amp; Building Governance</div>';
+          html += '<div class="section-divider">' + (isDa ? "Administration" : "Admin &amp; Building Governance") + "</div>";
         }
         if (isTestEnv()) {
           html +=
@@ -4909,215 +5329,19 @@
             '<button class="btn btn-sm" onclick="toggleMainAdminPreview()">[app admin preview: ' + (state.mainAdminPreview ? "ON" : "OFF") + "]</button>" +
             "</div>";
         }
-
         if (admin && cx) {
-          // Pre-compute issue counts for Admin tab labels
-          var flaggedResources = (state.resources || []).filter(function (r) {
-            return r.flagged && (mainAdm || r.complexId === cx.id);
-          });
-          var flaggedPosts = (state.posts || []).filter(function (p) {
-            return p.flagged && (mainAdm || p.complexId === cx.id);
-          });
-          var flaggedReplies = [];
-          (state.posts || []).forEach(function (p) {
-            if (!mainAdm && p.complexId !== cx.id) return;
-            (p.replies || []).forEach(function (r) {
-              if (r.flagged) flaggedReplies.push({ post: p, reply: r });
-            });
-          });
-          var totalPostIssues = flaggedResources.length + flaggedPosts.length + flaggedReplies.length;
-
-          var flaggedUsers = state.users.filter(function (u) {
-            return u.flagged && (mainAdm || u.complexId === cx.id);
-          });
-          var allCases = mainAdm
-            ? (state.unitVerifications || []).filter(function (uv) {
-                return uv.status === "escalated_admin" || uv.status === "pending_resident";
-              })
-            : [];
-          var totalUserIssues = flaggedUsers.length + allCases.length;
-
-          var activeAdminTab = state.profileAdminTab || "settings";
-          if (activeAdminTab !== "settings" && activeAdminTab !== "posts" && activeAdminTab !== "users") {
-            activeAdminTab = "settings";
-          }
-
+          var counts = getAdminIssueCounts(cx);
           html +=
-            '<div class="admin-tabs">' +
-            '<button type="button" class="admin-tab-btn ' + (activeAdminTab === "settings" ? "active" : "") + '" onclick="setProfileAdminTab(\'settings\')">' +
-            (isDa ? "Adresser, admins &amp; emner" : "Addresses, Admins &amp; Topics") +
-            "</button>" +
-            '<button type="button" class="admin-tab-btn ' + (activeAdminTab === "posts" ? "active" : "") + '" onclick="setProfileAdminTab(\'posts\')">' +
-            (isDa ? "Opslag" : "Posts") + ' <span class="issue-pill ' + (totalPostIssues > 0 ? "has-issues" : "") + '">(' + totalPostIssues + ")</span>" +
-            "</button>" +
-            '<button type="button" class="admin-tab-btn ' + (activeAdminTab === "users" ? "active" : "") + '" onclick="setProfileAdminTab(\'users\')">' +
-            (isDa ? "Brugere" : "Users") + ' <span class="issue-pill ' + (totalUserIssues > 0 ? "has-issues" : "") + '">(' + totalUserIssues + ")</span>" +
-            "</button>" +
-            "</div>";
-
-          if (activeAdminTab === "settings") {
-            // Building Topics Toggles
-            var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
-            html += '<div class="field"><label>Building Topics (' + esc(cx.name) + ")</label><div class='checkbox-grid'>";
-            ALL_TOPICS.forEach(function (tp) {
-              var chk = enabled.indexOf(tp.id) !== -1 ? " checked" : "";
-              html +=
-                '<label class="checkbox-item"><input type="checkbox" ' + chk + ' onchange="toggleBuildingTopic(\'' + tp.id + '\', this.checked)" /> ' +
-                esc(topicLabel(tp)) + "</label>";
-            });
-            html += "</div></div>";
-
-            // Complex Street Addresses Management (Local Admin only)
-            var cxAddrs = ensureComplexAddresses(cx);
-            html += '<div class="field"><label>Buildings &amp; Street Addresses (' + cxAddrs.length + " — Local Admin only, no apartment numbers)</label>";
-            cxAddrs.forEach(function (addrObj, idx) {
-              var primaryTag = idx === 0 ? ' <span class="badge badge-archive">Primary</span>' : "";
-              html +=
-                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:4px 0;">' +
-                "<span>" + esc(addrObj.address) + ", " + esc(addrObj.postalCode || cx.postalCode) + primaryTag + "</span>" +
-                (cxAddrs.length > 1
-                  ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAddress(' + idx + ')">Remove</button>'
-                  : "") +
-                "</div>";
-            });
-            html +=
-              '<form onsubmit="addComplexAddress(event)" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-              '<input type="text" id="newComplexAddress" placeholder="Main street address (no apt/unit #)" required style="flex:2 1 180px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
-              '<input type="text" id="newComplexAddressPostal" value="' + esc(cx.postalCode || "") + '" placeholder="Postal" required style="width:88px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
-              '<button type="submit" class="btn btn-sm btn-primary">Add Street Address</button>' +
-              "</form></div>";
-
-            // Local Admins Management
-            html += '<div class="field"><label>Local Admins (' + esc(cx.name) + ")</label>";
-            (cx.admins || []).forEach(function (a, idx) {
-              html +=
-                '<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;">' +
-                "<span>@" + esc(a.username || "admin") + " (" + esc(a.email) + ")</span>" +
-                (cx.admins.length > 1
-                  ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAdmin(' + idx + ')">Remove</button>'
-                  : "") +
-                "</div>";
-            });
-            html +=
-              '<form onsubmit="addComplexAdmin(event)" style="display:flex;gap:6px;margin-top:6px;">' +
-              '<input type="text" id="newAdminIdentifier" placeholder="@username or email" required style="flex:1;padding:6px 8px;border:1px solid var(--border);border-radius:8px;" />' +
-              '<button type="submit" class="btn btn-sm btn-primary">Add Admin</button>' +
-              "</form></div>";
-          } else if (activeAdminTab === "posts") {
-            // Flagged Posts, Replies & Resources Moderation
-            html += '<div class="field"><label>Flagged Posts, Replies &amp; Resources (' + totalPostIssues + ")</label>";
-            if (!totalPostIssues) {
-              html += '<div class="notice">No flagged posts, replies, or resources.</div>';
-            } else {
-              flaggedResources.forEach(function (fr) {
-                html +=
-                  '<div class="notice notice-warn">' +
-                  "<strong>[Resource] " + esc(fr.title) + "</strong><br/>" +
-                  "Reason: " + esc(fr.flagReason || "Flagged") +
-                  '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                  '<button class="btn btn-sm" onclick="clearResourceFlag(\'' + fr.id + '\')">Clear Flag</button>' +
-                  '<button class="btn btn-sm btn-danger" onclick="removeResource(\'' + fr.id + '\')">Remove Resource</button>' +
-                  "</div></div>";
-              });
-              flaggedPosts.forEach(function (fp) {
-                html +=
-                  '<div class="notice notice-warn">' +
-                  "<strong>[Post] " + esc(fp.title) + "</strong><br/>" +
-                  "Reason: " + esc(fp.flagReason || "Flagged") +
-                  '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                  '<button class="btn btn-sm" onclick="clearPostFlag(\'' + fp.id + '\')">Clear Flag</button>' +
-                  '<button class="btn btn-sm btn-danger" onclick="removePost(\'' + fp.id + '\')">Remove Post</button>' +
-                  "</div></div>";
-              });
-              flaggedReplies.forEach(function (item) {
-                var ru = getUserById(item.reply.authorId);
-                html +=
-                  '<div class="notice notice-warn">' +
-                  "<strong>[Reply by @" + esc(ru.username) + " on \"" + esc(item.post.title) + "\"]</strong><br/>" +
-                  esc(item.reply.body) + "<br/>" +
-                  "Reason: " + esc(item.reply.flagReason || "Flagged") +
-                  '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                  '<button class="btn btn-sm" onclick="clearReplyFlag(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Clear Flag</button>' +
-                  '<button class="btn btn-sm btn-danger" onclick="removeReply(\'' + item.post.id + '\', \'' + item.reply.id + '\')">Remove Reply</button>' +
-                  "</div></div>";
-              });
-            }
-            html += "</div>";
-
-            // Heads-Up Email Dispatch Log (Local Admin sees their complex; App Admin sees all)
-            var visibleEmails = (state.emailNotifications || []).filter(function (n) {
-              return mainAdm || n.complexId === cx.id;
-            });
-            html += '<div class="field"><label>Heads-Up Email Dispatch Log (' + visibleEmails.length + ")</label>";
-            if (!visibleEmails.length) {
-              html += '<div class="notice">No Heads-Up email notifications sent yet.</div>';
-            } else {
-              html += '<table class="audit-table"><thead><tr><th>Subject</th><th>Scope</th><th>Recipients</th></tr></thead><tbody>';
-              visibleEmails.slice(0, 8).forEach(function (n) {
-                html +=
-                  "<tr><td>" + esc(n.subject) + "</td><td>" + esc(n.scopeLabel) + "</td><td>" +
-                  n.recipientCount + " (" + esc((n.recipients || []).map(function (r) { return "@" + r.username; }).join(", ") || "none") + ")" +
-                  "</td></tr>";
-              });
-              html += "</tbody></table>";
-            }
-            html += "</div>";
-          } else {
-            // Users Tab: Flagged Users Inspection + Household Verification Cases + Sign-In Audit Log
-            html += '<div class="field"><label>Flagged Residents (' + flaggedUsers.length + ")</label>";
-            if (!flaggedUsers.length) {
-              html += '<div class="notice">No flagged residents.</div>';
-            } else {
-              flaggedUsers.forEach(function (fu) {
-                var userPostsCount = state.posts.filter(function (p) { return p.authorId === fu.id; }).length;
-                html +=
-                  '<div class="notice notice-warn">' +
-                  "<strong>@" + esc(fu.username) + "</strong> (" + esc(fu.email) + ")<br/>" +
-                  "Reason: " + esc(fu.flagReason) + '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                  '<button class="btn btn-sm" onclick="inspectUserPosts(\'' + fu.id + '\')">Inspect All Posts (' + userPostsCount + ")</button>" +
-                  '<button class="btn btn-sm" onclick="clearUserFlag(\'' + fu.id + '\')">Clear Flag</button>' +
-                  '<button class="btn btn-sm btn-danger" onclick="deleteFlaggedUser(\'' + fu.id + '\')">Delete User</button>' +
-                  "</div></div>";
-              });
-            }
-            html += "</div>";
-
-            if (mainAdm) {
-              html += '<div class="field"><label>App Admin: Household Verification Cases (' + allCases.length + ")</label>";
-              if (!allCases.length) {
-                html += '<div class="notice">No escalated or pending household verification cases.</div>';
-              } else {
-                allCases.forEach(function (uv) {
-                  var appUser = getUserById(uv.applicantUserId);
-                  var uvCx = state.complexes.find(function (c) { return c.id === uv.complexId; });
-                  var notifiedNames = (uv.notifiedUserIds || []).map(function (uid) { return "@" + getUserById(uid).username; }).join(", ");
-                  html +=
-                    '<div class="notice notice-warn">' +
-                    "<strong>" + (uv.status === "escalated_admin" ? "ESCALATED" : "PENDING RESIDENT") + "</strong> &middot; " +
-                    esc(uvCx ? uvCx.name : uv.complexId) + "<br/>" +
-                    "Applicant: <strong>@" + esc(appUser.username) + "</strong> (" + esc(appUser.email) + ")<br/>" +
-                    "Private Unit Claimed: <strong>" + esc(uv.unitNumber) + "</strong>" + (uv.street ? " (" + esc(uv.street) + ")" : "") + "<br/>" +
-                    "Existing Verified Residents: " + esc(notifiedNames || "None") +
-                    (uv.reason ? "<br/>Reason: " + esc(uv.reason) : "") +
-                    '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
-                    '<button class="btn btn-sm btn-primary" onclick="approveUnitVerification(\'' + uv.id + '\')">Approve &amp; Verify Unit</button>' +
-                    '<button class="btn btn-sm btn-danger" onclick="rejectUnitVerification(\'' + uv.id + '\')">Reject Claim</button>' +
-                    "</div></div>";
-                });
-              }
-              html += "</div>";
-            }
-
-            // Sign-in Audit Log (Product Owner sees all; Complex Admin sees only their complex)
-            var visibleLogs = (state.signInLogs || []).filter(function (lg) {
-              return mainAdm || lg.complexId === cx.id;
-            });
-            html += '<div class="field"><label>Sign-In Audit Log (Recent)</label><table class="audit-table"><thead><tr><th>Email</th><th>Event</th><th>Time</th></tr></thead><tbody>';
-            visibleLogs.slice(0, 8).forEach(function (lg) {
-              html += "<tr><td>" + esc(lg.email) + "</td><td>" + esc(lg.event) + "</td><td>" + new Date(lg.at).toLocaleTimeString() + "</td></tr>";
-            });
-            html += "</tbody></table></div>";
-          }
+            '<div class="notice">' +
+            (isDa
+              ? "Al kompleksadministration (adresser, administratorer, emner, opslag og brugere) findes nu i fanen <strong>Admin</strong>."
+              : "All complex governance (Addresses &amp; Admins, Topics, Posts, and Users) now lives in the <strong>Admin</strong> tab.") +
+            '<div style="margin-top:8px;">' +
+            '<button class="btn btn-sm btn-primary" onclick="closeModal(\'profileModal\'); openAdminTab();">' +
+            (isDa ? "Åbn Admin-fanen" : "Open Admin Tab") +
+            (counts.totalIssues > 0 ? " (" + counts.totalIssues + ")" : "") +
+            " &rarr;</button>" +
+            "</div></div>";
         }
 
         // 5. JSON Backup & Restore
@@ -5137,8 +5361,8 @@
       window.setViewMode = function (mode) {
         state.viewMode = mode;
         saveState();
-        openProfileModal();
-        renderBoard();
+        if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
+        renderAll();
       };
 
       window.setLang = function (lang) {
@@ -5524,6 +5748,11 @@
         renderAll();
       };
 
+      function refreshAfterGovernanceChange() {
+        renderAll();
+        if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
+      }
+
       window.addComplexAddress = function (e) {
         e.preventDefault();
         var cx = getCurrentComplex();
@@ -5559,8 +5788,7 @@
         cx.addresses.push({ address: addr, postalCode: postal });
         ensureComplexAddresses(cx);
         saveState();
-        openProfileModal();
-        renderAll();
+        refreshAfterGovernanceChange();
       };
 
       window.removeComplexAddress = function (idx) {
@@ -5577,8 +5805,7 @@
           state.activeEntrance = "ALL";
         }
         saveState();
-        openProfileModal();
-        renderAll();
+        refreshAfterGovernanceChange();
       };
 
       window.toggleMainAdminPreview = function () {
@@ -5593,19 +5820,116 @@
           }
         }
         saveState();
-        openProfileModal();
-        renderAll();
+        refreshAfterGovernanceChange();
+      };
+
+      window.openTopicDisableDialog = function (topicId) {
+        var cx = getCurrentComplex();
+        if (!cx) return;
+        var activePosts = getActivePostsByTopic(cx, topicId);
+        var tp = ALL_TOPICS.find(function (t) { return t.id === topicId; });
+        var isDa = state.lang === "da";
+        var tName = tp ? topicLabel(tp) : topicId;
+        document.getElementById("inspectModalTitle").textContent = isDa
+          ? "Emnet har aktive opslag"
+          : "Topic Has Active Posts";
+        var html =
+          '<div class="notice notice-warn">' +
+          (isDa
+            ? "<strong>" + esc(tName) + "</strong> kan ikke slettes eller deaktiveres, mens der er <strong>" + activePosts.length + "</strong> aktive opslag under emnet."
+            : "<strong>" + esc(tName) + "</strong> cannot be disabled while it has <strong>" + activePosts.length + "</strong> active post(s).") +
+          "</div>" +
+          '<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">' +
+          (isDa
+            ? "Vælg om eksisterende aktive opslag skal flyttes til <strong>Generelt</strong> eller arkiveres først:"
+            : "Choose whether to move existing active posts to <strong>General</strong> or archive them first:") +
+          "</p>" +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-primary" onclick="moveTopicPostsToGeneralAndDisable(\'' + esc(topicId) + '\')">' +
+          (isDa ? "Flyt til Generelt &amp; fjern emne (" + activePosts.length + ")" : "Move " + activePosts.length + " Post(s) to General &amp; Disable") +
+          "</button>" +
+          '<button type="button" class="btn btn-danger" onclick="archiveTopicPostsAndDisable(\'' + esc(topicId) + '\')">' +
+          (isDa ? "Arkivér opslag &amp; fjern emne (" + activePosts.length + ")" : "Archive " + activePosts.length + " Post(s) &amp; Disable") +
+          "</button>" +
+          '<button type="button" class="btn" onclick="closeModal(\'inspectModal\')">' +
+          (isDa ? "Annuller" : "Cancel") +
+          "</button>" +
+          "</div>";
+        document.getElementById("inspectModalBody").innerHTML = html;
+        openModal("inspectModal");
+      };
+
+      window.moveTopicPostsToGeneralAndDisable = function (topicId) {
+        var cx = getCurrentComplex();
+        if (!cx || !isComplexAdmin(cx) || topicId === "general") return;
+        var list = ensureComplexTopics(cx);
+        var activePosts = getActivePostsByTopic(cx, topicId);
+        activePosts.forEach(function (p) {
+          p.topic = "general";
+        });
+        cx.enabledTopics = list.filter(function (id) { return id !== topicId; });
+        if (cx.enabledTopics.indexOf("general") === -1) cx.enabledTopics.unshift("general");
+        if (state.selectedTopic === topicId) state.selectedTopic = "all";
+        saveState();
+        closeModal("inspectModal");
+        refreshAfterGovernanceChange();
+      };
+
+      window.archiveTopicPostsAndDisable = function (topicId) {
+        var cx = getCurrentComplex();
+        if (!cx || !isComplexAdmin(cx) || topicId === "general") return;
+        var list = ensureComplexTopics(cx);
+        var activePosts = getActivePostsByTopic(cx, topicId);
+        activePosts.forEach(function (p) {
+          p.status = "archived";
+          p.archivedAt = Date.now();
+        });
+        cx.enabledTopics = list.filter(function (id) { return id !== topicId; });
+        if (cx.enabledTopics.indexOf("general") === -1) cx.enabledTopics.unshift("general");
+        if (state.selectedTopic === topicId) state.selectedTopic = "all";
+        saveState();
+        closeModal("inspectModal");
+        refreshAfterGovernanceChange();
       };
 
       window.toggleBuildingTopic = function (topicId, checked) {
         var cx = getCurrentComplex();
-        var list = (cx.enabledTopics || DEFAULT_BUILDING_TOPICS).slice();
+        if (!cx || !isComplexAdmin(cx)) return;
+        var isDa = state.lang === "da";
+        var list = ensureComplexTopics(cx);
         var idx = list.indexOf(topicId);
-        if (checked && idx === -1) list.push(topicId);
-        if (!checked && idx !== -1 && list.length > 1) list.splice(idx, 1);
+
+        if (!checked && topicId === "general") {
+          alert(isDa ? "Generelt kan ikke fjernes." : "General is required and cannot be excluded.");
+          refreshAfterGovernanceChange();
+          return;
+        }
+
+        if (checked) {
+          if (idx === -1) list.push(topicId);
+          cx.enabledTopics = list;
+          saveState();
+          refreshAfterGovernanceChange();
+          return;
+        }
+
+        // Unchecking non-general topic: guard against active posts
+        var activePosts = getActivePostsByTopic(cx, topicId);
+        if (activePosts.length > 0) {
+          cx.enabledTopics = list;
+          saveState();
+          refreshAfterGovernanceChange();
+          openTopicDisableDialog(topicId);
+          return;
+        }
+
+        if (idx !== -1 && list.length > 1) {
+          list.splice(idx, 1);
+          if (state.selectedTopic === topicId) state.selectedTopic = "all";
+        }
         cx.enabledTopics = list;
         saveState();
-        renderBoard();
+        refreshAfterGovernanceChange();
       };
 
       window.addComplexAdmin = function (e) {
@@ -5642,8 +5966,7 @@
           email: isEmail ? normLower : ""
         });
         saveState();
-        openProfileModal();
-        renderAll();
+        refreshAfterGovernanceChange();
       };
 
       window.removeComplexAdmin = function (idx) {
@@ -5651,7 +5974,7 @@
         if (cx.admins.length > 1) {
           cx.admins.splice(idx, 1);
           saveState();
-          openProfileModal();
+          refreshAfterGovernanceChange();
         }
       };
 
@@ -5678,7 +6001,7 @@
         u.flagged = false;
         u.flagReason = "";
         saveState();
-        openProfileModal();
+        refreshAfterGovernanceChange();
       };
 
       window.deleteFlaggedUser = function (userId) {
@@ -5686,8 +6009,7 @@
         disablePostsByDeletedUser(userId);
         state.users = state.users.filter(function (u) { return u.id !== userId; });
         saveState();
-        openProfileModal();
-        renderAll();
+        refreshAfterGovernanceChange();
       };
 
       window.exportJsonBackup = function () {

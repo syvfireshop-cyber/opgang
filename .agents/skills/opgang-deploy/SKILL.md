@@ -20,6 +20,12 @@ Only run this skill when the user explicitly requests a deployment (e.g., "deplo
 - Cloudflare Pages project: `opgang`
 - On Windows PowerShell 5.1 inside Antigravity, `.git/index.lock` and Cloudflare API network calls require `BypassSandbox: true` with semicolon (`;`) separators (never `&&` or `||`).
 
+## Staged Test-First Policy
+- **Always deploy to `test` first — NEVER automatically deploy to `main` (Prod).**
+- Keep daily development & test commits on the **`test`** branch (`--branch test` -> `https://test.opgang.pages.dev`).
+- Only promote `test` -> `main` (`https://opgang.pages.dev`) when the user has verified Test and explicitly asks to **deploy to prod** (or **promote to prod**).
+- Never push to `main` during a normal or Test-only deploy, so Prod never auto-updates prematurely (even if Cloudflare Git integration watches `main`).
+
 ## Steps
 
 ### 1. Pre-Flight Verification (Run Sandboxed First)
@@ -32,46 +38,49 @@ Only run this skill when the user explicitly requests a deployment (e.g., "deplo
    ```
 3. Run all relevant Node verification tests (check `DEFINITIONS.md` rules match current behavior).
 
-### 2. Commit & Sync GitHub (Only When Deploying)
-Run with `BypassSandbox: true`:
-1. Stage & commit intended files:
-   ```powershell
-   git add <files>
-   git commit -m "<concise summary>"
-   ```
-2. If deploying to both or syncing `test` with `main`:
-   ```powershell
-   git branch -f test main
-   git push origin main test
-   ```
-   (Or push only the target branch if deploying Test only.)
+### 2. Commit & Push Target Branch Only (BypassSandbox: true)
+- **Stage 1 — Deploy to Test (`test` branch only):**
+  1. Ensure you are on `test` (creating/fast-forwarding from `main` if needed without moving `main`):
+     ```powershell
+     git checkout -B test
+     git add <files>
+     git commit -m "<concise summary>"
+     git push origin test
+     ```
+- **Stage 2 — Promote to Prod (`main` branch, ONLY when explicitly requested):**
+  1. Fast-forward/merge verified `test` into `main` and push `main`:
+     ```powershell
+     git checkout main
+     git merge --ff-only test
+     git push origin main
+     ```
 
 ### 3. Remote D1 Schema Migration (Only If `schema.sql` Changed)
 Note: `CREATE TABLE IF NOT EXISTS` does **not** add new columns to existing tables—run `ALTER TABLE ... ADD COLUMN ...` first for any new columns on existing tables before applying `schema.sql`.
 
-Run for the target environment(s) with `BypassSandbox: true`:
+Run ONLY for the target environment(s) with `BypassSandbox: true`:
 - **Test D1:**
   `npx --yes wrangler d1 execute opgang-db-test --remote --file=schema.sql`
-- **Prod D1:**
+- **Prod D1 (only during explicit Prod promotion):**
   `npx --yes wrangler d1 execute opgang-db-prod --remote --file=schema.sql`
 
 ### 4. Deploy to Cloudflare Pages
-Run for the requested target(s) with `BypassSandbox: true`:
+Run ONLY for the target environment(s) with `BypassSandbox: true`:
 - **Test (`https://test.opgang.pages.dev`):**
   `npx --yes wrangler pages deploy . --project-name opgang --branch test`
-- **Prod (`https://opgang.pages.dev`):**
+- **Prod (`https://opgang.pages.dev` — only during explicit Prod promotion):**
   `npx --yes wrangler pages deploy . --project-name opgang --branch main`
 
 Wait for the deployment command to complete before verifying or starting the next branch deploy.
 
 ### 5. Post-Deploy Verification
-Verify live responses with cache-bypass headers (`BypassSandbox: true`):
+Verify the deployed target URL(s) with cache-bypass headers (`BypassSandbox: true`):
 ```powershell
 curl.exe -s https://test.opgang.pages.dev/api/config
-curl.exe -s https://opgang.pages.dev/api/config
-$null = (Invoke-WebRequest -UseBasicParsing -Headers @{"Cache-Control"="no-cache"} https://opgang.pages.dev/).Content
+$null = (Invoke-WebRequest -UseBasicParsing -Headers @{"Cache-Control"="no-cache"} https://test.opgang.pages.dev/).Content
 ```
+(When promoting Prod, also verify `https://opgang.pages.dev/api/config` and `https://opgang.pages.dev/`.)
 Confirm:
-- Prod `/api/config` returns `{"appEnv":"prod","isTest":false}`.
 - Test `/api/config` returns `{"appEnv":"test","isTest":true}`.
+- Prod `/api/config` returns `{"appEnv":"prod","isTest":false}`.
 - Deployed HTML & `manifest.json` match expected latest features cleanly.
