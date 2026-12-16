@@ -40,6 +40,32 @@
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
+    body.classic-theme {
+      --bg: #f4efe6;
+      --surface: #fcfaf5;
+      --surface-alt: #f7f1e5;
+      --border: #ded4c3;
+      --text: #2c241e;
+      --muted: #6e6256;
+      --accent: #6b4423;
+      --accent-soft: #efe2cf;
+    }
+    body.classic-theme .topbar {
+      background: rgba(244, 239, 230, 0.94);
+    }
+    body.classic-theme .brand-merged {
+      background: #5c3d28;
+    }
+    body.classic-theme .tabs {
+      background: #e7dfd1;
+    }
+    body.classic-theme .topbar .tab-btn.active {
+      background: #fcfaf5;
+      color: #5c3d28;
+    }
+    body.classic-theme .btn:hover {
+      background: #efe7da;
+    }
     .app-shell {
       max-width: 820px;
       margin: 0 auto;
@@ -263,10 +289,14 @@
       border-color: var(--accent);
     }
     .issue-pill {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 11px;
+      border-radius: 0;
+      -webkit-clip-path: polygon(3px 0%, calc(100% - 3px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(3px 0%, calc(100% - 3px) 0%, 100% 100%, 0% 100%);
+      font-size: 10px;
+      line-height: 1.25;
       font-weight: 700;
       margin-left: 3px;
       background: #e2e8f0;
@@ -293,14 +323,14 @@
       background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
+      padding: 4px 10px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
     .topic-pill.active {
       background: var(--accent);
@@ -308,48 +338,51 @@
       border-color: var(--accent);
     }
     .pill-count {
-      background: rgba(100,116,139,0.14);
+      background: rgba(100,116,139,0.16);
       padding: 1px 6px;
-      border-radius: 999px;
-      font-size: 11px;
+      border-radius: 0;
+      -webkit-clip-path: polygon(3px 0%, calc(100% - 3px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(3px 0%, calc(100% - 3px) 0%, 100% 100%, 0% 100%);
+      font-size: 10px;
+      line-height: 1.25;
     }
     .topic-pill.active .pill-count {
       background: rgba(255,255,255,0.22);
       color: #fff;
     }
 
-    /* Classic Default View — Simple, Squarish & Muted */
+    /* Classic Default View — Warm Cozy Earth & Compact */
     .classic-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .classic-group-box {
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: #f8fafc;
-      padding: 10px 12px;
+      border: 1px solid #dfd3c0;
+      border-radius: 4px;
+      background: #faf5eb;
+      padding: 8px 10px;
     }
     .classic-group-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e4d9c8;
+      font-size: 13px;
     }
     .classic-group-posts {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .post-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 12px 14px;
+      border-radius: 4px;
+      padding: 9px 11px;
       overflow: hidden;
       word-wrap: break-word;
       box-shadow: none;
@@ -437,36 +470,96 @@
       opacity: 0.82;
     }
 
-    /* Post Typography & Badges */
+    /* Post Typography, Clickable Header & Minimal Trapezoid Badges */
+    .post-header-toggle {
+      cursor: pointer;
+      border-radius: 4px;
+      margin: -2px -4px 4px;
+      padding: 2px 4px;
+      transition: background 0.12s ease;
+    }
+    .post-header-toggle:hover {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    .post-card.topic-colored .post-header-toggle:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
     .post-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
+      gap: 4px 6px;
+      font-size: 11px;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 3px;
       flex-wrap: wrap;
+    }
+    .post-meta-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px 4px;
+      min-width: 0;
+    }
+    .post-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .post-collapse-cue {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .user-link {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      font-weight: 700;
+      color: inherit;
+      cursor: pointer;
+      text-decoration: underline dotted rgba(0, 0, 0, 0.35);
+      text-underline-offset: 2px;
+    }
+    .post-card.topic-colored .user-link {
+      color: #ffffff;
+      text-decoration-color: rgba(255, 255, 255, 0.6);
+    }
+    .post-card.topic-colored .replies-box .user-link {
+      color: var(--text);
+      text-decoration-color: rgba(0, 0, 0, 0.35);
+    }
+    .user-link:hover {
+      text-decoration-style: solid;
     }
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 11px;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: 0;
+      -webkit-clip-path: polygon(4px 0%, calc(100% - 4px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(4px 0%, calc(100% - 4px) 0%, 100% 100%, 0% 100%);
+      font-size: 10px;
+      line-height: 1.25;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.015em;
     }
     .badge-pin { background: #fef3c7; color: #92400e; }
     .badge-archive { background: #e2e8f0; color: #334155; }
     .badge-disabled { background: #fee2e2; color: #991b1b; }
     .badge-edited { background: #e0f2fe; color: #075985; cursor: pointer; }
     .post-title {
-      font-size: 15px;
+      font-size: 14.5px;
+      line-height: 1.3;
       font-weight: 700;
-      margin: 0 0 4px;
+      margin: 0;
       cursor: pointer;
     }
     .post-body {
@@ -690,6 +783,20 @@
       margin-top: 12px;
     }
     @media (max-width: 640px) {
+      .app-shell {
+        padding: 0 8px 36px;
+      }
+      .classic-group-box,
+      .modern-group-box {
+        padding: 7px 8px;
+      }
+      .post-card,
+      .modern-subcard {
+        padding: 8px 9px;
+      }
+      .replies-box {
+        padding: 8px;
+      }
       .brand-merged {
         padding: 7px 10px;
       }
@@ -910,12 +1017,15 @@
       align-items: center;
       justify-content: center;
       min-width: 17px;
-      height: 17px;
-      padding: 0 5px;
-      border-radius: 999px;
+      height: 16px;
+      padding: 1px 6px;
+      border-radius: 0;
+      -webkit-clip-path: polygon(3px 0%, calc(100% - 3px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(3px 0%, calc(100% - 3px) 0%, 100% 100%, 0% 100%);
       background: var(--accent);
       color: #ffffff;
       font-size: 10px;
+      line-height: 1.2;
       font-weight: 700;
       margin-left: 4px;
     }
@@ -1164,13 +1274,13 @@
       }
 
       var ALL_TOPICS = [
-        { id: "general", color: "#475569", classicColor: "#5a6370", rgb: "71, 85, 105", en: "General", da: "Generelt" },
-        { id: "update", color: "#ea580c", classicColor: "#c25e1e", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
-        { id: "free", color: "#16a34a", classicColor: "#4b745a", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
-        { id: "favor", color: "#0284c7", classicColor: "#486e88", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
-        { id: "amenity", color: "#7c3aed", classicColor: "#695d84", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
-        { id: "storage", color: "#0d9488", classicColor: "#487570", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
-        { id: "recs", color: "#db2777", classicColor: "#88586c", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
+        { id: "general", color: "#475569", classicColor: "#6d6155", rgb: "71, 85, 105", en: "General", da: "Generelt" },
+        { id: "update", color: "#ea580c", classicColor: "#c85a17", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
+        { id: "free", color: "#16a34a", classicColor: "#526e48", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
+        { id: "favor", color: "#0284c7", classicColor: "#9c6f34", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
+        { id: "amenity", color: "#7c3aed", classicColor: "#7c4f44", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
+        { id: "storage", color: "#0d9488", classicColor: "#54685e", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
+        { id: "recs", color: "#db2777", classicColor: "#8a555f", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
       ];
 
       function ensureComplexTopics(cx) {
@@ -2553,6 +2663,19 @@
         return !isFirstInGroup;
       }
 
+      function renderUserLink(user, contextPostId) {
+        if (!user || !user.id) return "<strong>@resident</strong>";
+        var isDa = state.lang === "da";
+        var postArg = contextPostId ? ", '" + esc(contextPostId) + "'" : "";
+        return (
+          '<button type="button" class="user-link" title="' +
+          esc(isDa ? "Se beboerprofil & sig god for" : "View neighbor card & vouch") +
+          '" onclick="event.stopPropagation(); openUserCardModal(\'' + esc(user.id) + '\'' + postArg + ')">@' +
+          esc(user.username) +
+          "</button>"
+        );
+      }
+
       function renderPostCard(post, isModernSubcard, isFirstInGroup) {
         var cx = getCurrentComplex();
         var tp = getTopicMeta(post.topic);
@@ -2581,7 +2704,7 @@
         if (post.flagged) badges += ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>';
         if (post.history && post.history.length) {
           badges +=
-            ' <span class="badge badge-edited" onclick="openHistoryModal(\'' + post.id + '\')">edited (' + post.history.length + ")</span>";
+            ' <span class="badge badge-edited" onclick="event.stopPropagation(); openHistoryModal(\'' + post.id + '\')">edited (' + post.history.length + ")</span>";
         }
 
         var cxAddresses = ensureComplexAddresses(cx);
@@ -2616,14 +2739,22 @@
             (isDa ? "privat" : "private") + "</span>";
         }
 
+        var headerHint = collapsed
+          ? (isDa ? "&#x25B8; Klik header" : "&#x25B8; Click header")
+          : (isDa ? "&#x25BE; Skjul" : "&#x25BE; Hide");
         var html = '<article id="post-card-' + esc(post.id) + '" class="' + cls + '"' + cardStyle + ">";
         html +=
+          '<div class="post-header-toggle" role="button" tabindex="0" aria-expanded="' + (!collapsed) + '" title="' +
+          esc(isDa ? "Klik på overskriften for at åbne eller lukke" : "Click header to expand or collapse") +
+          '" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePostCollapse(\'' + post.id + '\', ' + collapsed + ');}">' +
           '<div class="post-meta">' +
-          "<div>" + badges + " &middot; <strong>@" + esc(author.username) + "</strong>" + authorVerifiedBadge + "</div>" +
-          '<button class="btn btn-sm" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')">' + (collapsed ? "+" : "&minus;") + "</button>" +
+          '<div class="post-meta-badges">' + badges + " &middot; " + renderUserLink(author, post.id) + authorVerifiedBadge + "</div>" +
+          "</div>" +
+          '<div class="post-title-row">' +
+          '<h3 class="post-title">' + esc(post.title) + "</h3>" +
+          '<span class="post-collapse-cue">' + headerHint + "</span>" +
+          "</div>" +
           "</div>";
-
-        html += '<h3 class="post-title" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')">' + esc(post.title) + "</h3>";
 
         if (!collapsed) {
           if (isDisabled) {
@@ -2651,16 +2782,6 @@
               html +=
                 '<button class="btn btn-sm" onclick="openDirectMessageModal(\'' + author.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
                 (isDa ? "Svar privat" : "Reply Privately") + "</button>";
-            }
-            if (canVouchFor(me, author, cx)) {
-              var pVouches = getUserVouches(author).length;
-              html +=
-                '<button class="btn btn-sm" onclick="vouchForUser(\'' + author.id + '\')">&#x1F91D; ' +
-                (isDa ? "Sig god for" : "Vouch") + " (" + pVouches + "/" + VOUCH_THRESHOLD + ")</button>";
-            } else if (author.complexId === cx.id && !isVerifiedResident(author, cx) && getUserVouches(author).indexOf(me.id) !== -1) {
-              html +=
-                '<span class="badge badge-verified" style="align-self:center;">&#x2713; ' +
-                (isDa ? "Sagt god for" : "Vouched") + " (" + getUserVouches(author).length + "/" + VOUCH_THRESHOLD + ")</span>";
             }
           }
           if (me && me.verified && !isOP) {
@@ -2713,15 +2834,6 @@
                     '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openDirectMessageModal(\'' + rUser.id + '\', \'' + post.id + '\')">&#x2709;&#xFE0F; ' +
                     (isDa ? "Svar privat" : "Reply") + "</button>";
                 }
-                if (canVouchFor(me, rUser, cx)) {
-                  replyActions +=
-                    '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="vouchForUser(\'' + rUser.id + '\')">&#x1F91D; ' +
-                    (isDa ? "Sig god for" : "Vouch") + " (" + getUserVouches(rUser).length + "/" + VOUCH_THRESHOLD + ")</button>";
-                } else if (rUser.complexId === cx.id && !isVerifiedResident(rUser, cx) && getUserVouches(rUser).indexOf(me.id) !== -1) {
-                  replyActions +=
-                    '<span class="badge badge-verified" style="font-size:10px;align-self:center;">&#x2713; ' +
-                    (isDa ? "Sagt god for" : "Vouched") + " (" + getUserVouches(rUser).length + "/" + VOUCH_THRESHOLD + ")</span>";
-                }
               }
               if (me && me.verified && !isReplyAuthor) {
                 replyActions += '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="flagReply(\'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9; Flag</button>';
@@ -2734,7 +2846,7 @@
               }
               html +=
                 '<div class="reply-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
-                "<div><strong>@" + esc(rUser.username) + "</strong>" + rVerifiedBadge + ": " + esc(r.body) + replyFlagBadge + "</div>" +
+                "<div>" + renderUserLink(rUser, post.id) + rVerifiedBadge + ": " + esc(r.body) + replyFlagBadge + "</div>" +
                 (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;">' + replyActions + "</div>" : "") +
                 "</div>";
             });
@@ -2850,17 +2962,24 @@
           var isAuthor = Boolean(me && r.authorId && me.id === r.authorId);
           var author = r.authorId ? getUserById(r.authorId) : null;
           var collapsed = Boolean(state.collapsedResources[r.id]);
-          var metaLeft = author ? "<strong>@" + esc(author.username) + "</strong>" : "";
+          var metaLeft = author ? renderUserLink(author) : "";
           if (r.flagged) {
             metaLeft += (metaLeft ? " " : "") + '<span class="badge badge-disabled">&#x1F6A9; Flagged</span>';
           }
+          var resCue = collapsed
+            ? (isDa ? "&#x25B8; Klik header" : "&#x25B8; Click header")
+            : (isDa ? "&#x25BE; Skjul" : "&#x25BE; Hide");
           html +=
             '<article class="post-card">' +
-            '<div class="post-meta">' +
-            "<div>" + metaLeft + "</div>" +
-            '<button class="btn btn-sm" onclick="toggleResourceCollapse(\'' + r.id + '\')">' + (collapsed ? "+" : "&minus;") + "</button>" +
+            '<div class="post-header-toggle" role="button" tabindex="0" aria-expanded="' + (!collapsed) + '" title="' +
+            esc(isDa ? "Klik på overskriften for at åbne eller lukke" : "Click header to expand or collapse") +
+            '" onclick="toggleResourceCollapse(\'' + r.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleResourceCollapse(\'' + r.id + '\');}">' +
+            '<div class="post-meta"><div class="post-meta-badges">' + metaLeft + "</div></div>" +
+            '<div class="post-title-row">' +
+            '<h3 class="post-title">' + esc(r.title) + "</h3>" +
+            '<span class="post-collapse-cue">' + resCue + "</span>" +
             "</div>" +
-            '<h3 class="post-title" onclick="toggleResourceCollapse(\'' + r.id + '\')">' + esc(r.title) + "</h3>";
+            "</div>";
           if (!collapsed) {
             html +=
               '<p class="post-body" style="margin-bottom:8px;">' + esc(r.contact) + "</p>" +
@@ -2960,6 +3079,81 @@
         renderResources();
       };
 
+      var activeUserCardTargetId = null;
+      var activeUserCardPostId = "";
+
+      window.openUserCardModal = function (targetUserId, contextPostId) {
+        var me = getCurrentUser();
+        var cx = getCurrentComplex();
+        var target = getUserById(targetUserId);
+        if (!target || !target.id) return;
+        activeUserCardTargetId = target.id;
+        activeUserCardPostId = contextPostId || "";
+        var isDa = state.lang === "da";
+        var targetCx = (state.complexes || []).find(function (c) { return c.id === target.complexId; }) || cx;
+        var vouches = getUserVouches(target);
+        var isVerifiedRes = isVerifiedResident(target, targetCx);
+        var roleLabel = isAppAdminEmail(target.email)
+          ? "App Admin"
+          : (targetCx && isUserLocalAdminOf(target, targetCx))
+          ? "Local Admin"
+          : isVerifiedRes
+          ? (isDa ? "Verificeret beboer" : "Verified Resident")
+          : (isDa ? "Beboer" : "Resident");
+
+        document.getElementById("inspectModalTitle").textContent = "@" + target.username;
+        var html =
+          '<div class="notice" style="margin-bottom:10px;">' +
+          "<strong>@" + esc(target.username) + "</strong> &middot; " +
+          '<span class="badge ' + (isVerifiedRes ? "badge-verified" : "badge-archive") + '">' +
+          (isVerifiedRes ? "&#x2713; " : "") + esc(roleLabel) +
+          "</span>" +
+          (target.verified
+            ? '<div style="margin-top:6px;font-size:12px;color:var(--ok);">&#x2713; ' + (isDa ? "E-mail verificeret" : "Email verified") + "</div>"
+            : '<div style="margin-top:6px;font-size:12px;color:var(--warn);">' + (isDa ? "Afventer e-mailverifikation" : "Pending email verification") + "</div>") +
+          "</div>";
+
+        if (!isAppAdminEmail(target.email) && !(targetCx && isUserLocalAdminOf(target, targetCx))) {
+          html +=
+            '<div class="notice ' + (isVerifiedRes ? "notice-ok" : "") + '">' +
+            '<strong>&#x1F91D; ' + (isDa ? "Nabovurdering (Sig god for)" : "Neighbor Trust (Vouch)") + ":</strong> " +
+            vouches.length + " / " + VOUCH_THRESHOLD +
+            '<div style="font-size:12px;color:var(--muted);margin-top:4px;">' +
+            (isVerifiedRes
+              ? (isDa
+                  ? "Denne beboer er sagt god for af naboer og har status som Verificeret beboer."
+                  : "This neighbor has reached the required vouches and holds Verified Resident status.")
+              : (isDa
+                  ? "Når 2 naboer siger god for denne bruger, opgraderes brugeren til Verificeret beboer."
+                  : "When 2 neighbors vouch for this user, they upgrade to Verified Resident.")) +
+            "</div></div>";
+        }
+
+        html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
+        if (me && cx && me.id !== target.id) {
+          if (canVouchFor(me, target, cx)) {
+            html +=
+              '<button type="button" class="btn btn-primary" onclick="vouchForUser(\'' + esc(target.id) + '\')">&#x1F91D; ' +
+              (isDa ? "Sig god for bruger" : "Vouch for Neighbor") + " (" + vouches.length + "/" + VOUCH_THRESHOLD + ")</button>";
+          } else if (target.complexId === cx.id && !isVerifiedRes && vouches.indexOf(me.id) !== -1) {
+            html +=
+              '<span class="badge badge-verified">&#x2713; ' +
+              (isDa ? "Du har sagt god for denne nabo" : "You vouched for this neighbor") +
+              " (" + vouches.length + "/" + VOUCH_THRESHOLD + ")</span>";
+          }
+          if (activeUserCardPostId && (canInitiatePrivateMessage(me, target, cx) || canSendPrivateMessage(me, target, cx))) {
+            html +=
+              '<button type="button" class="btn" onclick="closeModal(\'inspectModal\');openDirectMessageModal(\'' + esc(target.id) + '\', \'' + esc(activeUserCardPostId) + '\')">&#x2709;&#xFE0F; ' +
+              (canInitiatePrivateMessage(me, target, cx) ? (isDa ? "Privat besked" : "Private Message") : (isDa ? "Svar privat" : "Reply Privately")) +
+              "</button>";
+          }
+        }
+        html += '<button type="button" class="btn" onclick="closeModal(\'inspectModal\')">' + (isDa ? "Luk" : "Close") + "</button>";
+        html += "</div>";
+        document.getElementById("inspectModalBody").innerHTML = html;
+        openModal("inspectModal");
+      };
+
       window.vouchForUser = function (targetUserId) {
         var me = getCurrentUser();
         var cx = getCurrentComplex();
@@ -2985,6 +3179,10 @@
         saveState();
         renderAll();
         if (document.getElementById("profileModal").classList.contains("open")) openProfileModal();
+        var inspectEl = document.getElementById("inspectModal");
+        if (inspectEl && inspectEl.classList.contains("open") && activeUserCardTargetId === target.id) {
+          openUserCardModal(target.id, activeUserCardPostId);
+        }
       };
 
       window.markPmRead = function (pmId) {
@@ -4678,6 +4876,9 @@
       };
 
       function renderAll() {
+        if (document.body && document.body.classList && typeof document.body.classList.toggle === "function") {
+          document.body.classList.toggle("classic-theme", state.viewMode !== "modern");
+        }
         if (!state.signedOut) {
           applyLanguagePolicy(getCurrentComplex());
         }
