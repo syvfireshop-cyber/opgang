@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   const isAppAdmin = isAppAdminEmail(voucher.email, env);
   if (!isAppAdmin) {
     if (voucher.complex_id !== complexId) {
-      return Response.json({ error: "Forbidden: Can only vouch for neighbors in your own complex." }, { status: 403 });
+      return Response.json({ error: "Forbidden: Can only vouch for neighbors in your own community." }, { status: 403 });
     }
     if (!voucher.verified) {
       return Response.json({ error: "Email verification required before vouching." }, { status: 403 });
@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
   const target = await env.DB.prepare(
     "SELECT id, complex_id, email FROM users WHERE id = ? AND complex_id = ?"
   ).bind(targetUserId, complexId).first();
-  if (!target) return Response.json({ error: "Target resident not found in this complex." }, { status: 404 });
+  if (!target) return Response.json({ error: "Target resident not found in this community." }, { status: 404 });
 
   const now = Date.now();
   await env.DB.prepare(

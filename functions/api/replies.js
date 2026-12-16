@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   const author = await env.DB.prepare("SELECT complex_id, email, unit_status FROM users WHERE id = ?").bind(authorId).first();
   if (!author || (!isAppAdminEmail(author.email, env) && author.complex_id !== complexId)) {
     return Response.json(
-      { error: "Forbidden: Residents can only reply inside their own complex/HOA." },
+      { error: "Forbidden: Residents can only reply inside their own community." },
       { status: 403 }
     );
   }
@@ -91,7 +91,7 @@ export async function onRequestPatch({ request, env }) {
     if (actorUserId) {
       const u = await env.DB.prepare("SELECT complex_id, email, verified FROM users WHERE id = ?").bind(actorUserId).first();
       if (!u || (!isAppAdminEmail(u.email, env) && (u.complex_id !== complexId || !u.verified))) {
-        return Response.json({ error: "Forbidden: Verified resident of this complex required" }, { status: 403 });
+        return Response.json({ error: "Forbidden: Verified resident of this community required" }, { status: 403 });
       }
     }
     const cleanReason = String(reason || "").trim().slice(0, 300) || "Flagged by resident";

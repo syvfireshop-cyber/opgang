@@ -40,11 +40,11 @@ Only run this skill when the user explicitly requests a deployment (e.g., "deplo
 
 ### 2. Commit & Push Target Branch Only (BypassSandbox: true)
 - **Stage 1 — Deploy to Test (`test` branch only):**
-  1. Ensure you are on `test` (creating/fast-forwarding from `main` if needed without moving `main`):
+  1. Ensure you are on `test` (creating/fast-forwarding from `main` if needed without moving `main`) and write detailed, structured commit comments explaining both *what* changed and *why*:
      ```powershell
      git checkout -B test
      git add <files>
-     git commit -m "<concise summary>"
+     git commit -m "<clear subject line (<= 72 chars)>" -m "- <key change and why>`n- <another change and why>"
      git push origin test
      ```
 - **Stage 2 — Promote to Prod (`main` branch, ONLY when explicitly requested):**

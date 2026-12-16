@@ -46,7 +46,7 @@ export async function onRequestPost({ request, env }) {
   ).bind(complexId).first();
 
   if (!complex) {
-    return Response.json({ error: "Complex not found" }, { status: 404 });
+    return Response.json({ error: "Community not found" }, { status: 404 });
   }
 
   const trimmedAddr = String(address).trim();
@@ -85,7 +85,7 @@ export async function onRequestPost({ request, env }) {
 
   if (existing) {
     if (existing.id === complexId) {
-      return Response.json({ error: "This address is already attached to this complex." }, { status: 409 });
+      return Response.json({ error: "This address is already attached to this community." }, { status: 409 });
     }
     return Response.json(
       {
@@ -127,7 +127,7 @@ export async function onRequestDelete({ request, env }) {
   ).bind(complexId).all();
 
   if (currentAddresses.length <= 1) {
-    return Response.json({ error: "A complex must keep at least one address." }, { status: 400 });
+    return Response.json({ error: "A community must keep at least one address." }, { status: 400 });
   }
 
   const target = addressId
@@ -139,7 +139,7 @@ export async function onRequestDelete({ request, env }) {
       );
 
   if (!target) {
-    return Response.json({ error: "Address not found on this complex." }, { status: 404 });
+    return Response.json({ error: "Address not found on this community." }, { status: 404 });
   }
 
   const remaining = currentAddresses.filter((a) => a.id !== target.id);

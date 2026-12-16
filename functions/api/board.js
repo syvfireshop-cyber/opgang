@@ -83,7 +83,7 @@ export async function onRequestGet({ request, env }) {
     const cx = await env.DB.prepare(
       "SELECT id, invite_code, name, address, postal_code, country, community_type, enabled_topics_json, created_at FROM complexes WHERE UPPER(invite_code) = ?"
     ).bind(inviteCode).first();
-    if (!cx) return Response.json({ error: "Complex not found" }, { status: 404 });
+    if (!cx) return Response.json({ error: "Community not found" }, { status: 404 });
     const { results: addrs } = await env.DB.prepare(
       "SELECT id, complex_id, address, postal_code, label, is_primary, created_at FROM complex_addresses WHERE complex_id = ? ORDER BY is_primary DESC, created_at ASC"
     ).bind(cx.id).all();
@@ -126,11 +126,11 @@ export async function onRequestGet({ request, env }) {
     ).bind(actorEmail).first();
 
     if (!userRow) {
-      return Response.json({ error: "User is not attached to any complex/HOA" }, { status: 403 });
+      return Response.json({ error: "User is not attached to any community" }, { status: 403 });
     }
     if (requestedComplexId && requestedComplexId !== userRow.complex_id) {
       return Response.json(
-        { error: "Forbidden: Residents and Local Admins can only access their own complex/HOA. Only an App Admin can access all." },
+        { error: "Forbidden: Residents and Local Admins can only access their own community. Only an App Admin can access all." },
         { status: 403 }
       );
     }
@@ -214,7 +214,7 @@ export async function onRequestPost({ request, env }) {
   const addressEntries = buildAddressEntries({ address, addresses, additionalAddresses, postalCode });
 
   if (!isInLengthRange(name, 2, 80)) {
-    return Response.json({ error: "Complex / HOA name must be between 2 and 80 characters" }, { status: 400 });
+    return Response.json({ error: "Community name must be between 2 and 80 characters" }, { status: 400 });
   }
   if (!isValidEmail(createdByEmail)) {
     return Response.json({ error: "Valid createdByEmail is required" }, { status: 400 });
@@ -259,7 +259,7 @@ export async function onRequestPost({ request, env }) {
 
     if (existingMembership) {
       return Response.json(
-        { error: "Forbidden: Residents and Local Admins can only be attached to 1 complex/HOA. Only an App Admin can access or create multiple complexes." },
+        { error: "Forbidden: Residents and Local Admins can only be attached to 1 community. Only an App Admin can access or create multiple communities." },
         { status: 403 }
       );
     }

@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   if (actorEmail && !isOwner) {
     const u = await env.DB.prepare("SELECT complex_id FROM users WHERE LOWER(email) = ?").bind(actorEmail).first();
     if (!u || u.complex_id !== complexId) {
-      return Response.json({ error: "Forbidden: Users can only access reports for their own complex/HOA." }, { status: 403 });
+      return Response.json({ error: "Forbidden: Users can only access reports for their own community." }, { status: 403 });
     }
   }
 

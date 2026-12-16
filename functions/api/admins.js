@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
       "SELECT enabled_topics_json FROM complexes WHERE id = ?"
     ).bind(complexId).first();
     if (!cxRow) {
-      return Response.json({ error: "Complex not found" }, { status: 404 });
+      return Response.json({ error: "Community not found" }, { status: 404 });
     }
     let currentTopics = [];
     try {
@@ -87,7 +87,7 @@ export async function onRequestPost({ request, env }) {
     ).bind(normId, normId.replace(/^@/, "")).first();
     if (otherMembership && otherMembership.complex_id !== complexId) {
       return Response.json(
-        { error: "Conflict: This user is already attached to another complex/HOA. Each user can only belong to 1 complex." },
+        { error: "Conflict: This user is already attached to another community. Each user can only belong to 1 community." },
         { status: 409 }
       );
     }
@@ -120,7 +120,7 @@ export async function onRequestDelete({ request, env }) {
     "SELECT COUNT(*) AS cnt FROM complex_admins WHERE complex_id = ?"
   ).bind(complexId).first();
   if (Number((cntRow && cntRow.cnt) || 0) <= 1) {
-    return Response.json({ error: "A complex must keep at least one Local Admin." }, { status: 400 });
+    return Response.json({ error: "A community must keep at least one Local Admin." }, { status: 400 });
   }
 
   await env.DB.prepare(

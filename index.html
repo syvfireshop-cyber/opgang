@@ -324,6 +324,27 @@
       flex-direction: column;
       gap: 10px;
     }
+    .classic-group-box {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #f8fafc;
+      padding: 10px 12px;
+    }
+    .classic-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .classic-group-posts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .post-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -455,8 +476,8 @@
     }
     .post-img {
       max-width: 100%;
-      max-height: 220px;
-      border-radius: 10px;
+      height: auto;
+      border-radius: 8px;
       border: 1px solid var(--border);
       margin: 6px 0 8px;
       cursor: zoom-in;
@@ -1055,7 +1076,7 @@
   <div class="modal-backdrop" id="wizardModal">
     <div class="modal">
       <div class="modal-header">
-        <strong id="wizardModalTitle">Set Up New Complex / Opgang</strong>
+        <strong id="wizardModalTitle">Set Up New Community / Opgang</strong>
         <button class="btn btn-sm" onclick="closeModal('wizardModal')" aria-label="Close">&#x2715;</button>
       </div>
       <div class="modal-body" id="wizardModalBody"></div>
@@ -1144,9 +1165,9 @@
 
       var ALL_TOPICS = [
         { id: "general", color: "#475569", classicColor: "#5a6370", rgb: "71, 85, 105", en: "General", da: "Generelt" },
-        { id: "update", color: "#0284c7", classicColor: "#486e88", rgb: "2, 132, 199", en: "Heads-Ups", da: "Orientering" },
+        { id: "update", color: "#ea580c", classicColor: "#c25e1e", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
         { id: "free", color: "#16a34a", classicColor: "#4b745a", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
-        { id: "favor", color: "#d97706", classicColor: "#8f6f47", rgb: "217, 119, 6", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
+        { id: "favor", color: "#0284c7", classicColor: "#486e88", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
         { id: "amenity", color: "#7c3aed", classicColor: "#695d84", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
         { id: "storage", color: "#0d9488", classicColor: "#487570", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
         { id: "recs", color: "#db2777", classicColor: "#88586c", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
@@ -1213,7 +1234,7 @@
           disabledBanner: "Thread locked by admin",
           pitchTitle: "Welcome to OPGANG — a calmer way to stay in touch with your neighbors",
           pitchBody:
-            "In Danish, an opgang is the shared entrance and front doorway where neighbors cross paths every day. OPGANG brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your building or HOA, without noisy group chats, ads, or algorithms."
+            "In Danish, an opgang is the shared entrance and front doorway where neighbors cross paths every day. OPGANG brings that friendly hallway corkboard online: a quiet, neighbor-run noticeboard for your community of entrances and/or houses, without noisy group chats, ads, or algorithms."
         },
         da: {
           tabBoard: "Opslagstavle",
@@ -1231,9 +1252,19 @@
           disabledBanner: "Tråd låst af admin",
           pitchTitle: "Velkommen til OPGANG — en roligere måde at holde kontakt med naboerne på",
           pitchBody:
-            "En opgang er det fælles rum, hvor vi møder hinanden i hverdagen på vej ind og ud ad døren. OPGANG bringer den gode gamle opslagstavle ind i lommen: et roligt, beboerdrevet fællesskab for jeres ejendom eller grundejerforening — helt uden larmende gruppechats, reklamer eller algoritmer."
+            "En opgang er det fælles rum, hvor vi møder hinanden i hverdagen på vej ind og ud ad døren. OPGANG bringer den gode gamle opslagstavle ind i lommen: et roligt, beboerdrevet fællesskab for opgange og/eller huse — helt uden larmende gruppechats, reklamer eller algoritmer."
         }
       };
+
+      function getCommunityBaseName(name) {
+        var s = String(name || "").trim();
+        if (!s) return "";
+        var stripped = s
+          .replace(/(?:^|\s+)\d+[a-zA-Z]?(?=\s|$)/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        return stripped || s;
+      }
 
       function normalizeStr(v) {
         return String(v || "")
@@ -1549,7 +1580,7 @@
           if (!u.verified || !u.email) return false;
           if (isAppAdminEmail(u.email)) return false;
           if (isUserUnitBlocked(u)) return false;
-          if (!normScope) return true; // Entire complex scope
+          if (!normScope) return true; // Entire community scope
           var userStreet = normalizeStr(u.entrance || "");
           return !userStreet || userStreet === normScope;
         });
@@ -1559,7 +1590,8 @@
         if (!Array.isArray(state.emailNotifications)) state.emailNotifications = [];
         var scope = String(post.entrance || "").trim();
         var recipients = getHeadsUpRecipients(cx, scope, sender ? sender.id : "");
-        var scopeLabel = scope || (cx.name + " (Entire Complex)");
+        var baseName = getCommunityBaseName(cx.name);
+        var scopeLabel = scope || ((state.lang === "da" ? "Alle " : "All ") + baseName);
         var now = Date.now();
         var record = {
           id: "mail-" + now + "-" + Math.floor(Math.random() * 1000),
@@ -2288,7 +2320,7 @@
           container.innerHTML =
             brandLogoHtml +
             '<span class="brand-complex-name"><span class="brand-sep">&middot;</span>' +
-            (state.lang === "da" ? "Ingen opgang endnu" : "No complex set up yet") +
+            (state.lang === "da" ? "Intet fællesskab oprettet endnu" : "No community set up yet") +
             "</span></div>";
           if (adminTabEl) adminTabEl.style.display = isMainAdmin() ? "inline-block" : "none";
           if (dmTriggerEl) dmTriggerEl.innerHTML = "";
@@ -2316,7 +2348,7 @@
           });
           container.innerHTML =
             brandLogoHtml + "</div>" +
-            '<select class="brand-complex-select" aria-label="Select complex" title="' + esc(addrSummary) + '" onchange="switchComplex(this.value)">' +
+            '<select class="brand-complex-select" aria-label="Select community" title="' + esc(addrSummary) + '" onchange="switchComplex(this.value)">' +
             opts +
             "</select>";
         }
@@ -2373,7 +2405,7 @@
           document.getElementById("entranceFilterBar").innerHTML = "";
           document.getElementById("topicFilterBar").innerHTML = "";
           document.getElementById("boardContainer").innerHTML =
-            '<div class="notice">No complex set up yet. Open Profile or sign out to launch the New Complex Setup Wizard.</div>';
+            '<div class="notice">No community set up yet. Open Profile or sign out to launch the New Community Setup Wizard.</div>';
           document.getElementById("archiveSection").innerHTML = "";
           return;
         }
@@ -2383,14 +2415,16 @@
         var entranceBarEl = document.getElementById("entranceFilterBar");
         if (entranceBarEl) {
           if (entrances.length > 1) {
-            var entOpts = '<option value="ALL"' + (state.activeEntrance === "ALL" ? " selected" : "") + ">" + esc(t("allEntrances")) + " (" + cxAddresses.length + ")</option>";
+            var isDaFilter = state.lang === "da";
+            var allLabel = (isDaFilter ? "Alle " : "All ") + getCommunityBaseName(cx.name);
+            var entOpts = '<option value="ALL"' + (state.activeEntrance === "ALL" ? " selected" : "") + ">" + esc(allLabel) + " (" + cxAddresses.length + ")</option>";
             cxAddresses.forEach(function (a) {
               var sel = state.activeEntrance === a.address ? " selected" : "";
               entOpts += '<option value="' + esc(a.address) + '"' + sel + ">" + esc(a.address) + "</option>";
             });
             entranceBarEl.innerHTML =
               '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
-              '<select class="complex-select" style="width:auto;max-width:100%;padding:5px 10px;font-size:12px;" aria-label="Filter by street" onchange="selectEntrance(this.value)">' +
+              '<select class="complex-select" style="width:auto;max-width:100%;padding:5px 10px;font-size:12px;" aria-label="Filter by entrance or house address" onchange="selectEntrance(this.value)">' +
               entOpts +
               "</select></div>";
           } else {
@@ -2429,9 +2463,12 @@
             return state.selectedTopic === "all" || p.topic === state.selectedTopic;
           })
           .sort(function (a, b) {
-            if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
             return (b.lastActivityAt || b.createdAt) - (a.lastActivityAt || a.createdAt);
           });
+
+        archivedPosts.sort(function (a, b) {
+          return (b.lastActivityAt || b.createdAt) - (a.lastActivityAt || a.createdAt);
+        });
 
         var boardEl = document.getElementById("boardContainer");
         if (!filtered.length) {
@@ -2441,29 +2478,43 @@
               ? "Ingen aktive opslag i dette emne endnu. Klik på <strong>+ Opret</strong> for at starte et."
               : "No active posts in this topic yet. Click <strong>+ post</strong> to start one.") +
             "</div>";
-        } else if (state.viewMode === "modern") {
-          var groupsHtml = '<div class="modern-groups">';
+        } else {
+          var isModern = state.viewMode === "modern";
+          var topicGroups = [];
           ALL_TOPICS.forEach(function (tp) {
             if (enabled.indexOf(tp.id) === -1) return;
             if (state.selectedTopic !== "all" && state.selectedTopic !== tp.id) return;
             var groupPosts = filtered.filter(function (p) { return p.topic === tp.id; });
             if (!groupPosts.length) return;
+            var latestTs = Math.max.apply(null, groupPosts.map(function (p) { return p.lastActivityAt || p.createdAt || 0; }));
+            topicGroups.push({ tp: tp, posts: groupPosts, latestTs: latestTs });
+          });
+          topicGroups.sort(function (a, b) { return b.latestTs - a.latestTs; });
+
+          var groupsHtml = '<div class="' + (isModern ? "modern-groups" : "classic-list") + '">';
+          topicGroups.forEach(function (grp) {
+            var tp = grp.tp;
+            var groupPosts = grp.posts;
             var isCollapsed = Boolean(state.collapsedGroups[tp.id]);
             var rgb = tp.rgb || "71, 85, 105";
-            var groupStyle =
-              "border-color:rgba(" + rgb + ",0.34);" +
-              "background:linear-gradient(180deg, rgba(" + rgb + ",0.12) 0%, rgba(255,255,255,0.9) 28%, rgba(255,255,255,0.96) 100%);" +
-              "box-shadow:inset 0 0 18px rgba(" + rgb + ",0.11), 0 8px 22px rgba(15,23,42,0.06);";
+            var boxClass = isModern ? "modern-group-box" : "classic-group-box";
+            var headerClass = isModern ? "modern-group-header" : "classic-group-header";
+            var postsClass = isModern ? "modern-group-posts" : "classic-group-posts";
+            var boxStyle = isModern
+              ? ' style="border-color:rgba(' + rgb + ',0.34);background:linear-gradient(180deg, rgba(' + rgb + ',0.12) 0%, rgba(255,255,255,0.9) 28%, rgba(255,255,255,0.96) 100%);box-shadow:inset 0 0 18px rgba(' + rgb + ',0.11), 0 8px 22px rgba(15,23,42,0.06);"'
+              : ' style="border-left:3px solid ' + (tp.classicColor || tp.color) + ';"';
+            var titleColor = tp.classicColor || tp.color;
+
             groupsHtml +=
-              '<div class="modern-group-box" style="' + groupStyle + '">' +
-              '<div class="modern-group-header" onclick="toggleGroup(\'' + tp.id + '\')">' +
-              '<strong style="color:' + (tp.classicColor || tp.color) + ';">' + esc(topicLabel(tp)) + " (" + groupPosts.length + ")</strong>" +
+              '<div class="' + boxClass + '"' + boxStyle + ">" +
+              '<div class="' + headerClass + '" onclick="toggleGroup(\'' + tp.id + '\')">' +
+              '<strong style="color:' + titleColor + ';">' + esc(topicLabel(tp)) + " (" + groupPosts.length + ")</strong>" +
               '<span style="font-size:12px;color:var(--muted);">' + (isCollapsed ? "&#x25BC;" : "&#x25B2;") + "</span>" +
               "</div>";
             if (!isCollapsed) {
-              groupsHtml += '<div class="modern-group-posts">';
-              groupPosts.forEach(function (p) {
-                groupsHtml += renderPostCard(p, true);
+              groupsHtml += '<div class="' + postsClass + '">';
+              groupPosts.forEach(function (p, idx) {
+                groupsHtml += renderPostCard(p, isModern, idx === 0);
               });
               groupsHtml += "</div>";
             }
@@ -2471,13 +2522,6 @@
           });
           groupsHtml += "</div>";
           boardEl.innerHTML = groupsHtml;
-        } else {
-          var listHtml = '<div class="classic-list">';
-          filtered.forEach(function (p) {
-            listHtml += renderPostCard(p, false);
-          });
-          listHtml += "</div>";
-          boardEl.innerHTML = listHtml;
         }
 
         // Bottom Collapsed Archive Section
@@ -2493,8 +2537,8 @@
             archHtml += '<div class="notice">No archived posts yet.</div>';
           } else {
             archHtml += '<div class="classic-list">';
-            archivedPosts.forEach(function (p) {
-              archHtml += renderPostCard(p, false);
+            archivedPosts.forEach(function (p, idx) {
+              archHtml += renderPostCard(p, false, idx === 0);
             });
             archHtml += "</div>";
           }
@@ -2502,7 +2546,14 @@
         archEl.innerHTML = archHtml;
       }
 
-      function renderPostCard(post, isModernSubcard) {
+      function isPostCollapsed(postId, isFirstInGroup) {
+        if (state.collapsedPosts && Object.prototype.hasOwnProperty.call(state.collapsedPosts, postId)) {
+          return Boolean(state.collapsedPosts[postId]);
+        }
+        return !isFirstInGroup;
+      }
+
+      function renderPostCard(post, isModernSubcard, isFirstInGroup) {
         var cx = getCurrentComplex();
         var tp = getTopicMeta(post.topic);
         var author = getUserById(post.authorId);
@@ -2511,7 +2562,7 @@
         var isOP = me && me.id === post.authorId;
         var isDisabled = post.status === "disabled";
         var autoArch = isPostAutoArchived(post);
-        var collapsed = Boolean(state.collapsedPosts[post.id]);
+        var collapsed = isPostCollapsed(post.id, Boolean(isFirstInGroup));
 
         var cls = isModernSubcard ? "modern-subcard" : "post-card topic-colored";
         if (isDisabled) cls += " disabled-post";
@@ -2531,11 +2582,6 @@
         if (post.history && post.history.length) {
           badges +=
             ' <span class="badge badge-edited" onclick="openHistoryModal(\'' + post.id + '\')">edited (' + post.history.length + ")</span>";
-        }
-        if (post.topic === "update" && typeof post.emailNotifiedCount === "number") {
-          badges +=
-            ' <span class="badge badge-edited" onclick="openEmailLogModal(\'' + post.id + '\')">&#x2709;&#xFE0F; Emailed ' +
-            post.emailNotifiedCount + " (" + esc(post.emailScopeLabel || post.entrance || "Entire Complex") + ")</span>";
         }
 
         var cxAddresses = ensureComplexAddresses(cx);
@@ -2574,10 +2620,10 @@
         html +=
           '<div class="post-meta">' +
           "<div>" + badges + " &middot; <strong>@" + esc(author.username) + "</strong>" + authorVerifiedBadge + "</div>" +
-          '<button class="btn btn-sm" onclick="togglePostCollapse(\'' + post.id + '\')">' + (collapsed ? "+" : "&minus;") + "</button>" +
+          '<button class="btn btn-sm" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')">' + (collapsed ? "+" : "&minus;") + "</button>" +
           "</div>";
 
-        html += '<h3 class="post-title" onclick="togglePostCollapse(\'' + post.id + '\')">' + esc(post.title) + "</h3>";
+        html += '<h3 class="post-title" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')">' + esc(post.title) + "</h3>";
 
         if (!collapsed) {
           if (isDisabled) {
@@ -2783,7 +2829,7 @@
         var cx = getCurrentComplex();
         if (!cx) {
           document.getElementById("view-resources").innerHTML =
-            '<div class="notice">No complex set up yet.</div>';
+            '<div class="notice">No community set up yet.</div>';
           return;
         }
         var me = getCurrentUser();
@@ -2861,7 +2907,7 @@
           return;
         }
         if (!getCurrentComplex()) {
-          alert("Please create or join a complex first.");
+          alert("Please create or join a community first.");
           return;
         }
         var isDa = state.lang === "da";
@@ -2920,7 +2966,7 @@
         var target = state.users.find(function (u) { return u.id === targetUserId; });
         if (!me || !cx || !target) return;
         if (!canVouchFor(me, target, cx)) {
-          alert("Unable to vouch for this neighbor (you cannot vouch for yourself, twice for the same neighbor, or across complexes).");
+          alert("Unable to vouch for this neighbor (you cannot vouch for yourself, twice for the same neighbor, or across communities).");
           return;
         }
         if (!Array.isArray(target.vouches)) target.vouches = [];
@@ -3012,7 +3058,11 @@
         state.activeTab = "board";
         state.selectedTopic = "all";
         state.activeEntrance = "ALL";
-        if (state.collapsedPosts) state.collapsedPosts[postId] = false;
+        var targetPost = (state.posts || []).find(function (p) { return p.id === postId; });
+        if (!state.collapsedGroups) state.collapsedGroups = {};
+        if (!state.collapsedPosts) state.collapsedPosts = {};
+        if (targetPost) state.collapsedGroups[targetPost.topic] = false;
+        state.collapsedPosts[postId] = false;
         if (targetUserId) {
           var me = getCurrentUser();
           var cx = getCurrentComplex();
@@ -3344,13 +3394,13 @@
           '<div class="pitch-grid-4">' +
           '<div class="pitch-feature"><strong>&#x1F91D; ' + (isDa ? "Ét fælles sted for jeres fællesskab" : "One shared home for your community") + "</strong>" +
           (isDa
-            ? "Alle i opgangen, ejendommen eller grundejerforeningen samles på én tavle — ingen forvirrende dubletter eller glemte chatgrupper."
-            : "Everyone in your building, entrance, or HOA gathers on one shared board — no competing groups or lost group-chat messages.") +
+            ? "Alle i fællesskabet (opgange og/eller huse) samles på én fælles tavle — man behøver ikke være del af samme forening for at hjælpe hinanden som naboer."
+            : "Neighbors across entrances and/or houses gather on one shared board — no formal association or organization required, just friendly neighbors in the same community.") +
           "</div>" +
           '<div class="pitch-feature"><strong>&#x2709;&#xFE0F; ' + (isDa ? "Vigtige beskeder når frem" : "Helpful updates, never noisy") + "</strong>" +
           (isDa
-            ? "Orienteringer (Heads-Ups) kan sende en venlig e-mail til hele foreningen eller kun din opgang/gade. Ældre opslag rydder automatisk op i sig selv efter 7 dage."
-            : "Important Heads-Ups can email just your building/street or the whole complex. Older notes tuck neatly into the archive after 7 days so the board stays calm and fresh.") +
+            ? "Orienteringer (Heads-Ups) kan sende en venlig e-mail til hele fællesskabet eller kun én adresse/opgang. Ældre opslag rydder automatisk op i sig selv efter 7 dage."
+            : "Important Heads-Ups can email a specific entrance/house address or the whole community. Older notes tuck neatly into the archive after 7 days so the board stays calm and fresh.") +
           "</div>" +
           '<div class="pitch-feature"><strong>&#x1F512; ' + (isDa ? "Privatliv og tryghed først" : "Private &amp; neighbor-verified") + "</strong>" +
           (isDa
@@ -3370,8 +3420,8 @@
           '<h3 style="margin:0 0 6px;">&#x1F4E3; ' + (isDa ? "Inviter dine naboer &amp; lav en opgangsplakat" : "Invite your neighbors &amp; print an entrance poster") + "</h3>" +
           '<p style="margin:0 0 10px;font-size:14px;">' +
           (isDa
-            ? "En opslagstavle bliver bedst, når naboerne kender den! Det tager under et minut at hænge en venlig plakat ved postkasserne eller dele en besked i foreningen."
-            : "A community board comes alive as soon as a few neighbors join! It takes less than a minute to hang a welcoming poster by the mailboxes or share an invite with your HOA.") +
+            ? "En opslagstavle bliver bedst, når naboerne kender den! Det tager under et minut at hænge en venlig plakat ved postkasserne eller dele en besked i fællesskabet."
+            : "A community board comes alive as soon as a few neighbors join! It takes less than a minute to hang a welcoming poster by the mailboxes or share an invite with neighbors.") +
           "</p>";
 
         if (cx) {
@@ -3379,7 +3429,7 @@
             '<div class="notice" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
             "<div>" +
             '<div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;">' +
-            (isDa ? "Jeres foreningskode" : "Your community invite code") +
+            (isDa ? "Jeres fællesskabskode" : "Your community invite code") +
             "</div>" +
             '<div style="font-weight:700;font-size:15px;margin:2px 0;">' + esc(cx.name) + "</div>" +
             '<div style="font-size:12px;color:var(--muted);">' + esc(addrList) + "</div>" +
@@ -3397,8 +3447,8 @@
           "</div>" +
           '<div class="pitch-feature"><strong>2. ' + (isDa ? "Send en venlig besked" : "Share a quick invite message") + "</strong>" +
           (isDa
-            ? "Kopiér en færdig, hyggelig invitation og del den på SMS, e-mail, WhatsApp eller til næste beboermøde."
-            : "Copy a warm, ready-to-send invite note to share in your HOA newsletter, email thread, text message, or welcome packet.") +
+            ? "Kopiér en færdig, hyggelig invitation og del den på SMS, e-mail, WhatsApp eller ved næste snak med naboerne."
+            : "Copy a warm, ready-to-send invite note to share in your neighborhood newsletter, email thread, text message, or welcome packet.") +
           "</div>" +
           '<div class="pitch-feature"><strong>3. ' + (isDa ? "Sig hej til nye naboer" : "Welcome new move-ins") + "</strong>" +
           (isDa
@@ -3409,13 +3459,13 @@
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           (cx
             ? '<button class="btn btn-primary" onclick="openPosterModal()">&#x1F5A8;&#xFE0F; ' +
-              (isDa ? "Åbn &amp; udskriv opgangsplakat" : "Preview &amp; Print Entrance Poster") +
+              (isDa ? "Åbn &amp; udskriv plakat" : "Preview &amp; Print Community Poster") +
               "</button>" +
               '<button class="btn" onclick="copyInviteMessage()">&#x1F4CB; ' +
               (isDa ? "Kopiér invitationsbesked" : "Copy Invite Message") +
               "</button>"
             : '<button class="btn btn-primary" onclick="openComplexWizard(false)">&#x2728; ' +
-              (isDa ? "Start opsætningsguide til ny opgang / forening &rarr;" : "Start New Complex Setup Wizard &rarr;") +
+              (isDa ? "Start opsætningsguide til nyt fællesskab &rarr;" : "Start New Community Setup Wizard &rarr;") +
               "</button>") +
           "</div>" +
           '<p style="margin:8px 0 0;font-size:12px;color:var(--muted);">' +
@@ -3435,14 +3485,14 @@
           '<details open><summary>' + (isDa ? "Privatliv &amp; GDPR-beskyttelse" : "Privacy &amp; Data Protection (GDPR-Friendly)") + "</summary>" +
           "<p>" +
           (isDa
-            ? "Vi gemmer kun det mest nødvendige: dit valgte brugernavn, din e-mailadresse, hvilken ejendom/gade du tilhører samt de opslag og svar, du selv deler. Hvis du tilføjer dit lejligheds- eller husnummer, vises det som standard ikke til andre beboere — det bruges til at bekræfte husstande med flere brugere og deles kun, hvis du selv vælger at sende det i en privat besked. E-mails fra Orienteringer (Heads-Ups) sendes via BCC, så naboers e-mailadresser ikke deles. Vi sælger aldrig data og viser ingen reklamer. Du kan til enhver tid eksportere eller få slettet dine oplysninger."
-            : "We store only the essentials: your chosen username, email address, complex/street membership, and the posts or replies you choose to publish. If you add an apartment or street number, it is not shown to other residents by default — it is used to verify shared households and is only shared if you choose to send it in a private message. Heads-Up notification emails are sent via BCC so neighbors' email addresses stay private. We never sell data or run tracking ads, and you can export or request deletion of your data at any time.") +
+            ? "Vi gemmer kun det mest nødvendige: dit valgte brugernavn, din e-mailadresse, hvilket fællesskab/adresse du tilhører samt de opslag og svar, du selv deler. Hvis du tilføjer dit lejligheds- eller husnummer, vises det som standard ikke til andre beboere — det bruges til at bekræfte husstande med flere brugere og deles kun, hvis du selv vælger at sende det i en privat besked. E-mails fra Orienteringer (Heads-Ups) sendes via BCC, så naboers e-mailadresser ikke deles. Vi sælger aldrig data og viser ingen reklamer. Du kan til enhver tid eksportere eller få slettet dine oplysninger."
+            : "We store only the essentials: your chosen username, email address, community/street membership, and the posts or replies you choose to publish. If you add an apartment or street number, it is not shown to other residents by default — it is used to verify shared households and is only shared if you choose to send it in a private message. Heads-Up notification emails are sent via BCC so neighbors' email addresses stay private. We never sell data or run tracking ads, and you can export or request deletion of your data at any time.") +
           "</p></details>" +
           '<details><summary>' + (isDa ? "Brugervilkår &amp; god nabotone" : "Terms of Use &amp; Neighborly Conduct") + "</summary>" +
           "<p>" +
           (isDa
-            ? brandWordmark() + " er for beboere, der ønsker et venligt og respektfuldt fællesskab. Du må ikke dele chikane, kommerciel reklame/spam eller andre naboers private oplysninger uden samtykke. Hver bruger kan kun være tilknyttet én ejendom/forening. Lokale admins kan låse eller arkivere tråde for at holde tavlen rolig; låste tråde forbliver synlige med begrundelse."
-            : brandWordmark() + " is built for respectful, everyday neighborly communication. Please do not post harassment, commercial advertising/spam, or another resident's private information without their consent. Each resident account may belong to only one complex/HOA. Local Admins may lock or archive threads to keep the board calm; locked threads remain visible with a clear reason.") +
+            ? brandWordmark() + " er for beboere, der ønsker et venligt og respektfuldt fællesskab. Du må ikke dele chikane, kommerciel reklame/spam eller andre naboers private oplysninger uden samtykke. Hver bruger kan kun være tilknyttet ét fællesskab. Lokale admins kan låse eller arkivere tråde for at holde tavlen rolig; låste tråde forbliver synlige med begrundelse."
+            : brandWordmark() + " is built for respectful, everyday neighborly communication. Please do not post harassment, commercial advertising/spam, or another resident's private information without their consent. Each resident account may belong to only one community. Local Admins may lock or archive threads to keep the board calm; locked threads remain visible with a clear reason.") +
           "</p></details>" +
           '<details><summary>' + (isDa ? "Ansvarsfraskrivelse &amp; nødsituationer" : "Disclaimer &amp; Emergency Notice") + "</summary>" +
           "<p>" +
@@ -3521,7 +3571,7 @@
           (isDa ? "Sådan kommer du med på 30 sekunder" : "Join in 30 seconds") +
           "</div>" +
           '<div style="font-size:14px;margin-bottom:10px;">' +
-          (isDa ? "1. Åbn <strong>" + esc(appUrl) + "</strong> på din telefon<br/>2. Brug vores foreningskode:" : "1. Open <strong>" + esc(appUrl) + "</strong> on your phone<br/>2. Enter our invite code:") +
+          (isDa ? "1. Åbn <strong>" + esc(appUrl) + "</strong> på din telefon<br/>2. Brug vores fællesskabskode:" : "1. Open <strong>" + esc(appUrl) + "</strong> on your phone<br/>2. Enter our community invite code:") +
           "</div>" +
           '<div class="invite-code-box" style="font-size:22px;padding:8px 18px;">' + esc(cx.inviteCode) + "</div>" +
           '<p style="margin:14px 0 0;font-size:11.5px;color:#64748b;">' +
@@ -3714,8 +3764,8 @@
           "<h2>" + appIcon(24) + " " + (isDa ? "Velkommen til " : "Welcome to ") + brandWordmark() + "</h2>" +
           "<p>" +
           (isDa
-            ? "Din rolige, beboerdrevne opslagstavle til opgangen, ejendommen eller grundejerforeningen. Log ind med e-mailbekræftelse, opret dig i din ejendom, eller start en ny opgang med opsætningsguiden."
-            : "Your calm, resident-led noticeboard for your building, entrance, or HOA. Sign in with email verification, join your existing complex, or launch the guided wizard to set up a new complex.") +
+            ? "Din rolige, beboerdrevne opslagstavle til opgange og/eller huse i dit fællesskab. Log ind med e-mailbekræftelse, opret dig i dit fællesskab, eller start et nyt fællesskab med opsætningsguiden."
+            : "Your calm, resident-led noticeboard for entrances and/or houses in a shared community. Sign in with email verification, join your community, or launch the guided wizard to set up a new community.") +
           "</p>" +
           (isTestEnv()
             ? '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
@@ -3733,7 +3783,7 @@
           '<button class="auth-mode-btn ' + (authState.mode === "join" ? "active" : "") + '" onclick="authSetMode(\'join\')">&#x1F44B; ' +
           (isDa ? "Opret bruger" : "Create User") + "</button>" +
           '<button class="auth-mode-btn ' + (authState.mode === "create" ? "active" : "") + '" onclick="authSetMode(\'create\')">&#x1F3E2; ' +
-          (isDa ? "Opret bruger &amp; opgang" : "Create User &amp; Complex") + "</button>" +
+          (isDa ? "Opret bruger &amp; fællesskab" : "Create User &amp; Community") + "</button>" +
           "</div>";
 
         if (authState.mode === "signin") {
@@ -3793,11 +3843,11 @@
             html +=
               '<form onsubmit="authJoinComplex(event)">' +
               '<input type="text" name="hp_company" class="hp-trap" tabindex="-1" autocomplete="off" />' +
-              '<div class="field"><label>' + (isDa ? "Find din opgang via adresse (vejnavn eller postnr.)" : "Find Your Complex by Street Address") + "</label>" +
+              '<div class="field"><label>' + (isDa ? "Find dit fællesskab via adresse (vejnavn eller postnr.)" : "Find Your Community by Street Address") + "</label>" +
               '<input type="text" id="authJoinAddressSearch" value="' + esc(authState.joinAddressQuery || "") + '" oninput="authSearchAddress(this.value)" placeholder="' + (isTestEnv() ? "e.g. 2410 Ocean Park or Strandvejen 14" : "Type street address or postal code...") + '" />' +
               addrMatchesHtml +
               "</div>" +
-              '<div class="field"><label>' + (isDa ? "Eller foreningskode (valgfrit hvis valgt via adresse)" : "Or Complex / HOA Invite Code (Optional if found by address)") + "</label>" +
+              '<div class="field"><label>' + (isDa ? "Eller fællesskabskode (valgfrit hvis valgt via adresse)" : "Or Community Invite Code (Optional if found by address)") + "</label>" +
               '<input type="text" id="authJoinCode" value="' + esc(authState.joinInviteCode) + '" oninput="authPreviewInviteCode(this.value)" placeholder="' + (isTestEnv() ? "e.g. SANTA-90401 or STRAND-2770" : "e.g. OPGANG-1260") + '" />' +
               (matchedCx
                 ? '<div style="font-size:12px;color:var(--ok);font-weight:700;margin-top:4px;">&#x2705; ' + esc(matchedCx.name) + " (" + esc(matchedCx.postalCode) + ")</div>"
@@ -3816,11 +3866,11 @@
           html +=
             '<div class="notice notice-ok">' +
             (isDa
-              ? "<strong>Opsæt jeres opgang, ejendom eller grundejerforening på under 1 minut.</strong><br/>Brugeren, der opretter komplekset, bliver automatisk <strong>Lokal Admin</strong> med fuld kontrol over adresser, emner og opslagstavlen."
-              : "<strong>Set up your building, opgang, or HOA in under a minute.</strong><br/>The user who creates the complex automatically becomes its <strong>Local Admin</strong> with full control over addresses, topics, and moderation.") +
+              ? "<strong>Opsæt jeres fællesskab af opgange og/eller huse på under 1 minut.</strong><br/>Beboere behøver ikke være del af samme forening. Den bruger, der opretter fællesskabet, bliver automatisk <strong>Lokal Admin</strong>."
+              : "<strong>Set up your neighborhood community (entrances and/or houses) in under a minute.</strong><br/>Residents don't need to belong to the same association. The creator automatically becomes its <strong>Local Admin</strong> with full control over addresses, topics, and invites.") +
             "</div>" +
             '<button class="btn btn-primary" onclick="openComplexWizard(false)">&#x2728; ' +
-            (isDa ? "Start opsætningsguide til ny opgang / forening &rarr;" : "Start New Complex Setup Wizard &rarr;") +
+            (isDa ? "Start opsætningsguide til nyt fællesskab &rarr;" : "Start New Community Setup Wizard &rarr;") +
             "</button>";
         }
 
@@ -3895,7 +3945,7 @@
         }
         var user = state.users.find(function (u) { return (u.email || "").toLowerCase() === email; });
         if (!user) {
-          alert("No account found for " + email + ". Choose 'Create User' to join an existing complex or 'Create User & Complex' to start a new one.");
+          alert("No account found for " + email + ". Choose 'Create User' to join an existing community or 'Create User & Community' to start a new one.");
           return;
         }
         var code = String(Math.floor(100000 + Math.random() * 900000));
@@ -3962,7 +4012,7 @@
           alert(
             codeVal
               ? 'Invite code "' + codeVal + '" was not found. Search by street address above or ask your Local Admin.'
-              : "Please select your complex by typing your street address or entering an invite code."
+              : "Please select your community by typing your street address or entering an invite code."
           );
           return;
         }
@@ -3985,8 +4035,8 @@
           var existingCx = state.complexes.find(function (c) { return c.id === existingUser.complexId; });
           alert(
             "This email is already attached to " +
-              (existingCx ? existingCx.name : "another complex/HOA") +
-              ". Each user can only belong to 1 complex/HOA."
+              (existingCx ? existingCx.name : "another community") +
+              ". Each user can only belong to 1 community."
           );
           return;
         }
@@ -4085,8 +4135,8 @@
           var myCx = state.complexes.find(function (c) { return c.id === me.complexId; });
           alert(
             "Your account is already attached to " +
-              (myCx ? myCx.name : "a complex/HOA") +
-              ". Residents and Local Admins can only belong to 1 complex/HOA — sign out to create a new account & complex, or use App Admin."
+              (myCx ? myCx.name : "a community") +
+              ". Residents and Local Admins can only belong to 1 community — sign out to create a new account & community, or use App Admin."
           );
           return;
         }
@@ -4121,7 +4171,7 @@
         var isDa = state.lang === "da" || wiz.country === "DK";
         var totalSteps = wiz.skipUserCreate ? 3 : 4;
         document.getElementById("wizardModalTitle").textContent =
-          isDa ? "Opsætningsguide — Ny opgang / forening" : "New Complex / HOA Setup Wizard";
+          isDa ? "Opsætningsguide — Nyt fællesskab" : "New Community Setup Wizard";
 
         var html = "";
         if (wiz.step <= totalSteps) {
@@ -4147,29 +4197,29 @@
 
           if (wiz.country === "DK") {
             html +=
-              '<div class="field"><label>' + (isDa ? "Type af organisation" : "Type of Organisation (Denmark)") + "</label>" +
+              '<div class="field"><label>' + (isDa ? "Type af fællesskab" : "Type of Community (Denmark)") + "</label>" +
               '<div class="radio-card-grid">' +
               '<label class="radio-card ' + (wiz.orgType === "single_building" ? "selected" : "") + '" onclick="wizardSetOrgType(\'single_building\')">' +
-              '<strong>' + appIcon(18) + " " + (isDa ? "Enkelt bygning / opgang" : "Single Building") + "</strong>" +
+              '<strong>' + appIcon(18) + " " + (isDa ? "Enkelt opgang / hus" : "Single Entrance / House") + "</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">' +
-              (isDa ? "1 hovedgade og 1 husnummer (f.eks. Bredgade 22)" : "1 main street address and 1 street number (e.g. Bredgade 22)") +
+              (isDa ? "1 hovedgade og 1 husnummer — f.eks. Bredgade 22 (opgang eller hus)" : "1 main street address and 1 street number (one entrance or house)") +
               "</div></label>" +
               '<label class="radio-card ' + (wiz.orgType === "multi_address" ? "selected" : "") + '" onclick="wizardSetOrgType(\'multi_address\')">' +
-              '<strong>&#x1F3D8;&#xFE0F; ' + (isDa ? "Flere adresser / forening" : "Multi Address Complex / HOA") + "</strong>" +
+              '<strong>&#x1F3D8;&#xFE0F; ' + (isDa ? "Fællesskab med flere adresser" : "Multi-Address Community") + "</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">' +
-              (isDa ? "Tilføj mindst 1 hovedadresse nu — flere kan tilføjes senere" : "Add at least 1 main street address now — add more later") +
+              (isDa ? "Opgange og/eller huse (behøver ikke være samme forening) — flere kan tilføjes senere" : "Entrances and/or houses across 1+ addresses (no formal association needed)") +
               "</div></label>" +
               "</div></div>";
           } else {
             html +=
-              '<div class="field"><label>Type of Organisation</label>' +
+              '<div class="field"><label>Type of Community</label>' +
               '<div class="radio-card-grid">' +
               '<label class="radio-card ' + (wiz.orgType === "single_building" ? "selected" : "") + '" onclick="wizardSetOrgType(\'single_building\')">' +
-              "<strong>" + appIcon(18) + " Single Building</strong>" +
-              '<div style="font-size:12px;color:var(--muted);margin-top:3px;">One main building street address</div></label>' +
+              "<strong>" + appIcon(18) + " Single Entrance / House</strong>" +
+              '<div style="font-size:12px;color:var(--muted);margin-top:3px;">One main entrance or house street address</div></label>' +
               '<label class="radio-card ' + (wiz.orgType === "multi_address" ? "selected" : "") + '" onclick="wizardSetOrgType(\'multi_address\')">' +
-              "<strong>&#x1F3D8;&#xFE0F; Multi Address Complex / HOA</strong>" +
-              '<div style="font-size:12px;color:var(--muted);margin-top:3px;">Add 1+ main street addresses now; more can be added later</div></label>' +
+              "<strong>&#x1F3D8;&#xFE0F; Multi-Address Community</strong>" +
+              '<div style="font-size:12px;color:var(--muted);margin-top:3px;">Entrances and/or houses across 1+ addresses (more can be added later)</div></label>' +
               "</div></div>";
           }
 
@@ -4225,7 +4275,7 @@
           }
 
           html +=
-            '<div class="field"><label>' + (isDa ? "Navn på organisation / opgang" : "Organisation / Complex Name") + "</label>" +
+            '<div class="field"><label>' + (isDa ? "Navn på fællesskab" : "Community Name") + "</label>" +
             '<input type="text" id="wizOrgName" value="' + esc(wiz.orgName) + '" oninput="wizardSetOrgName(this.value)" required placeholder="e.g. Bredgade 22 or Bredgade" />' +
             '<div style="font-size:11px;color:var(--muted);margin-top:3px;">' +
             (isDa
@@ -4262,7 +4312,7 @@
             '<div class="wizard-footer">' +
             '<button type="button" class="btn" onclick="wizardBack()">&larr; ' + (isDa ? "Tilbage" : "Back") + "</button>" +
             (wiz.skipUserCreate
-              ? '<button type="button" class="btn btn-primary" onclick="wizardFinish()">&#x2705; ' + (isDa ? "Opret forening" : "Create Complex") + "</button>"
+              ? '<button type="button" class="btn btn-primary" onclick="wizardFinish()">&#x2705; ' + (isDa ? "Opret fællesskab" : "Create Community") + "</button>"
               : '<button type="button" class="btn btn-primary" onclick="wizardNext()">' + (isDa ? "Næste: Opret Lokal Admin &rarr;" : "Next: Create Local Admin &rarr;") + "</button>") +
             "</div>";
         } else if (wiz.step === 4) {
@@ -4439,13 +4489,13 @@
           if (nameEl && nameEl.value.trim()) wiz.orgName = nameEl.value.trim();
           if (!wiz.orgName) wiz.orgName = computeDefaultOrgName(wiz);
           if (!validateTextRange(wiz.orgName, 2, 80)) {
-            alert("Organisation name must be between 2 and 80 characters.");
+            alert("Community name must be between 2 and 80 characters.");
             return;
           }
           var dup = findDuplicateCommunity(wiz.orgName, addrs, wiz.postalCode);
           if (dup) {
             alert(
-              "This opgang / street address / complex already exists: " +
+              "This entrance / street address / community already exists: " +
                 dup.name + " (" + dup.address + ", " + dup.postalCode + "). Use invite code " + dup.inviteCode + " to join it."
             );
             return;
@@ -4516,8 +4566,8 @@
             var existingCx = state.complexes.find(function (c) { return c.id === existingUser.complexId; });
             alert(
               "This email is already attached to " +
-                (existingCx ? existingCx.name : "another complex/HOA") +
-                ". Each user can only belong to 1 complex/HOA."
+                (existingCx ? existingCx.name : "another community") +
+                ". Each user can only belong to 1 community."
             );
             return;
           }
@@ -4573,7 +4623,7 @@
           state.signInLogs.unshift({
             id: "log-" + now,
             email: creatorUser.email,
-            event: "Created complex as Local Admin (awaiting email verification)",
+            event: "Created community as Local Admin (awaiting email verification)",
             complexId: cxId,
             at: now
           });
@@ -4685,7 +4735,7 @@
 
       window.switchComplex = function (id) {
         if (!isMainAdmin()) {
-          alert("Only an App Admin can switch across complexes/HOAs. Residents and Local Admins are attached to 1 complex/HOA.");
+          alert("Only an App Admin can switch across communities. Residents and Local Admins are attached to 1 community.");
           renderAll();
           return;
         }
@@ -4704,18 +4754,58 @@
 
       window.selectTopic = function (topicId) {
         state.selectedTopic = topicId;
+        if (!state.collapsedGroups) state.collapsedGroups = {};
+        if (!state.collapsedPosts) state.collapsedPosts = {};
+        var cx = getCurrentComplex();
+        if (cx) {
+          var activeForScope = (state.posts || [])
+            .filter(function (p) {
+              if (p.complexId !== cx.id || isPostArchived(p)) return false;
+              if (state.activeEntrance && state.activeEntrance !== "ALL") {
+                if (p.entrance && p.entrance !== state.activeEntrance) return false;
+              }
+              return topicId === "all" || p.topic === topicId;
+            })
+            .sort(function (a, b) {
+              return (b.lastActivityAt || b.createdAt) - (a.lastActivityAt || a.createdAt);
+            });
+          if (topicId === "all") {
+            var seenTopics = {};
+            activeForScope.forEach(function (p) {
+              if (!seenTopics[p.topic]) {
+                seenTopics[p.topic] = true;
+                state.collapsedGroups[p.topic] = false;
+                state.collapsedPosts[p.id] = false;
+              }
+            });
+          } else {
+            state.collapsedGroups[topicId] = false;
+            if (activeForScope.length) {
+              state.collapsedPosts[activeForScope[0].id] = false;
+            }
+          }
+        }
         saveState();
         renderBoard();
       };
 
       window.toggleGroup = function (topicId) {
+        if (!state.collapsedGroups) state.collapsedGroups = {};
         state.collapsedGroups[topicId] = !state.collapsedGroups[topicId];
         saveState();
         renderBoard();
       };
 
-      window.togglePostCollapse = function (postId) {
-        state.collapsedPosts[postId] = !state.collapsedPosts[postId];
+      window.togglePostCollapse = function (postId, currentlyCollapsed) {
+        if (!state.collapsedPosts) state.collapsedPosts = {};
+        if (typeof currentlyCollapsed === "boolean") {
+          state.collapsedPosts[postId] = !currentlyCollapsed;
+        } else {
+          var prev = Object.prototype.hasOwnProperty.call(state.collapsedPosts, postId)
+            ? Boolean(state.collapsedPosts[postId])
+            : false;
+          state.collapsedPosts[postId] = !prev;
+        }
         saveState();
         renderBoard();
       };
@@ -4762,7 +4852,7 @@
         }
         var cx = getCurrentComplex();
         if (!cx) {
-          alert("Please create or join a complex first.");
+          alert("Please create or join a community first.");
           return;
         }
         var cxAddresses = ensureComplexAddresses(cx);
@@ -4776,12 +4866,13 @@
         var isDaPost = state.lang === "da";
         var entranceFieldHtml = "";
         if (cxAddresses.length > 1) {
-          var entOpts = '<option value="">' + (isDaPost ? "Alle i hele komplekset (" : "Everyone — Entire Complex (") + esc(cx.name) + ")</option>";
+          var allScopeLabel = (isDaPost ? "Alle " : "All ") + getCommunityBaseName(cx.name);
+          var entOpts = '<option value="">' + esc(allScopeLabel) + "</option>";
           cxAddresses.forEach(function (a) {
-            entOpts += '<option value="' + esc(a.address) + '">' + (isDaPost ? "Kun for: " : "Restricted to: ") + esc(a.address) + "</option>";
+            entOpts += '<option value="' + esc(a.address) + '">' + esc(a.address) + "</option>";
           });
           entranceFieldHtml =
-            '<div class="field"><label>' + (isDaPost ? "Modtagere (Alle eller bestemt bygning / gade)" : "Audience (Everyone or Restricted to Location)") + "</label>" +
+            '<div class="field"><label>' + (isDaPost ? "Modtagere (Alle eller bestemt opgang / hus)" : "Audience (All or Specific Entrance / House)") + "</label>" +
             '<select id="newPostEntrance" onchange="updatePostEmailPreview()">' +
             entOpts +
             "</select></div>";
@@ -4815,7 +4906,7 @@
         var me = getCurrentUser();
         var entranceEl = document.getElementById("newPostEntrance");
         var scope = entranceEl ? entranceEl.value : "";
-        var scopeLabel = scope || (cx.name + " (Entire Complex)");
+        var scopeLabel = scope || ((state.lang === "da" ? "Alle " : "All ") + getCommunityBaseName(cx.name));
         var recipients = getHeadsUpRecipients(cx, scope, me ? me.id : "");
         previewEl.innerHTML =
           '<div class="notice notice-ok">' +
@@ -4836,14 +4927,14 @@
         var enabledTopics = ensureComplexTopics(cx);
         var topic = document.getElementById("newPostTopic").value;
         if (enabledTopics.indexOf(topic) === -1) {
-          alert("Please select an enabled topic for this complex.");
+          alert("Please select an enabled topic for this community.");
           return;
         }
         var entranceEl = document.getElementById("newPostEntrance");
         var cxAddrsForPost = ensureComplexAddresses(cx);
         var postEntrance = cxAddrsForPost.length > 1 && entranceEl ? entranceEl.value : "";
         if (postEntrance && !cxAddrsForPost.some(function (a) { return a.address === postEntrance; })) {
-          alert("Please choose a valid building / street address for this complex.");
+          alert("Please choose a valid entrance / house address for this community.");
           return;
         }
         var title = document.getElementById("newPostTitle").value.trim();
@@ -4888,6 +4979,10 @@
             triggerHeadsUpEmail(cx, newPost, me);
           }
           state.posts.unshift(newPost);
+          if (!state.collapsedGroups) state.collapsedGroups = {};
+          if (!state.collapsedPosts) state.collapsedPosts = {};
+          state.collapsedGroups[topic] = false;
+          state.collapsedPosts[newPost.id] = false;
           saveState();
           closeModal("postModal");
           renderAll();
@@ -4943,6 +5038,8 @@
         post.body = newBody;
         post.lastActivityAt = Date.now();
         if (post.status === "archived") post.status = "active";
+        if (!state.collapsedPosts) state.collapsedPosts = {};
+        state.collapsedPosts[post.id] = false;
         saveState();
         closeModal("postModal");
         renderBoard();
@@ -5026,6 +5123,8 @@
         });
         post.lastActivityAt = Date.now();
         if (post.status === "archived") post.status = "active";
+        if (!state.collapsedPosts) state.collapsedPosts = {};
+        state.collapsedPosts[post.id] = false;
         saveState();
         renderBoard();
       };
@@ -5034,6 +5133,7 @@
         var post = state.posts.find(function (p) { return p.id === postId; });
         if (!post) return;
         post.pinned = !post.pinned;
+        post.lastActivityAt = Date.now();
         saveState();
         renderBoard();
       };
@@ -5050,6 +5150,7 @@
           post.status = "disabled";
           post.statusReason = reason.trim() || "Thread locked by building admin.";
         }
+        post.lastActivityAt = Date.now();
         saveState();
         renderBoard();
       };
@@ -5135,7 +5236,7 @@
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
           '<h3 style="margin:0;">&#x1F6E1;&#xFE0F; ' + (isDa ? "Admin · " : "Admin · ") + esc(cx.name) + "</h3>" +
           (mainAdm
-            ? '<button class="btn btn-sm btn-primary" onclick="openComplexWizard(true)">&#x2728; ' + (isDa ? "Opret ny opgang" : "Launch New Complex Wizard") + "</button>"
+            ? '<button class="btn btn-sm btn-primary" onclick="openComplexWizard(true)">&#x2728; ' + (isDa ? "Opret nyt fællesskab" : "Launch New Community Wizard") + "</button>"
             : "") +
           "</div>";
 
@@ -5157,12 +5258,11 @@
 
         if (activeSubTab === "addresses") {
           var cxAddrs = ensureComplexAddresses(cx);
-          html += '<div class="field"><label>Buildings &amp; Street Addresses (' + cxAddrs.length + " — Local Admin only, no apartment numbers)</label>";
+          html += '<div class="field"><label>Entrances / Houses &amp; Street Addresses (' + cxAddrs.length + " — Local Admin only, no apartment numbers)</label>";
           cxAddrs.forEach(function (addrObj, idx) {
-            var primaryTag = idx === 0 ? ' <span class="badge badge-archive">Primary</span>' : "";
             html +=
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:4px 0;">' +
-              "<span>" + esc(addrObj.address) + ", " + esc(addrObj.postalCode || cx.postalCode) + primaryTag + "</span>" +
+              "<span>" + esc(addrObj.address) + ", " + esc(addrObj.postalCode || cx.postalCode) + "</span>" +
               (cxAddrs.length > 1
                 ? '<button class="btn btn-sm btn-danger" onclick="removeComplexAddress(' + idx + ')">Remove</button>'
                 : "") +
@@ -5198,7 +5298,7 @@
               ? "<strong>Generelt</strong> kan ikke fjernes. Hvis et andet emne har aktive opslag, skal de arkiveres eller flyttes til Generelt først."
               : "<strong>General</strong> cannot be excluded. Topics with active posts cannot be removed until active posts are moved to General or archived.") +
             "</div>";
-          html += '<div class="field"><label>' + (isDa ? "Emner for " : "Building Topics (") + esc(cx.name) + (isDa ? "" : ")") + "</label><div class='checkbox-grid'>";
+          html += '<div class="field"><label>' + (isDa ? "Emner for " : "Community Topics (") + esc(cx.name) + (isDa ? "" : ")") + "</label><div class='checkbox-grid'>";
           ALL_TOPICS.forEach(function (tp) {
             var isMandatory = tp.id === "general";
             var chk = isMandatory || enabled.indexOf(tp.id) !== -1 ? " checked" : "";
@@ -5403,9 +5503,9 @@
             : "Resident";
           var myVouchCount = getUserVouches(me).length;
           var accessLabel = mainAdm
-            ? "All complexes / HOAs (App Admin)"
+            ? "All communities (App Admin)"
             : myCx
-            ? esc(myCx.name) + " (1 complex per user)"
+            ? esc(myCx.name) + " (1 community per user)"
             : "Unattached";
           var unitStatusText =
             me.unitStatus === "verified"
@@ -5514,7 +5614,7 @@
           state.users.forEach(function (u) {
             var uCx = state.complexes.find(function (c) { return c.id === u.complexId; });
             var uRole = getUserRoleLabel(u, uCx);
-            var uScope = isAppAdminEmail(u.email) ? "All Complexes" : (uCx ? uCx.name : "Unattached");
+            var uScope = isAppAdminEmail(u.email) ? "All Communities" : (uCx ? uCx.name : "Unattached");
             userOpts += '<option value="' + u.id + '"' + (me && u.id === me.id ? " selected" : "") + ">@" + esc(u.username) + " — " + esc(uRole) + " (" + esc(uScope) + ")</option>";
           });
           html +=
@@ -5549,20 +5649,20 @@
           }
         }
 
-        // 3. Create New Complex / Opgang / HOA (Guided Setup Wizard; 1 Complex per User unless App Admin)
+        // 3. Create New Community (Guided Setup Wizard; 1 Community per User unless App Admin)
         if (!mainAdm && me && me.complexId) {
           html +=
-            '<div class="notice">Your account is attached to <strong>' + esc(cx ? cx.name : "your complex") + "</strong>. Residents and Local Admins can only belong to <strong>1 complex/HOA</strong> — sign out to create a new user &amp; complex, or use App Admin.</div>";
+            '<div class="notice">Your account is attached to <strong>' + esc(cx ? cx.name : "your community") + "</strong>. Residents and Local Admins can only belong to <strong>1 community</strong> — sign out to create a new user &amp; community, or use App Admin.</div>";
         } else {
           html +=
             '<div style="margin-bottom:10px;">' +
-            '<button class="btn btn-sm btn-primary" onclick="openComplexWizard(true)">&#x2728; Launch New Complex Setup Wizard</button>' +
+            '<button class="btn btn-sm btn-primary" onclick="openComplexWizard(true)">&#x2728; Launch New Community Setup Wizard</button>' +
             "</div>";
         }
 
         // 4. Admin Tab Shortcut & Test App Admin Toggle
         if (isTestEnv() || admin) {
-          html += '<div class="section-divider">' + (isDa ? "Administration" : "Admin &amp; Building Governance") + "</div>";
+          html += '<div class="section-divider">' + (isDa ? "Administration" : "Admin &amp; Community Governance") + "</div>";
         }
         if (isTestEnv()) {
           html +=
@@ -5575,8 +5675,8 @@
           html +=
             '<div class="notice">' +
             (isDa
-              ? "Al kompleksadministration (adresser, administratorer, emner, opslag og brugere) findes nu i fanen <strong>Admin</strong>."
-              : "All complex governance (Addresses &amp; Admins, Topics, Posts, and Users) now lives in the <strong>Admin</strong> tab.") +
+              ? "Al administration af fællesskabet (adresser, administratorer, emner, opslag og brugere) findes nu i fanen <strong>Admin</strong>."
+              : "All community governance (Addresses &amp; Admins, Topics, Posts, and Users) now lives in the <strong>Admin</strong> tab.") +
             '<div style="margin-top:8px;">' +
             '<button class="btn btn-sm btn-primary" onclick="closeModal(\'profileModal\'); openAdminTab();">' +
             (isDa ? "Åbn Admin-fanen" : "Open Admin Tab") +
@@ -5711,7 +5811,7 @@
           return;
         }
         if (cx && isUsernameTakenInComplex(cx.id, username)) {
-          alert("Username @" + username + " is already taken in this complex.");
+          alert("Username @" + username + " is already taken in this community.");
           return;
         }
         if (!isValidEmail(email)) {
@@ -5719,7 +5819,7 @@
           return;
         }
 
-        // Enforce 1 complex/HOA per user email
+        // Enforce 1 community per user email
         var existingUser = state.users.find(function (u) {
           return (u.email || "").toLowerCase() === email;
         });
@@ -5727,8 +5827,8 @@
           var existingCx = state.complexes.find(function (c) { return c.id === existingUser.complexId; });
           alert(
             "This email is already attached to " +
-              (existingCx ? existingCx.name : "another complex/HOA") +
-              ". Each user can only belong to 1 complex/HOA."
+              (existingCx ? existingCx.name : "another community") +
+              ". Each user can only belong to 1 community."
           );
           return;
         }
@@ -5928,8 +6028,8 @@
           var myCx = state.complexes.find(function (c) { return c.id === me.complexId; });
           alert(
             "Your account is already attached to " +
-              (myCx ? myCx.name : "a complex/HOA") +
-              ". Residents and Local Admins can only belong to 1 complex/HOA — only an App Admin can access or create multiple complexes."
+              (myCx ? myCx.name : "a community") +
+              ". Residents and Local Admins can only belong to 1 community — only an App Admin can access or create multiple communities."
           );
           return;
         }
@@ -5938,7 +6038,7 @@
         var countryEl = document.getElementById("cxCountry");
         var explicitCountry = countryEl ? countryEl.value : "";
         if (!validateTextRange(name, 2, 80)) {
-          alert("Complex / HOA name must be between 2 and 80 characters.");
+          alert("Community name must be between 2 and 80 characters.");
           return;
         }
         if (!isValidPostalCode(postal, explicitCountry)) {
@@ -5977,7 +6077,7 @@
         var dup = findDuplicateCommunity(name, addresses, postal);
         if (dup) {
           alert(
-            "This opgang / street address / complex already exists: " +
+            "This entrance / street address / community already exists: " +
               dup.name +
               " (" +
               dup.address +
@@ -6036,7 +6136,7 @@
         e.preventDefault();
         var cx = getCurrentComplex();
         if (!isComplexAdmin(cx)) {
-          alert("Only a Local Admin can add buildings/addresses to this complex.");
+          alert("Only a Local Admin can add addresses to this community.");
           return;
         }
         var addrInput = document.getElementById("newComplexAddress");
@@ -6081,7 +6181,7 @@
       window.removeComplexAddress = function (idx) {
         var cx = getCurrentComplex();
         if (!isComplexAdmin(cx)) {
-          alert("Only a Local Admin can remove buildings/addresses from this complex.");
+          alert("Only a Local Admin can remove addresses from this community.");
           return;
         }
         ensureComplexAddresses(cx);
@@ -6256,8 +6356,8 @@
             var otherCx = state.complexes.find(function (c) { return c.id === otherUser.complexId; });
             alert(
               "@" + otherUser.username + " is already attached to " +
-                (otherCx ? otherCx.name : "another complex/HOA") +
-                ". Each user can only belong to 1 complex/HOA."
+                (otherCx ? otherCx.name : "another community") +
+                ". Each user can only belong to 1 community."
             );
             return;
           }

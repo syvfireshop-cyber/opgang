@@ -104,7 +104,7 @@ export async function onRequestPost({ request, env }) {
 
   const user = await env.DB.prepare("SELECT id, complex_id, entrance_or_street FROM users WHERE id = ?").bind(userId).first();
   if (!user || user.complex_id !== complexId) {
-    return Response.json({ error: "Forbidden: User does not belong to this complex" }, { status: 403 });
+    return Response.json({ error: "Forbidden: User does not belong to this community" }, { status: 403 });
   }
 
   const effectiveStreet = String(street || user.entrance_or_street || "").trim();

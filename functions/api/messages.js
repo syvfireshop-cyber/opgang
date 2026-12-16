@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
       "SELECT id FROM posts WHERE id = ? AND complex_id = ?"
     ).bind(cleanPostId, complexId).first();
     if (!postRow) {
-      return Response.json({ error: "Referenced post not found in this complex." }, { status: 404 });
+      return Response.json({ error: "Referenced post not found in this community." }, { status: 404 });
     }
   }
 
@@ -75,7 +75,7 @@ export async function onRequestPost({ request, env }) {
   const isAppAdmin = isAppAdminEmail(sender.email, env);
   if (!isAppAdmin) {
     if (sender.complex_id !== complexId) {
-      return Response.json({ error: "Forbidden: Private messages are restricted to your own complex." }, { status: 403 });
+      return Response.json({ error: "Forbidden: Private messages are restricted to your own community." }, { status: 403 });
     }
     if (!sender.verified) {
       return Response.json({ error: "Email verification required." }, { status: 403 });

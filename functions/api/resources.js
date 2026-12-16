@@ -16,7 +16,7 @@ async function verifyAuthorInComplex(env, complexId, authorId) {
   if (!u) return { ok: false, status: 403, error: "User not found" };
   if (isAppAdminEmail(u.email, env)) return { ok: true, user: u };
   if (u.complex_id !== complexId) {
-    return { ok: false, status: 403, error: "Forbidden: Residents can only manage resources in their own complex/HOA." };
+    return { ok: false, status: 403, error: "Forbidden: Residents can only manage resources in their own community." };
   }
   if (!u.verified) {
     return { ok: false, status: 403, error: "Forbidden: Email verification required." };
@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   if (actorEmail && !isAppAdminEmail(actorEmail, env)) {
     const u = await env.DB.prepare("SELECT complex_id FROM users WHERE LOWER(email) = ?").bind(actorEmail).first();
     if (!u || u.complex_id !== complexId) {
-      return Response.json({ error: "Forbidden: Users can only access resources for their own complex/HOA." }, { status: 403 });
+      return Response.json({ error: "Forbidden: Users can only access resources for their own community." }, { status: 403 });
     }
   }
 

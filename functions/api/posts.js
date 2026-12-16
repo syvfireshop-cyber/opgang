@@ -33,7 +33,7 @@ export async function onRequestGet({ request, env }) {
   if (!complexId) return Response.json({ error: "complexId is required" }, { status: 400 });
 
   if (actorEmail && !(await assertUserInComplex(env, complexId, { actorEmail }))) {
-    return Response.json({ error: "Forbidden: Users can only access their own complex/HOA." }, { status: 403 });
+    return Response.json({ error: "Forbidden: Users can only access their own community." }, { status: 403 });
   }
 
   const { results } = await env.DB.prepare(
@@ -65,7 +65,10 @@ async function triggerHeadsUpEmails(env, { complexId, postId, authorId, title, b
   });
 
   const emails = recipients.map((r) => r.email);
-  const scopeLabel = scope || (complex ? `${complex.name} (Entire Complex)` : "Entire Complex");
+  const baseName = complex
+    ? String(complex.name || "").replace(/(?:^|\s+)\d+[a-zA-Z]?(?=\s|$)/g, " ").replace(/\s+/g, " ").trim() || complex.name
+    : "Community";
+  const scopeLabel = scope || `All ${baseName}`;
   const subject = `[Opgang Heads-Up · ${scopeLabel}] ${title.trim()}`;
   const textBody = `${title.trim()}\n\n${body.trim()}\n\nScope: ${scopeLabel}\n— Sent via Opgang`;
 
@@ -150,12 +153,12 @@ export async function onRequestPost({ request, env }) {
     "SELECT id, enabled_topics_json FROM complexes WHERE id = ?"
   ).bind(complexId).first();
   if (!cxRow) {
-    return Response.json({ error: "Complex not found" }, { status: 404 });
+    return Response.json({ error: "Community not found" }, { status: 404 });
   }
   try {
     const enabled = JSON.parse(cxRow.enabled_topics_json || "[]");
     if (Array.isArray(enabled) && enabled.length && !enabled.includes(topic)) {
-      return Response.json({ error: `Topic "${topic}" is disabled for this complex` }, { status: 400 });
+      return Response.json({ error: `Topic "${topic}" is disabled for this community` }, { status: 400 });
     }
   } catch {}
 
@@ -167,7 +170,7 @@ export async function onRequestPost({ request, env }) {
     const reqScope = String(entranceOrStreet).trim();
     const matchedAddr = cxAddrs.find((a) => normalizeStr(a.address) === normalizeStr(reqScope));
     if (!matchedAddr) {
-      return Response.json({ error: "Selected entrance/street does not belong to this complex" }, { status: 400 });
+      return Response.json({ error: "Selected entrance/house address does not belong to this community" }, { status: 400 });
     }
     effectiveScope = matchedAddr.address;
   }
@@ -181,7 +184,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (!authCheck) {
     return Response.json(
-      { error: "Forbidden: Residents can only post in the single complex/HOA they are attached to." },
+      { error: "Forbidden: Residents can only post in the single community they are attached to." },
       { status: 403 }
     );
   }
