@@ -1,36 +1,12 @@
+import {
+  isAppAdminEmail,
+  isValidUnitNumber,
+  normalizeStr,
+  normalizeUnit,
+  readJson
+} from "../lib/validation.js";
+
 const AUTO_ESCALATE_MS = 48 * 60 * 60 * 1000;
-
-function normalizeStr(v) {
-  return String(v || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\bstreet\b/g, "st")
-    .replace(/\bavenue\b/g, "ave")
-    .replace(/\broad\b/g, "rd")
-    .replace(/[^a-z0-9æøå]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function normalizeUnit(v) {
-  return String(v || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\b(apt|apartment|unit|suite|ste|flat|room|rm|lejl|lejlighed|no|nr|dør)\b\.?/gi, "")
-    .replace(/[#.,\s-]+/g, "")
-    .trim();
-}
-
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
 
 async function autoEscalateExpired(env) {
   const cutoff = Date.now() - AUTO_ESCALATE_MS;
@@ -110,12 +86,17 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const { complexId, userId, street = "", unitNumber } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, userId, street = "", unitNumber } = parsed.data;
   if (!complexId || !userId || !unitNumber) {
     return Response.json({ error: "complexId, userId, and unitNumber are required" }, { status: 400 });
   }
 
   const trimmedUnit = String(unitNumber).trim();
+  if (!isValidUnitNumber(trimmedUnit)) {
+    return Response.json({ error: "Apartment or street number must be 1–24 valid characters" }, { status: 400 });
+  }
   const normUnit = normalizeUnit(trimmedUnit);
   if (!normUnit) {
     return Response.json({ error: "A valid apartment or street number is required" }, { status: 400 });
@@ -171,10 +152,13 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
-  const { caseId, action, actorUserId = "", actorEmail = "", reason = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { caseId, action, actorUserId = "", actorEmail = "", reason = "" } = parsed.data;
   if (!caseId || !action) {
     return Response.json({ error: "caseId and action are required" }, { status: 400 });
   }
+  const cleanUserReason = String(reason || "").trim().slice(0, 300);
 
   const uv = await env.DB.prepare("SELECT * FROM unit_verifications WHERE id = ?").bind(caseId).first();
   if (!uv) {
@@ -208,7 +192,7 @@ export async function onRequestPatch({ request, env }) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
     const cleanReason =
-      String(reason || "").trim() ||
+      cleanUserReason ||
       (isNotifiedResident
         ? "Existing household resident did not verify this account"
         : "Escalated to App Admin (unverified by existing household resident)");
@@ -226,7 +210,7 @@ export async function onRequestPatch({ request, env }) {
     if (!isAppAdmin) {
       return Response.json({ error: "Forbidden: App Admin required." }, { status: 403 });
     }
-    const cleanReason = String(reason || "").trim() || "Rejected by App Admin";
+    const cleanReason = cleanUserReason || "Rejected by App Admin";
     await env.DB.batch([
       env.DB.prepare(
         "UPDATE unit_verifications SET status = 'rejected', reason = ?, resolved_by = ?, updated_at = ? WHERE id = ?"

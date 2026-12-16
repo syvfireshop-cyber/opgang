@@ -63,22 +63,31 @@
     .brand-merged {
       flex: 1 1 auto;
       min-width: 0;
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 10px;
       background: var(--accent);
       color: #ffffff;
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 7px 11px;
     }
     .brand-merged-main {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 4px 6px;
+      gap: 3px 8px;
       min-width: 0;
       flex: 1 1 auto;
       cursor: pointer;
+    }
+    .brand-logo-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      line-height: 1.2;
     }
     .brand-complex-name {
       font-size: 13.5px;
@@ -86,8 +95,12 @@
       color: rgba(248, 250, 252, 0.94);
       line-height: 1.25;
       white-space: normal;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+    .brand-sep {
+      opacity: 0.72;
+      margin-right: 4px;
     }
     .brand-complex-select {
       max-width: 100%;
@@ -142,7 +155,7 @@
       display: flex;
       align-items: center;
     }
-    .complex-select, .complex-static {
+    .complex-select {
       width: 100%;
       min-width: 0;
       background: var(--surface);
@@ -155,6 +168,13 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      min-height: 34px;
     }
     .btn {
       border: 1px solid var(--border);
@@ -506,6 +526,8 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
@@ -515,17 +537,31 @@
       width: 100%;
       max-width: 560px;
       max-height: 88vh;
-      overflow-y: auto;
-      padding: 18px;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
       box-shadow: 0 20px 40px rgba(0,0,0,0.2);
     }
     .modal-header {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
+      gap: 10px;
+      padding: 14px 18px 10px;
+      margin-bottom: 0;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+    .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 18px 18px;
     }
     .field { margin-bottom: 11px; }
     .field label {
@@ -633,6 +669,29 @@
       margin-top: 12px;
     }
     @media (max-width: 640px) {
+      .brand-merged {
+        padding: 7px 10px;
+      }
+      .brand-merged-main {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+      .brand-sep { display: none; }
+      .brand-complex-name {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .modal-backdrop {
+        align-items: flex-start;
+        padding: 12px 10px;
+        padding-top: max(12px, env(safe-area-inset-top));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      .modal {
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+      }
       .pitch-grid-4 {
         grid-template-columns: repeat(4, minmax(175px, 1fr));
         overflow-x: auto;
@@ -903,19 +962,26 @@
     <header class="topbar">
       <div class="brand-merged" id="complexSelectorContainer">
         <div class="brand-merged-main" onclick="setTab('pitch')" title="About OPGANG">
-          <svg class="opgang-icon" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
-            <rect width="64" height="64" rx="16" fill="#0f172a"/>
-            <path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>
-          </svg>
-          <span class="opgang-wordmark">OPGANG</span>
+          <span class="brand-logo-group">
+            <svg class="opgang-icon" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="16" fill="#0f172a"/>
+              <path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>
+            </svg>
+            <span class="opgang-wordmark">OPGANG</span>
+          </span>
         </div>
       </div>
 
       <div class="topbar-actions">
         <button class="btn btn-primary" id="newPostBtn" onclick="openPostModal()">+ post</button>
-        <button class="btn" id="profileBtn" onclick="openProfileModal()" title="Profile &amp; Settings">&#x1F6E1;&#xFE0F;</button>
+        <button class="btn btn-icon" id="profileBtn" onclick="openProfileModal()" title="Profile &amp; Settings" aria-label="Profile &amp; Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -957,9 +1023,9 @@
     <div class="modal">
       <div class="modal-header">
         <strong id="postModalTitle">New Post</strong>
-        <button class="btn btn-sm" onclick="closeModal('postModal')">&#x2715;</button>
+        <button class="btn btn-sm" onclick="closeModal('postModal')" aria-label="Close">&#x2715;</button>
       </div>
-      <div id="postModalBody"></div>
+      <div class="modal-body" id="postModalBody"></div>
     </div>
   </div>
 
@@ -967,10 +1033,10 @@
   <div class="modal-backdrop" id="profileModal">
     <div class="modal">
       <div class="modal-header">
-        <strong id="profileModalTitle">Resident Profile &amp; Building Console</strong>
-        <button class="btn btn-sm" onclick="closeModal('profileModal')">&#x2715;</button>
+        <strong id="profileModalTitle">Resident Profile &amp; Settings</strong>
+        <button class="btn btn-sm" onclick="closeModal('profileModal')" aria-label="Close">&#x2715;</button>
       </div>
-      <div id="profileModalBody"></div>
+      <div class="modal-body" id="profileModalBody"></div>
     </div>
   </div>
 
@@ -979,9 +1045,9 @@
     <div class="modal">
       <div class="modal-header">
         <strong id="inspectModalTitle">Details</strong>
-        <button class="btn btn-sm" onclick="closeModal('inspectModal')">&#x2715;</button>
+        <button class="btn btn-sm" onclick="closeModal('inspectModal')" aria-label="Close">&#x2715;</button>
       </div>
-      <div id="inspectModalBody"></div>
+      <div class="modal-body" id="inspectModalBody"></div>
     </div>
   </div>
 
@@ -990,9 +1056,9 @@
     <div class="modal">
       <div class="modal-header">
         <strong id="wizardModalTitle">Set Up New Complex / Opgang</strong>
-        <button class="btn btn-sm" onclick="closeModal('wizardModal')">&#x2715;</button>
+        <button class="btn btn-sm" onclick="closeModal('wizardModal')" aria-label="Close">&#x2715;</button>
       </div>
-      <div id="wizardModalBody"></div>
+      <div class="modal-body" id="wizardModalBody"></div>
     </div>
   </div>
 
@@ -1525,6 +1591,71 @@
           .replace(/\b(apt|apartment|unit|suite|ste|flat|room|rm|lejl|lejlighed|no|nr|dør)\b\.?/gi, "")
           .replace(/[#.,\s-]+/g, "")
           .trim();
+      }
+
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+      }
+
+      function isValidUsername(username) {
+        return /^[a-zA-Z0-9æøåÆØÅ._-]{2,32}$/.test(String(username || "").trim());
+      }
+
+      function isValidPostalCode(postal, country) {
+        var p = String(postal || "").trim();
+        if (!p) return false;
+        var c = String(country || "").toUpperCase();
+        if (c === "DK") return /^\d{4}$/.test(p);
+        if (c === "US") return /^\d{5}(?:-\d{4})?$/.test(p);
+        return /^[a-zA-Z0-9][a-zA-Z0-9\s-]{2,11}$/.test(p);
+      }
+
+      function isValidStreetAddress(addr) {
+        var s = String(addr || "").trim();
+        if (s.length < 3 || s.length > 120) return false;
+        return /[a-zA-ZæøåÆØÅ]/.test(s);
+      }
+
+      function isValidStreetNumber(num) {
+        var s = String(num || "").trim();
+        return /^\d{1,5}[a-zA-Z]?$/.test(s);
+      }
+
+      function isValidUnitNumber(unit) {
+        var s = String(unit || "").trim();
+        if (!s) return true;
+        if (s.length > 24 || !/[a-zA-Z0-9æøåÆØÅ]/.test(s)) return false;
+        return /^[a-zA-Z0-9æøåÆØÅ\s.#\/-]{1,24}$/.test(s);
+      }
+
+      function isValidVerifyCode(code) {
+        return /^\d{6}$/.test(String(code || "").trim());
+      }
+
+      function validateTextRange(val, minLen, maxLen) {
+        var s = String(val || "").trim();
+        return s.length >= minLen && s.length <= maxLen;
+      }
+
+      function isAllowedPostImage(file) {
+        if (!file) return { ok: true };
+        var type = String(file.type || "").toLowerCase();
+        var allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif"];
+        if (type && allowed.indexOf(type) === -1) {
+          return { ok: false, error: "Only PNG, JPG, GIF, or WebP images are allowed." };
+        }
+        if (typeof file.size === "number" && file.size > 2 * 1024 * 1024) {
+          return { ok: false, error: "Image must be 2 MB or smaller." };
+        }
+        return { ok: true };
+      }
+
+      function isUsernameTakenInComplex(complexId, username, excludeUserId) {
+        var norm = String(username || "").trim().replace(/^@/, "").toLowerCase();
+        if (!norm) return false;
+        return (state.users || []).some(function (u) {
+          return u.complexId === complexId && u.id !== excludeUserId && String(u.username || "").trim().toLowerCase() === norm;
+        });
       }
 
       function isUserUnitBlocked(u) {
@@ -2119,14 +2250,16 @@
         var dmTriggerEl = document.getElementById("dmInboxTrigger");
         var brandLogoHtml =
           '<div class="brand-merged-main" onclick="setTab(\'pitch\')" title="About OPGANG">' +
+          '<span class="brand-logo-group">' +
           appIcon(22) +
-          ' <span class="opgang-wordmark">OPGANG</span>';
+          ' <span class="opgang-wordmark">OPGANG</span>' +
+          "</span>";
 
         if (state.signedOut) {
           var isDaOut = state.lang === "da";
           container.innerHTML =
             brandLogoHtml +
-            '<span class="brand-complex-name">&middot; ' +
+            '<span class="brand-complex-name"><span class="brand-sep">&middot;</span>' +
             (isDaOut ? "Velkommen" : "Welcome") +
             "</span></div>";
           if (postBtnEl) postBtnEl.style.display = "none";
@@ -2144,7 +2277,7 @@
         }
 
         if (postBtnEl) postBtnEl.style.display = "inline-block";
-        if (profileBtnEl) profileBtnEl.style.display = "inline-block";
+        if (profileBtnEl) profileBtnEl.style.display = "inline-flex";
         if (aboutBtnEl) aboutBtnEl.style.display = "inline-block";
         if (subbarTabsEl) subbarTabsEl.style.display = "inline-flex";
 
@@ -2154,7 +2287,7 @@
         if (!cx) {
           container.innerHTML =
             brandLogoHtml +
-            '<span class="brand-complex-name">&middot; ' +
+            '<span class="brand-complex-name"><span class="brand-sep">&middot;</span>' +
             (state.lang === "da" ? "Ingen opgang endnu" : "No complex set up yet") +
             "</span></div>";
           if (adminTabEl) adminTabEl.style.display = isMainAdmin() ? "inline-block" : "none";
@@ -2173,7 +2306,7 @@
           container.innerHTML =
             brandLogoHtml +
             '<span class="brand-complex-name complex-static" title="' + esc(cx.name + " · " + cx.inviteCode + " · " + addrSummary) + '">' +
-            "&middot; " + esc(cx.name) +
+            '<span class="brand-sep">&middot;</span>' + esc(cx.name) +
             "</span></div>";
         } else {
           var opts = "";
@@ -2755,7 +2888,14 @@
         var cx = getCurrentComplex();
         var title = document.getElementById("newResTitle").value.trim();
         var contact = document.getElementById("newResContact").value.trim();
-        if (!title || !contact) return;
+        if (!validateTextRange(title, 3, 120)) {
+          alert("Resource title must be between 3 and 120 characters.");
+          return;
+        }
+        if (!validateTextRange(contact, 3, 1000)) {
+          alert("Contact / details must be between 3 and 1000 characters.");
+          return;
+        }
         if (!Array.isArray(state.resources)) state.resources = [];
         var now = Date.now();
         state.resources.unshift({
@@ -2833,7 +2973,10 @@
         if (!me || !cx || !target || !canSendPrivateMessage(me, target, cx)) return;
         var input = document.getElementById("inlinePmInput-" + postId);
         var body = input ? input.value.trim() : "";
-        if (!body) return;
+        if (!validateTextRange(body, 1, 2000)) {
+          alert("Private message must be between 1 and 2000 characters.");
+          return;
+        }
         var contextPost = postId
           ? state.posts.find(function (p) { return p.id === postId; })
           : null;
@@ -3746,6 +3889,10 @@
       window.authSendSignInCode = function (e) {
         e.preventDefault();
         var email = document.getElementById("authSignInEmail").value.trim().toLowerCase();
+        if (!isValidEmail(email)) {
+          alert("Please enter a valid email address.");
+          return;
+        }
         var user = state.users.find(function (u) { return (u.email || "").toLowerCase() === email; });
         if (!user) {
           alert("No account found for " + email + ". Choose 'Create User' to join an existing complex or 'Create User & Complex' to start a new one.");
@@ -3763,6 +3910,10 @@
       window.authVerifySignInCode = function (e) {
         e.preventDefault();
         var val = document.getElementById("authSignInCodeInput").value.trim();
+        if (!isValidVerifyCode(val)) {
+          alert("Please enter the 6-digit verification code.");
+          return;
+        }
         var user = state.users.find(function (u) { return u.id === authState.pendingSignInUserId; });
         if (!user || val !== authState.pendingSignInCode) {
           alert("Invalid verification code. Please check the 6-digit code and try again.");
@@ -3817,6 +3968,18 @@
         }
         var username = document.getElementById("authJoinUsername").value.trim().replace(/^@/, "");
         var email = document.getElementById("authJoinEmail").value.trim().toLowerCase();
+        if (!isValidUsername(username)) {
+          alert("Username must be 2–32 characters using only letters, numbers, dots, underscores, or hyphens.");
+          return;
+        }
+        if (isUsernameTakenInComplex(targetCx.id, username)) {
+          alert("Username @" + username + " is already taken in " + targetCx.name + ". Please choose another.");
+          return;
+        }
+        if (!isValidEmail(email)) {
+          alert("Please enter a valid email address.");
+          return;
+        }
         var existingUser = state.users.find(function (u) { return (u.email || "").toLowerCase() === email; });
         if (existingUser && !isAppAdminEmail(email)) {
           var existingCx = state.complexes.find(function (c) { return c.id === existingUser.complexId; });
@@ -3831,6 +3994,10 @@
         var entrance = entEl ? entEl.value : ((targetCx.entrances && targetCx.entrances[0]) || "");
         var unitEl = document.getElementById("authJoinUnit");
         var unitNum = unitEl ? unitEl.value.trim() : "";
+        if (!isValidUnitNumber(unitNum)) {
+          alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+          return;
+        }
         var verifyCode = String(Math.floor(100000 + Math.random() * 900000));
         var newUser = {
           id: "u-" + Date.now(),
@@ -3868,6 +4035,10 @@
       window.authConfirmJoinEmail = function (e) {
         e.preventDefault();
         var val = document.getElementById("authJoinCodeInput").value.trim();
+        if (!isValidVerifyCode(val)) {
+          alert("Please enter a valid 6-digit verification code.");
+          return;
+        }
         var user = state.users.find(function (u) { return u.id === authState.pendingJoinUserId; });
         if (!user || val !== user.verifyCode) {
           alert("Invalid verification code.");
@@ -4226,8 +4397,8 @@
         if (wiz.step === 1) {
           var postalEl = document.getElementById("wizPostal");
           if (postalEl) wiz.postalCode = postalEl.value.trim();
-          if (!wiz.postalCode) {
-            alert("Please enter a postal code.");
+          if (!isValidPostalCode(wiz.postalCode, wiz.country)) {
+            alert(wiz.country === "DK" ? "Please enter a valid 4-digit Danish postal code." : "Please enter a valid postal / ZIP code (e.g. 90401).");
             return;
           }
           wiz.step = 2;
@@ -4244,17 +4415,31 @@
             );
             return;
           }
+          if (wiz.country === "DK" && wiz.orgType === "single_building") {
+            if (!isValidStreetAddress(wiz.singleStreetName) || hasApartmentNumber(wiz.singleStreetName)) {
+              alert("Please enter a valid main street name (without apartment number).");
+              return;
+            }
+            if (!isValidStreetNumber(wiz.singleStreetNumber)) {
+              alert("Please enter a valid street number (e.g. 22 or 14B, without floor/door).");
+              return;
+            }
+          }
           for (var i = 0; i < addrs.length; i++) {
             if (hasApartmentNumber(addrs[i])) {
               alert('Please enter main street addresses only — remove apartment, unit, or floor numbers from "' + addrs[i] + '".');
+              return;
+            }
+            if (!isValidStreetAddress(addrs[i])) {
+              alert('Please enter a valid main street address ("' + addrs[i] + '").');
               return;
             }
           }
           var nameEl = document.getElementById("wizOrgName");
           if (nameEl && nameEl.value.trim()) wiz.orgName = nameEl.value.trim();
           if (!wiz.orgName) wiz.orgName = computeDefaultOrgName(wiz);
-          if (!wiz.orgName) {
-            alert("Please enter an organisation name.");
+          if (!validateTextRange(wiz.orgName, 2, 80)) {
+            alert("Organisation name must be between 2 and 80 characters.");
             return;
           }
           var dup = findDuplicateCommunity(wiz.orgName, addrs, wiz.postalCode);
@@ -4313,6 +4498,18 @@
           var email = document.getElementById("wizEmail").value.trim().toLowerCase();
           var unitEl = document.getElementById("wizUnitNumber");
           var unitNum = unitEl ? unitEl.value.trim() : "";
+          if (!isValidUsername(username)) {
+            alert("Username must be 2–32 characters using only letters, numbers, dots, underscores, or hyphens.");
+            return;
+          }
+          if (!isValidEmail(email)) {
+            alert("Please enter a valid email address.");
+            return;
+          }
+          if (!isValidUnitNumber(unitNum)) {
+            alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+            return;
+          }
 
           var existingUser = state.users.find(function (u) { return (u.email || "").toLowerCase() === email; });
           if (existingUser && !isAppAdminEmail(email)) {
@@ -4402,6 +4599,10 @@
         var wiz = wizardState;
         if (!wiz) return;
         var val = document.getElementById("wizVerifyCode").value.trim();
+        if (!isValidVerifyCode(val)) {
+          alert("Please enter a valid 6-digit verification code.");
+          return;
+        }
         var user = state.users.find(function (u) { return u.id === wiz.createdUserId; });
         if (!user || val !== user.verifyCode) {
           alert("Invalid verification code.");
@@ -4526,7 +4727,12 @@
       };
 
       window.openModal = function (id) {
-        document.getElementById(id).classList.add("open");
+        var modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add("open");
+        modal.scrollTop = 0;
+        var bodyEl = modal.querySelector && modal.querySelector(".modal-body");
+        if (bodyEl) bodyEl.scrollTop = 0;
       };
 
       window.closeModal = function (id) {
@@ -4627,13 +4833,37 @@
         }
         var me = getCurrentUser();
         var cx = getCurrentComplex();
+        var enabledTopics = ensureComplexTopics(cx);
         var topic = document.getElementById("newPostTopic").value;
+        if (enabledTopics.indexOf(topic) === -1) {
+          alert("Please select an enabled topic for this complex.");
+          return;
+        }
         var entranceEl = document.getElementById("newPostEntrance");
         var cxAddrsForPost = ensureComplexAddresses(cx);
         var postEntrance = cxAddrsForPost.length > 1 && entranceEl ? entranceEl.value : "";
+        if (postEntrance && !cxAddrsForPost.some(function (a) { return a.address === postEntrance; })) {
+          alert("Please choose a valid building / street address for this complex.");
+          return;
+        }
         var title = document.getElementById("newPostTitle").value.trim();
         var body = document.getElementById("newPostBody").value.trim();
+        if (!validateTextRange(title, 3, 120)) {
+          alert("Post title must be between 3 and 120 characters.");
+          return;
+        }
+        if (!validateTextRange(body, 1, 2000)) {
+          alert("Post details must be between 1 and 2000 characters.");
+          return;
+        }
         var fileInput = document.getElementById("newPostImage");
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          var imgCheck = isAllowedPostImage(fileInput.files[0]);
+          if (!imgCheck.ok) {
+            alert(imgCheck.error);
+            return;
+          }
+        }
 
         function finalize(imgData) {
           var now = Date.now();
@@ -4678,8 +4908,8 @@
         document.getElementById("postModalTitle").textContent = "Edit Post (Saves Revision History)";
         document.getElementById("postModalBody").innerHTML =
           '<form onsubmit="submitEditPost(event, \'' + post.id + '\')">' +
-          '<div class="field"><label>Title</label><input type="text" id="editPostTitle" value="' + esc(post.title) + '" required /></div>' +
-          '<div class="field"><label>Details</label><textarea id="editPostBody" required>' + esc(post.body) + "</textarea></div>" +
+          '<div class="field"><label>Title</label><input type="text" id="editPostTitle" value="' + esc(post.title) + '" required maxlength="120" /></div>' +
+          '<div class="field"><label>Details</label><textarea id="editPostBody" required maxlength="2000">' + esc(post.body) + "</textarea></div>" +
           '<button type="submit" class="btn btn-primary">Save Changes</button>' +
           "</form>";
         openModal("postModal");
@@ -4691,6 +4921,14 @@
         if (!post) return;
         var newTitle = document.getElementById("editPostTitle").value.trim();
         var newBody = document.getElementById("editPostBody").value.trim();
+        if (!validateTextRange(newTitle, 3, 120)) {
+          alert("Post title must be between 3 and 120 characters.");
+          return;
+        }
+        if (!validateTextRange(newBody, 1, 2000)) {
+          alert("Post details must be between 1 and 2000 characters.");
+          return;
+        }
         if (newTitle === post.title && newBody === post.body) {
           closeModal("postModal");
           return;
@@ -4775,7 +5013,10 @@
         var input = document.getElementById("reply-input-" + postId);
         if (!post || !input || post.status === "disabled") return;
         var text = input.value.trim();
-        if (!text) return;
+        if (!validateTextRange(text, 1, 2000)) {
+          alert("Reply must be between 1 and 2000 characters.");
+          return;
+        }
         post.replies = post.replies || [];
         post.replies.push({
           id: "r-" + Date.now(),
@@ -5465,6 +5706,18 @@
         var cx = getCurrentComplex();
         var username = document.getElementById("regUsername").value.trim().replace(/^@/, "");
         var email = document.getElementById("regEmail").value.trim().toLowerCase();
+        if (!isValidUsername(username)) {
+          alert("Username must be 2–32 characters using only letters, numbers, dots, underscores, or hyphens.");
+          return;
+        }
+        if (cx && isUsernameTakenInComplex(cx.id, username)) {
+          alert("Username @" + username + " is already taken in this complex.");
+          return;
+        }
+        if (!isValidEmail(email)) {
+          alert("Please enter a valid email address.");
+          return;
+        }
 
         // Enforce 1 complex/HOA per user email
         var existingUser = state.users.find(function (u) {
@@ -5484,6 +5737,10 @@
         var entrance = regEntEl ? regEntEl.value : ((cx.entrances && cx.entrances[0]) || "");
         var regUnitEl = document.getElementById("regUnitNumber");
         var unitNum = regUnitEl ? regUnitEl.value.trim() : "";
+        if (!isValidUnitNumber(unitNum)) {
+          alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+          return;
+        }
         var code = String(Math.floor(100000 + Math.random() * 900000));
         var newUser = {
           id: "u-" + Date.now(),
@@ -5529,6 +5786,10 @@
         if (!me || !me.complexId) return;
         var input = document.getElementById("myUnitNumberInput");
         var val = input ? input.value.trim() : "";
+        if (!isValidUnitNumber(val)) {
+          alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+          return;
+        }
         var result = applyUserUnitClaim(me, me.entrance || "", val);
         saveState();
         if (result.status === "pending_coresident") {
@@ -5627,6 +5888,10 @@
         e.preventDefault();
         var me = getCurrentUser();
         var val = document.getElementById("verifyCodeInput").value.trim();
+        if (!isValidVerifyCode(val)) {
+          alert("Please enter a valid 6-digit verification code.");
+          return;
+        }
         if (me && val === me.verifyCode) {
           me.verified = true;
           state.signInLogs.unshift({
@@ -5670,6 +5935,16 @@
         }
         var name = document.getElementById("cxName").value.trim();
         var postal = document.getElementById("cxPostal").value.trim();
+        var countryEl = document.getElementById("cxCountry");
+        var explicitCountry = countryEl ? countryEl.value : "";
+        if (!validateTextRange(name, 2, 80)) {
+          alert("Complex / HOA name must be between 2 and 80 characters.");
+          return;
+        }
+        if (!isValidPostalCode(postal, explicitCountry)) {
+          alert("Please enter a valid postal / ZIP code.");
+          return;
+        }
         var listEl = document.getElementById("cxStreetAddressList");
         var rawInputs = listEl
           ? Array.prototype.slice.call(listEl.querySelectorAll(".cx-street-input"))
@@ -5682,6 +5957,10 @@
           if (!val) continue;
           if (hasApartmentNumber(val)) {
             alert('Please enter main street addresses only — remove apartment, unit, or floor numbers from "' + val + '".');
+            return;
+          }
+          if (!isValidStreetAddress(val)) {
+            alert('Please enter a valid main street address ("' + val + '").');
             return;
           }
           var k = addressKey(val, postal);
@@ -5768,6 +6047,14 @@
 
         if (hasApartmentNumber(addr)) {
           alert('Please enter main street addresses only — remove apartment, unit, or floor numbers from "' + addr + '".');
+          return;
+        }
+        if (!isValidStreetAddress(addr)) {
+          alert('Please enter a valid main street address ("' + addr + '").');
+          return;
+        }
+        if (!isValidPostalCode(postal)) {
+          alert("Please enter a valid postal / ZIP code.");
           return;
         }
 
@@ -5940,6 +6227,21 @@
         var isEmail = raw.indexOf("@") > 0;
         var normLower = raw.toLowerCase();
         var normHandle = raw.replace(/^@/, "").toLowerCase();
+        if (isEmail && !isValidEmail(normLower)) {
+          alert("Please enter a valid email address or @username.");
+          return;
+        }
+        if (!isEmail && !isValidUsername(normHandle)) {
+          alert("Admin handle must be a valid @username (2–32 chars) or email address.");
+          return;
+        }
+        var alreadyAdmin = (cx.admins || []).some(function (a) {
+          return (isEmail && a.email && a.email.toLowerCase() === normLower) || (!isEmail && a.username && a.username.toLowerCase() === normHandle);
+        });
+        if (alreadyAdmin) {
+          alert("This user is already a Local Admin of " + cx.name + ".");
+          return;
+        }
 
         // Enforce 1 complex/HOA per user
         if (!isProductOwnerEmail(normLower)) {
@@ -6025,17 +6327,23 @@
       window.importJsonBackup = function (e) {
         var file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (typeof file.size === "number" && file.size > 5 * 1024 * 1024) {
+          alert("Backup file exceeds the 5 MB limit.");
+          return;
+        }
         var reader = new FileReader();
         reader.onload = function (ev) {
           try {
             var imported = JSON.parse(ev.target.result);
-            if (imported && Array.isArray(imported.complexes)) {
-              deduplicateComplexes(imported);
-              state = imported;
-              saveState();
-              closeModal("profileModal");
-              renderAll();
+            if (!imported || !Array.isArray(imported.complexes) || !Array.isArray(imported.users) || !Array.isArray(imported.posts)) {
+              alert("Invalid Opgang backup structure (missing complexes, users, or posts).");
+              return;
             }
+            deduplicateComplexes(imported);
+            state = imported;
+            saveState();
+            closeModal("profileModal");
+            renderAll();
           } catch (err) {
             alert("Invalid JSON backup file.");
           }

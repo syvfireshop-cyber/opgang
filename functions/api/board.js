@@ -1,35 +1,16 @@
-function normalizeStr(v) {
-  return String(v || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\bstreet\b/g, "st")
-    .replace(/\bavenue\b/g, "ave")
-    .replace(/\broad\b/g, "rd")
-    .replace(/[^a-z0-9æøå]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function hasApartmentNumber(address) {
-  const s = String(address || "").trim();
-  if (!s) return false;
-  // Reject #unit or English/Danish apartment, unit, suite, floor, room, door indicators
-  if (/(?:^|[\s,])(?:#\s*[a-z0-9-]+|(?:apt|apartment|unit|suite|ste|flat|room|rm|floor|fl|lejl|lejlighed)(?:\.\s*|\s+)[a-z0-9-]+|dør\s*[a-z0-9-]+)/i.test(s)) {
-    return true;
-  }
-  // Reject Danish floor/side suffixes ("3. tv", "2 th", "1. sal", "st. mf", "kld.", ", st.") without false-positives on "4th St" or "Hill St."
-  if (/(?:^|[\s,])(?:\d+(?:\s*\.\s*|\s+)(?:tv|th|mf|sal)\b|st\.?\s+(?:tv|th|mf)\b|st\.(?:tv|th|mf)\b|kl\.?\s+(?:tv|th|mf)\b|kld\.?(?:\s|$))/i.test(s)) {
-    return true;
-  }
-  if (/,\s*(?:st|kl|kld)\.?\s*$/i.test(s)) {
-    return true;
-  }
-  // Reject comma-separated trailing unit/apartment suffix (e.g. "Main St 12, 4B" or "Strandvejen 14, 3")
-  if (/,\s*(?:[a-z]\d+|\d+[a-z]?|[a-z])\s*$/i.test(s)) {
-    return true;
-  }
-  return false;
-}
+import {
+  ALLOWED_TOPICS,
+  DEFAULT_TOPICS,
+  hasApartmentNumber,
+  isAppAdminEmail,
+  isInLengthRange,
+  isValidEmail,
+  isValidPostalCode,
+  isValidStreetAddress,
+  isValidUsername,
+  normalizeStr,
+  readJson
+} from "../lib/validation.js";
 
 function buildAddressEntries({ address, addresses, additionalAddresses, postalCode }) {
   const defaultPostal = String(postalCode || "").trim();
@@ -81,17 +62,6 @@ function buildAddressEntries({ address, addresses, additionalAddresses, postalCo
   return result;
 }
 
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
-
 function getActorEmail(request, url) {
   return String(
     request.headers.get("x-actor-email") ||
@@ -122,6 +92,9 @@ export async function onRequestGet({ request, env }) {
 
   // Street-address lookup lets an unattached resident find their complex without knowing an invite code
   if (addressQuery && !isOwner) {
+    if (addressQuery.length < 2 || addressQuery.length > 100) {
+      return Response.json({ error: "addressQuery must be between 2 and 100 characters" }, { status: 400 });
+    }
     const qLike = `%${addressQuery.toLowerCase()}%`;
     const { results: matchedComplexes } = await env.DB.prepare(
       `SELECT DISTINCT c.id, c.invite_code, c.name, c.address, c.postal_code, c.country, c.community_type, c.enabled_topics_json, c.created_at
@@ -220,11 +193,10 @@ export async function onRequestGet({ request, env }) {
   });
 }
 
-const ALLOWED_TOPICS = ["general", "update", "free", "favor", "amenity", "storage", "recs"];
-const DEFAULT_TOPICS = ["general", "update", "free", "favor", "amenity"];
-
 export async function onRequestPost({ request, env }) {
-  const body = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.data;
   const {
     name,
     address,
@@ -238,11 +210,21 @@ export async function onRequestPost({ request, env }) {
     creatorUsername
   } = body;
 
+  const cleanCountry = String(country || "US").toUpperCase() === "DK" ? "DK" : "US";
   const addressEntries = buildAddressEntries({ address, addresses, additionalAddresses, postalCode });
 
-  if (!name || !addressEntries.length || !createdByEmail) {
+  if (!isInLengthRange(name, 2, 80)) {
+    return Response.json({ error: "Complex / HOA name must be between 2 and 80 characters" }, { status: 400 });
+  }
+  if (!isValidEmail(createdByEmail)) {
+    return Response.json({ error: "Valid createdByEmail is required" }, { status: 400 });
+  }
+  if (creatorUsername && !isValidUsername(String(creatorUsername).replace(/^@/, ""))) {
+    return Response.json({ error: "creatorUsername must be 2–32 characters (letters, numbers, ., _, -)" }, { status: 400 });
+  }
+  if (!addressEntries.length) {
     return Response.json(
-      { error: "name, at least one main street address with postalCode, and createdByEmail are required" },
+      { error: "At least one main street address with a valid postalCode is required" },
       { status: 400 }
     );
   }
@@ -251,6 +233,18 @@ export async function onRequestPost({ request, env }) {
     if (hasApartmentNumber(entry.address)) {
       return Response.json(
         { error: `Main street addresses only (remove apartment, unit, or floor numbers from "${entry.address}").` },
+        { status: 400 }
+      );
+    }
+    if (!isValidStreetAddress(entry.address)) {
+      return Response.json(
+        { error: `Street address "${entry.address}" must be 3–120 characters and include street text.` },
+        { status: 400 }
+      );
+    }
+    if (!isValidPostalCode(entry.postalCode, cleanCountry)) {
+      return Response.json(
+        { error: `Postal code "${entry.postalCode}" is invalid for ${cleanCountry}.` },
         { status: 400 }
       );
     }
@@ -315,7 +309,9 @@ export async function onRequestPost({ request, env }) {
   const selectedTopics = Array.isArray(enabledTopics)
     ? enabledTopics.filter((tp) => ALLOWED_TOPICS.includes(tp))
     : [];
-  const defaultTopics = JSON.stringify(selectedTopics.length ? selectedTopics : DEFAULT_TOPICS);
+  const finalTopics = selectedTopics.length ? selectedTopics : DEFAULT_TOPICS.slice();
+  if (!finalTopics.includes("general")) finalTopics.unshift("general");
+  const defaultTopics = JSON.stringify(finalTopics);
 
   const statements = [
     env.DB.prepare(

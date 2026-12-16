@@ -1,13 +1,4 @@
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+import { isAppAdminEmail, isInLengthRange, readJson } from "../lib/validation.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -25,9 +16,14 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const { complexId, postId, authorId, body } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, postId, authorId, body } = parsed.data;
   if (!complexId || !postId || !authorId || !body) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
+  }
+  if (!isInLengthRange(body, 1, 2000)) {
+    return Response.json({ error: "Reply must be between 1 and 2000 characters" }, { status: 400 });
   }
 
   const author = await env.DB.prepare("SELECT complex_id, email, unit_status FROM users WHERE id = ?").bind(authorId).first();
@@ -79,7 +75,9 @@ async function isLocalOrAppAdmin(env, complexId, actorEmail) {
 
 // Residents can flag replies; Local Admins / App Admins can clear flags.
 export async function onRequestPatch({ request, env }) {
-  const { replyId, complexId, action, actorUserId = "", actorEmail = "", reason = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { replyId, complexId, action, actorUserId = "", actorEmail = "", reason = "" } = parsed.data;
   if (!replyId || !complexId || !action) {
     return Response.json({ error: "replyId, complexId, and action are required" }, { status: 400 });
   }
@@ -96,7 +94,7 @@ export async function onRequestPatch({ request, env }) {
         return Response.json({ error: "Forbidden: Verified resident of this complex required" }, { status: 403 });
       }
     }
-    const cleanReason = String(reason || "").trim() || "Flagged by resident";
+    const cleanReason = String(reason || "").trim().slice(0, 300) || "Flagged by resident";
     const repId = "rep-" + crypto.randomUUID();
     const now = Date.now();
     await env.DB.batch([
@@ -121,7 +119,9 @@ export async function onRequestPatch({ request, env }) {
 
 // Reply author, Local Admin, or App Admin can remove a reply.
 export async function onRequestDelete({ request, env }) {
-  const { replyId, complexId, actorUserId = "", actorEmail = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { replyId, complexId, actorUserId = "", actorEmail = "" } = parsed.data;
   if (!replyId || !complexId) {
     return Response.json({ error: "replyId and complexId are required" }, { status: 400 });
   }

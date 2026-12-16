@@ -1,13 +1,4 @@
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+import { isAppAdminEmail, isInLengthRange, readJson } from "../lib/validation.js";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -39,22 +30,32 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const { complexId, targetType, targetId, reason } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, targetType, targetId, reason } = parsed.data;
   if (!complexId || !targetType || !targetId || !reason) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
   }
+  const ALLOWED_TARGETS = ["post", "reply", "resource", "user"];
+  if (!ALLOWED_TARGETS.includes(targetType)) {
+    return Response.json({ error: "Invalid report targetType" }, { status: 400 });
+  }
+  if (!isInLengthRange(reason, 1, 300)) {
+    return Response.json({ error: "Report reason must be between 1 and 300 characters" }, { status: 400 });
+  }
+  const cleanReason = String(reason).trim();
 
   const id = "rep-" + crypto.randomUUID();
   const now = Date.now();
 
   await env.DB.prepare(
     "INSERT INTO reports (id, complex_id, target_type, target_id, reason, status, created_at) VALUES (?, ?, ?, ?, ?, 'open', ?)"
-  ).bind(id, complexId, targetType, targetId, reason.trim(), now).run();
+  ).bind(id, complexId, targetType, targetId, cleanReason, now).run();
 
   if (targetType === "user") {
     await env.DB.prepare(
       "UPDATE users SET flagged = 1, flag_reason = ? WHERE id = ? AND complex_id = ?"
-    ).bind(reason.trim(), targetId, complexId).run();
+    ).bind(cleanReason, targetId, complexId).run();
   }
 
   return Response.json({ id, createdAt: now }, { status: 201 });
@@ -62,7 +63,9 @@ export async function onRequestPost({ request, env }) {
 
 // Deleting a user atomically disables all of their posts.
 export async function onRequestDelete({ request, env }) {
-  const { complexId, userId, actorUserId = "", actorEmail = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, userId, actorUserId = "", actorEmail = "" } = parsed.data;
   if (!complexId || !userId) {
     return Response.json({ error: "complexId and userId are required" }, { status: 400 });
   }

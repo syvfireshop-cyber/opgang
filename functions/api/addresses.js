@@ -1,43 +1,13 @@
-function normalizeStr(v) {
-  return String(v || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\bstreet\b/g, "st")
-    .replace(/\bavenue\b/g, "ave")
-    .replace(/\broad\b/g, "rd")
-    .replace(/[^a-z0-9æøå]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function hasApartmentNumber(address) {
-  const s = String(address || "").trim();
-  if (!s) return false;
-  if (/(?:^|[\s,])(?:#\s*[a-z0-9-]+|(?:apt|apartment|unit|suite|ste|flat|room|rm|floor|fl|lejl|lejlighed)(?:\.\s*|\s+)[a-z0-9-]+|dør\s*[a-z0-9-]+)/i.test(s)) {
-    return true;
-  }
-  if (/(?:^|[\s,])(?:\d+(?:\s*\.\s*|\s+)(?:tv|th|mf|sal)\b|st\.?\s+(?:tv|th|mf)\b|st\.(?:tv|th|mf)\b|kl\.?\s+(?:tv|th|mf)\b|kld\.?(?:\s|$))/i.test(s)) {
-    return true;
-  }
-  if (/,\s*(?:st|kl|kld)\.?\s*$/i.test(s)) {
-    return true;
-  }
-  if (/,\s*(?:[a-z]\d+|\d+[a-z]?|[a-z])\s*$/i.test(s)) {
-    return true;
-  }
-  return false;
-}
-
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+import {
+  hasApartmentNumber,
+  isAppAdminEmail,
+  isInLengthRange,
+  isValidEmail,
+  isValidPostalCode,
+  isValidStreetAddress,
+  normalizeStr,
+  readJson
+} from "../lib/validation.js";
 
 async function isAuthorized(env, complexId, actorEmail) {
   if (isAppAdminEmail(actorEmail, env)) return true;
@@ -60,9 +30,11 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const { complexId, address, postalCode, label = "", actorEmail } = await request.json();
-  if (!complexId || !address || !actorEmail) {
-    return Response.json({ error: "complexId, address, and actorEmail are required" }, { status: 400 });
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, address, postalCode, label = "", actorEmail } = parsed.data;
+  if (!complexId || !address || !isValidEmail(actorEmail)) {
+    return Response.json({ error: "complexId, address, and valid actorEmail are required" }, { status: 400 });
   }
 
   if (!(await isAuthorized(env, complexId, actorEmail))) {
@@ -70,7 +42,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const complex = await env.DB.prepare(
-    "SELECT id, name, postal_code FROM complexes WHERE id = ?"
+    "SELECT id, name, postal_code, country FROM complexes WHERE id = ?"
   ).bind(complexId).first();
 
   if (!complex) {
@@ -84,8 +56,18 @@ export async function onRequestPost({ request, env }) {
       { status: 400 }
     );
   }
+  if (!isValidStreetAddress(trimmedAddr)) {
+    return Response.json({ error: "Street address must be 3–120 characters and include street text." }, { status: 400 });
+  }
+  const rawPostal = String(postalCode || complex.postal_code || "").trim();
+  if (!isValidPostalCode(rawPostal, complex.country)) {
+    return Response.json({ error: "Valid postalCode is required" }, { status: 400 });
+  }
+  if (label && !isInLengthRange(label, 1, 80)) {
+    return Response.json({ error: "Address label must be at most 80 characters" }, { status: 400 });
+  }
   const normAddr = normalizeStr(trimmedAddr);
-  const normPostal = normalizeStr(postalCode || complex.postal_code);
+  const normPostal = normalizeStr(rawPostal);
 
   if (!normAddr || !normPostal) {
     return Response.json({ error: "Valid address and postalCode are required" }, { status: 400 });
@@ -129,9 +111,11 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  const { complexId, addressId, address, postalCode, actorEmail } = await request.json();
-  if (!complexId || !actorEmail || (!addressId && !address)) {
-    return Response.json({ error: "complexId, actorEmail, and addressId or address are required" }, { status: 400 });
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, addressId, address, postalCode, actorEmail } = parsed.data;
+  if (!complexId || !isValidEmail(actorEmail) || (!addressId && !address)) {
+    return Response.json({ error: "complexId, valid actorEmail, and addressId or address are required" }, { status: 400 });
   }
 
   if (!(await isAuthorized(env, complexId, actorEmail))) {

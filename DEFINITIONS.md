@@ -128,7 +128,7 @@ When opening the app while signed out, users see a clean login screen (with **Bo
 - **View Styles (`1px` borders):**
   - **Classic List (Default):** Simple, squarish cards (`5px` radius, `1px` border) with toned-down, desaturated topic colors on the outer post card and white (`#ffffff`) nested reply/notice cards.
   - **Modern Cards:** Edgy (`6px`/`5px` radius) glassy cards (`rgba` translucency + `backdrop-filter: blur(12px)`) where the topic-colored `1px` border shade fades softly inward into the white card content.
-- **Navigation & Admin Tab:** Once signed in, the top bar holds the merged **OPGANG · \<Complex\>** brand on the left and **`+ post`** / **`+ Opret`** plus Profile (`🛡️`) on the right. The sub-bar holds **Board**, **Resources**, **About** (*Om*), and (for Local/App Admins only) **Admin (`N`)**. User-specific preferences and verification remain in the **Profile** modal, while all admin governance lives exclusively under the top-level **Admin** tab across four sub-tabs: **Addresses & Admins**, **Topics**, **Posts (`N`)** (flagged posts/replies/resources count + Heads-Up log), and **Users (`N`)** (flagged residents + escalated household verification cases count + audit log).
+- **Navigation & Admin Tab:** Once signed in, the top bar holds the merged **OPGANG** logo + complex name on the left (wrapping cleanly underneath **OPGANG** on narrow mobile screens so neither overlaps) and **`+ post`** / **`+ Opret`** plus the standard user Profile icon button on the right. The sub-bar holds **Board**, **Resources**, **About** (*Om*), and (for Local/App Admins only) **Admin (`N`)**. User-specific preferences and verification remain in the **Profile** modal (with a sticky close header and scrollable body for iPhone/mobile), while all admin governance lives exclusively under the top-level **Admin** tab across four sub-tabs: **Addresses & Admins**, **Topics**, **Posts (`N`)** (flagged posts/replies/resources count + Heads-Up log), and **Users (`N`)** (flagged residents + escalated household verification cases count + audit log).
 - **About:** Kept warm, inviting, and non-technical (bilingual EN/DA), using the English term **Entrance** (*Opgang*), with the 4 feature cards under *Why neighbors love OPGANG* arranged in 1 single row, neighbor outreach tips, one-click invite message copy, a **printable entrance/lobby poster** customized to the active complex, and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
 
 ---
@@ -149,7 +149,21 @@ When opening the app while signed out, users see a clean login screen (with **Bo
 
 ---
 
-## 9. Open / To Be Defined Later
+## 9. Input Validations & Content Bounds
+
+All user inputs are validated on both client and backend API (`functions/lib/validation.js` & `functions/api/*.js`):
+- **Accounts & Identity:** Valid email format required on sign-in/join/creation/admin invite; usernames must be 2–32 characters (`a–z`, `0–9`, `æøå`, `.`, `_`, `-`) and unique per complex; verification codes must be 6 digits (`^\d{6}$`); private apartment/street numbers are limited to 1–24 safe alphanumeric characters and must contain a letter or digit.
+- **Complexes, Postal Codes & Addresses:** Complex names must be 2–80 characters; Setup Wizard enforces 4-digit postal codes for `DK` and 5/5+4 ZIP codes for `US`; street addresses must be 3–120 characters with letters and no apartment/unit/floor suffixes (`hasApartmentNumber`). Single DK street numbers allow digits + optional letter only.
+- **Posts, Replies, Resources & Private Messages:**
+  - Post titles: 3–120 chars; Post details: 1–2000 chars client / up to 4000 chars API; Topic must be enabled for the complex; Location scope must match a complex address (or empty on single-address complexes).
+  - Post image uploads/URLs allow PNG, JPG, GIF, or WebP up to 2 MB (or safe `https://` / `http://` / `/` paths), blocking SVG/script vectors.
+  - Replies & Private Messages: 1–2000 chars (`postId` on PM must belong to same complex; no self-PM).
+  - Resources: Title 3–120 chars; Contact / Details 3–1000 chars.
+  - Moderation & Flags: Reasons clamped to 300 chars; JSON backups must pass structural checks (<= 5 MB).
+
+---
+
+## 10. Open / To Be Defined Later
 
 - Exact production `APP_ADMIN_EMAILS` list when ready to deploy.
 - Production email provider (`RESEND_API_KEY` secret and verified `EMAIL_FROM` domain).

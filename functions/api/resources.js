@@ -1,13 +1,4 @@
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+import { isAppAdminEmail, isInLengthRange, readJson } from "../lib/validation.js";
 
 async function isLocalOrAppAdmin(env, complexId, actorEmail) {
   if (isAppAdminEmail(actorEmail, env)) return true;
@@ -59,11 +50,20 @@ export async function onRequestGet({ request, env }) {
 
 // Any verified resident in the complex (or App Admin) can add a resource.
 export async function onRequestPost({ request, env }) {
-  const { complexId, authorId, category = "", title, contactOrNote, honeypot = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, authorId, category = "", title, contactOrNote, honeypot = "" } = parsed.data;
   if (honeypot) return Response.json({ error: "Rejected" }, { status: 400 });
   if (!complexId || !authorId || !title || !contactOrNote) {
     return Response.json({ error: "complexId, authorId, title, and contactOrNote are required" }, { status: 400 });
   }
+  if (!isInLengthRange(title, 3, 120)) {
+    return Response.json({ error: "Resource title must be between 3 and 120 characters" }, { status: 400 });
+  }
+  if (!isInLengthRange(contactOrNote, 3, 1000)) {
+    return Response.json({ error: "Resource contact / details must be between 3 and 1000 characters" }, { status: 400 });
+  }
+  const cleanCategory = String(category || "").trim().slice(0, 60);
 
   const check = await verifyAuthorInComplex(env, complexId, authorId);
   if (!check.ok) return Response.json({ error: check.error }, { status: check.status });
@@ -74,14 +74,16 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(
     `INSERT INTO resources (id, complex_id, author_id, category, title, contact_or_note, flagged, flag_reason, created_at)
      VALUES (?, ?, ?, ?, ?, ?, 0, '', ?)`
-  ).bind(id, complexId, authorId, String(category).trim(), String(title).trim(), String(contactOrNote).trim(), now).run();
+  ).bind(id, complexId, authorId, cleanCategory, String(title).trim(), String(contactOrNote).trim(), now).run();
 
   return Response.json({ id, createdAt: now }, { status: 201 });
 }
 
 // Residents can flag a resource; Local Admins / App Admins can clear a flag.
 export async function onRequestPatch({ request, env }) {
-  const { resourceId, complexId, action, actorUserId = "", actorEmail = "", reason = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { resourceId, complexId, action, actorUserId = "", actorEmail = "", reason = "" } = parsed.data;
   if (!resourceId || !complexId || !action) {
     return Response.json({ error: "resourceId, complexId, and action are required" }, { status: 400 });
   }
@@ -96,7 +98,7 @@ export async function onRequestPatch({ request, env }) {
       const check = await verifyAuthorInComplex(env, complexId, actorUserId);
       if (!check.ok) return Response.json({ error: check.error }, { status: check.status });
     }
-    const cleanReason = String(reason || "").trim() || "Flagged by resident";
+    const cleanReason = String(reason || "").trim().slice(0, 300) || "Flagged by resident";
     const repId = "rep-" + crypto.randomUUID();
     const now = Date.now();
     await env.DB.batch([
@@ -123,7 +125,9 @@ export async function onRequestPatch({ request, env }) {
 
 // Author (OP), Local Admin, or App Admin can remove a resource.
 export async function onRequestDelete({ request, env }) {
-  const { resourceId, complexId, actorUserId = "", actorEmail = "" } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { resourceId, complexId, actorUserId = "", actorEmail = "" } = parsed.data;
   if (!resourceId || !complexId) {
     return Response.json({ error: "resourceId and complexId are required" }, { status: 400 });
   }

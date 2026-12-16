@@ -1,4 +1,4 @@
----
+on---
 name: opgang-deploy
 description: >-
   Deployment runbook for Opgang (GitHub main/test sync, Cloudflare D1 migrations, and Cloudflare Pages Test + Prod deployments).

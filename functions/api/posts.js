@@ -1,25 +1,11 @@
-function normalizeStr(v) {
-  return String(v || "")
-    .toLowerCase()
-    .trim()
-    .replace(/\bstreet\b/g, "st")
-    .replace(/\bavenue\b/g, "ave")
-    .replace(/\broad\b/g, "rd")
-    .replace(/[^a-z0-9æøå]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+import {
+  ALLOWED_TOPICS,
+  isAppAdminEmail,
+  isInLengthRange,
+  isSafeImageUrl,
+  normalizeStr,
+  readJson
+} from "../lib/validation.js";
 
 async function assertUserInComplex(env, complexId, { authorId, actorEmail }) {
   if (actorEmail && isAppAdminEmail(actorEmail, env)) return true;
@@ -137,14 +123,53 @@ async function triggerHeadsUpEmails(env, { complexId, postId, authorId, title, b
 }
 
 export async function onRequestPost({ request, env }) {
-  const payload = await request.json();
-  const { complexId, authorId, topic, title, body, entranceOrStreet = "", imageUrl = "", honeypot = "" } = payload;
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, authorId, topic, title, body, entranceOrStreet = "", imageUrl = "", honeypot = "" } = parsed.data;
 
   if (honeypot) {
     return Response.json({ error: "Rejected" }, { status: 400 });
   }
   if (!complexId || !authorId || !topic || !title || !body) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
+  }
+  if (!ALLOWED_TOPICS.includes(topic)) {
+    return Response.json({ error: "Invalid post topic" }, { status: 400 });
+  }
+  if (!isInLengthRange(title, 3, 120)) {
+    return Response.json({ error: "Post title must be between 3 and 120 characters" }, { status: 400 });
+  }
+  if (!isInLengthRange(body, 1, 4000)) {
+    return Response.json({ error: "Post body must be between 1 and 4000 characters" }, { status: 400 });
+  }
+  if (!isSafeImageUrl(imageUrl)) {
+    return Response.json({ error: "Invalid or unsupported image URL/format" }, { status: 400 });
+  }
+
+  const cxRow = await env.DB.prepare(
+    "SELECT id, enabled_topics_json FROM complexes WHERE id = ?"
+  ).bind(complexId).first();
+  if (!cxRow) {
+    return Response.json({ error: "Complex not found" }, { status: 404 });
+  }
+  try {
+    const enabled = JSON.parse(cxRow.enabled_topics_json || "[]");
+    if (Array.isArray(enabled) && enabled.length && !enabled.includes(topic)) {
+      return Response.json({ error: `Topic "${topic}" is disabled for this complex` }, { status: 400 });
+    }
+  } catch {}
+
+  const { results: cxAddrs } = await env.DB.prepare(
+    "SELECT address FROM complex_addresses WHERE complex_id = ?"
+  ).bind(complexId).all();
+  let effectiveScope = "";
+  if ((cxAddrs || []).length > 1 && String(entranceOrStreet || "").trim()) {
+    const reqScope = String(entranceOrStreet).trim();
+    const matchedAddr = cxAddrs.find((a) => normalizeStr(a.address) === normalizeStr(reqScope));
+    if (!matchedAddr) {
+      return Response.json({ error: "Selected entrance/street does not belong to this complex" }, { status: 400 });
+    }
+    effectiveScope = matchedAddr.address;
   }
 
   const authCheck = await assertUserInComplex(env, complexId, { authorId });
@@ -167,7 +192,7 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(
     `INSERT INTO posts (id, complex_id, author_id, topic, title, body, entrance_or_street, status, pinned, image_url, created_at, last_activity_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, 'active', 0, ?, ?, ?)`
-  ).bind(id, complexId, authorId, topic, title.trim(), body.trim(), entranceOrStreet, imageUrl, now, now).run();
+  ).bind(id, complexId, authorId, topic, title.trim(), body.trim(), effectiveScope, String(imageUrl || "").trim(), now, now).run();
 
   let emailNotification = null;
   if (topic === "update") {
@@ -177,7 +202,7 @@ export async function onRequestPost({ request, env }) {
       authorId,
       title,
       body,
-      entranceOrStreet
+      entranceOrStreet: effectiveScope
     });
   }
 
@@ -185,8 +210,9 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestPatch({ request, env }) {
-  const payload = await request.json();
-  const { postId, complexId, action, title, body, status, statusReason = "", pinned } = payload;
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { postId, complexId, action, title, body, status, statusReason = "", pinned } = parsed.data;
 
   if (!postId || !complexId) {
     return Response.json({ error: "postId and complexId are required" }, { status: 400 });
@@ -202,7 +228,10 @@ export async function onRequestPatch({ request, env }) {
 
   const now = Date.now();
 
-  if (action === "edit" && title && body) {
+  if (action === "edit") {
+    if (!isInLengthRange(title, 3, 120) || !isInLengthRange(body, 1, 4000)) {
+      return Response.json({ error: "Edited post title (3–120 chars) and body (1–4000 chars) are required" }, { status: 400 });
+    }
     await env.DB.batch([
       env.DB.prepare(
         "INSERT INTO post_revisions (post_id, complex_id, prev_title, prev_body, edited_at) VALUES (?, ?, ?, ?, ?)"
@@ -221,10 +250,14 @@ export async function onRequestPatch({ request, env }) {
     return Response.json({ ok: true, pinned: Boolean(pinned) });
   }
 
-  if (action === "status" && status) {
+  if (action === "status") {
+    if (status !== "active" && status !== "archived" && status !== "disabled") {
+      return Response.json({ error: "Invalid post status" }, { status: 400 });
+    }
+    const cleanReason = String(statusReason || "").trim().slice(0, 300);
     await env.DB.prepare(
       "UPDATE posts SET status = ?, status_reason = ?, last_activity_at = ? WHERE id = ? AND complex_id = ?"
-    ).bind(status, statusReason, status === "active" ? now : existing.last_activity_at, postId, complexId).run();
+    ).bind(status, cleanReason, status === "active" ? now : existing.last_activity_at, postId, complexId).run();
     return Response.json({ ok: true, status });
   }
 

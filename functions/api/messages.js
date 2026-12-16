@@ -1,15 +1,6 @@
-const VOUCH_THRESHOLD = 2;
+import { isAppAdminEmail, isInLengthRange, readJson } from "../lib/validation.js";
 
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+const VOUCH_THRESHOLD = 2;
 
 async function isVerifiedOrAdmin(env, complexId, user) {
   if (!user) return false;
@@ -54,12 +45,26 @@ export async function onRequestGet({ request, env }) {
 
 // POST /api/messages — Verified Residents & Admins can start a thread; recipients can reply in an existing thread.
 export async function onRequestPost({ request, env }) {
-  const { complexId, postId = "", fromUserId, toUserId, contextTitle = "", body } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, postId = "", fromUserId, toUserId, contextTitle = "", body } = parsed.data;
   if (!complexId || !fromUserId || !toUserId || !String(body || "").trim()) {
     return Response.json({ error: "complexId, fromUserId, toUserId, and body are required" }, { status: 400 });
   }
+  if (!isInLengthRange(body, 1, 2000)) {
+    return Response.json({ error: "Private message must be between 1 and 2000 characters" }, { status: 400 });
+  }
   if (fromUserId === toUserId) {
     return Response.json({ error: "Cannot send a private message to yourself." }, { status: 400 });
+  }
+  const cleanPostId = String(postId || "").trim();
+  if (cleanPostId) {
+    const postRow = await env.DB.prepare(
+      "SELECT id FROM posts WHERE id = ? AND complex_id = ?"
+    ).bind(cleanPostId, complexId).first();
+    if (!postRow) {
+      return Response.json({ error: "Referenced post not found in this complex." }, { status: 404 });
+    }
   }
 
   const sender = await env.DB.prepare(
@@ -100,7 +105,7 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(
     `INSERT INTO private_messages (id, complex_id, post_id, from_user_id, to_user_id, context_title, body, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(id, complexId, String(postId || "").trim(), fromUserId, toUserId, String(contextTitle).trim(), String(body).trim(), now).run();
+  ).bind(id, complexId, cleanPostId, fromUserId, toUserId, String(contextTitle).trim().slice(0, 120), String(body).trim(), now).run();
 
   return Response.json({ id, createdAt: now }, { status: 201 });
 }

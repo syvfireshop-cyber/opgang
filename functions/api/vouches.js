@@ -1,19 +1,12 @@
-const VOUCH_THRESHOLD = 2;
+import { isAppAdminEmail, readJson } from "../lib/validation.js";
 
-function isAppAdminEmail(email, env) {
-  const em = String(email || "").trim().toLowerCase();
-  if (!em) return false;
-  const configured = String((env && env.APP_ADMIN_EMAILS) || "admin@opgang.app,owner@opgang.app")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  if (configured.includes(em)) return true;
-  return em.endsWith("@hallway.dk") || em.endsWith("@hallway.app") || em.endsWith("@opgang.dk") || em.endsWith("@opgang.app");
-}
+const VOUCH_THRESHOLD = 2;
 
 // POST /api/vouches — Vouch for a neighbor in the same complex (2 vouches -> Verified Resident)
 export async function onRequestPost({ request, env }) {
-  const { complexId, voucherUserId, targetUserId } = await request.json();
+  const parsed = await readJson(request);
+  if (!parsed.ok) return parsed.response;
+  const { complexId, voucherUserId, targetUserId } = parsed.data;
   if (!complexId || !voucherUserId || !targetUserId) {
     return Response.json({ error: "complexId, voucherUserId, and targetUserId are required" }, { status: 400 });
   }
