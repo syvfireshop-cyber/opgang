@@ -262,6 +262,13 @@ export async function onRequestPatch({ request, env }) {
   }
 
   if (action === "status") {
+    const isOwner = headerActorEmail && isAppAdminEmail(headerActorEmail, env);
+    const isLocalAdm = headerActorEmail
+      ? Boolean(await env.DB.prepare("SELECT 1 FROM complex_admins WHERE complex_id = ? AND LOWER(identifier) = ?").bind(complexId, headerActorEmail).first())
+      : false;
+    if (!isOwner && !isLocalAdm) {
+      return Response.json({ error: "Forbidden: Only Local Admins or App Admins can disable or archive posts." }, { status: 403 });
+    }
     if (status !== "active" && status !== "archived" && status !== "disabled") {
       return Response.json({ error: "Invalid post status" }, { status: 400 });
     }

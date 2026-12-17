@@ -117,11 +117,11 @@ export async function onRequestPatch({ request, env }) {
   return Response.json({ error: "Unsupported action" }, { status: 400 });
 }
 
-// Reply author, Local Admin, or App Admin can remove a reply.
+// Only Local Admin or App Admin can remove a reply.
 export async function onRequestDelete({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { replyId, complexId, actorUserId = "", actorEmail = "" } = parsed.data;
+  const { replyId, complexId, actorEmail = "" } = parsed.data;
   if (!replyId || !complexId) {
     return Response.json({ error: "replyId and complexId are required" }, { status: 400 });
   }
@@ -131,10 +131,9 @@ export async function onRequestDelete({ request, env }) {
   ).bind(replyId, complexId).first();
   if (!existing) return Response.json({ error: "Reply not found" }, { status: 404 });
 
-  const isAuthor = Boolean(actorUserId && existing.author_id === actorUserId);
   const isAdmin = await isLocalOrAppAdmin(env, complexId, actorEmail);
-  if (!isAuthor && !isAdmin) {
-    return Response.json({ error: "Forbidden: Only the reply author, Local Admin, or App Admin can remove this reply." }, { status: 403 });
+  if (!isAdmin) {
+    return Response.json({ error: "Forbidden: Residents cannot delete replies. Only a Local Admin or App Admin can remove a reply." }, { status: 403 });
   }
 
   await env.DB.prepare("DELETE FROM replies WHERE id = ? AND complex_id = ?").bind(replyId, complexId).run();

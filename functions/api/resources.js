@@ -123,11 +123,11 @@ export async function onRequestPatch({ request, env }) {
   return Response.json({ error: "Unsupported action (resources cannot be archived)" }, { status: 400 });
 }
 
-// Author (OP), Local Admin, or App Admin can remove a resource.
+// Only Local Admin or App Admin can remove a resource.
 export async function onRequestDelete({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { resourceId, complexId, actorUserId = "", actorEmail = "" } = parsed.data;
+  const { resourceId, complexId, actorEmail = "" } = parsed.data;
   if (!resourceId || !complexId) {
     return Response.json({ error: "resourceId and complexId are required" }, { status: 400 });
   }
@@ -137,10 +137,9 @@ export async function onRequestDelete({ request, env }) {
   ).bind(resourceId, complexId).first();
   if (!existing) return Response.json({ error: "Resource not found" }, { status: 404 });
 
-  const isAuthor = Boolean(actorUserId && existing.author_id && existing.author_id === actorUserId);
   const isAdmin = await isLocalOrAppAdmin(env, complexId, actorEmail);
-  if (!isAuthor && !isAdmin) {
-    return Response.json({ error: "Forbidden: Only the resource author, Local Admin, or App Admin can remove a resource." }, { status: 403 });
+  if (!isAdmin) {
+    return Response.json({ error: "Forbidden: Residents cannot delete resources. Only a Local Admin or App Admin can remove a resource." }, { status: 403 });
   }
 
   await env.DB.prepare("DELETE FROM resources WHERE id = ? AND complex_id = ?").bind(resourceId, complexId).run();
