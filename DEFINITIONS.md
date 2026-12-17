@@ -1,4 +1,4 @@
-# Opgangg — Product & Logic Definitions
+# Opgang — Product & Logic Definitions
 
 This document is the living source of truth for **Opgang**'s roles, rules, housing model, workflows, and conventions. Keep it updated whenever product logic changes.
 
@@ -8,32 +8,30 @@ This document is the living source of truth for **Opgang**'s roles, rules, housi
 
 Every non-App-Admin user can be attached to **at most 1 community** (enforced by unique email per user). Apartments/houses do not need to belong to the same formal organization or association—they simply form a shared community. Only an **App Admin** can access all communities.
 
-| Capability | Resident | Verified Resident | Local Admin | App Admin |
-| --- | :---: | :---: | :---: | :---: |
-| Scope | 1 attached community | 1 attached community | 1 attached community | All communities |
-| Read board, resources, about | Own community | Own community | Own community | All communities |
-| Create / edit / remove own posts & replies | Yes (once verified) | Yes | Yes | Yes |
-| Flag posts, replies & resources | Yes | Yes | Yes | Yes |
-| Add / remove own resources (via `+ post`) | Yes | Yes | Yes | Yes |
-| Vouch for another neighbor in community | Yes | Yes | Yes | Yes |
-| Start private messages from board posts/replies | No | **Yes** | Yes | Yes |
-| Reply to received private messages | Yes | Yes | Yes | Yes |
-| Set private apartment / street # & verify co-residents | Yes | Yes | Yes | N/A |
-| Pin / disable / archive / remove any post or reply | No | No | Yes | Yes |
-| Clear flags & remove any resource | No | No | Yes | Yes |
-| Add / remove entrance & house street addresses | No | No | Yes | Yes |
-| Toggle enabled topics for community | No | No | Yes | Yes |
-| Add / remove Local Admins for community | No | No | Yes | Yes |
-| Inspect flagged residents & sign-in audit log | No | No | Own community only | All communities |
-| Switch between communities & create additional communities | No | No | No | Yes |
-| Review & approve/reject escalated household verifications | No | No | No | Yes |
+| Capability | Resident | Local Admin | App Admin |
+| --- | :---: | :---: | :---: |
+| Scope | 1 attached community | 1 attached community | All communities |
+| Read board, resources, about | Own community | Own community | All communities |
+| Create / edit / disable own posts & replies | Yes | Yes | Yes |
+| Flag other users' posts, replies & resources | Yes | Yes | Yes |
+| Add / remove own resources (via `+ post`) | Yes | Yes | Yes |
+| Give neighbor handshake (`🤝`) on posts/replies (max 1 per user per post) | Yes | Yes | Yes |
+| Send private messages / answer privately in board threads | Yes | Yes | Yes |
+| Set private apartment / street # & verify co-residents | Yes | Yes | N/A |
+| Pin / re-enable / archive any post or remove any reply | No | Yes | Yes |
+| Clear flags & remove any resource | No | Yes | Yes |
+| Add / remove entrance & house street addresses | No | Yes | Yes |
+| Toggle enabled topics for community | No | Yes | Yes |
+| Add / remove Local Admins for community | No | Yes | Yes |
+| Inspect flagged residents & sign-in audit log | No | Own community only | All communities |
+| Switch between communities & create additional communities | No | No | Yes |
+| Review & approve/reject escalated household verifications | No | No | Yes |
 
 ### Role Definitions
-- **Resident:** Verified-email neighbor attached to a single community. Can post, reply, add resources, vouch for other neighbors, and reply inside private message threads started by a Verified Resident or Admin.
-- **Verified Resident:** A Resident who has been vouched for (**Vouch** / *Sig god for*) by **2 distinct other neighbors** in the same community. **Vouching happens at the user level**: click any neighbor's `@username` on a post, reply, or resource to open their Neighbor Profile card (`Vouch` / `Sig god for` count `0/2`–`2/2`), keeping individual post/reply cards uncluttered. Displays a `✓ Verified Resident` badge and unlocks **Message Privately** directly inside board post threads as well as toggling replies to **Private** (visible **only to the poster/sender and the recipient** — ideal for privately sharing unit numbers, phone numbers, or pickup details). All private messages are handled inside board threads using either the reply form **All / Private** toggle or inline Private Reply actions; replying to a private message always produces a private reply marked **`🔒 Private Reply`** and restricted to sender and recipient.
-- **Local Admin:** Handles every management and moderation task for their single community, and starts with Verified Resident privileges. The user who creates a new community is automatically assigned as its initial **Local Admin**.
+- **Resident:** Neighbor attached to a single community. All users are email verified (email verification status badges are omitted from posts and replies). Residents can post, reply publicly (**Answer Publicly**) or privately (**🔒 Answer Privately**) via the right-aligned thread reply toggle (private messages remain strictly visible **only to sender and recipient**), add resources, flag others' posts/replies/resources (cannot flag self), and give neighbor handshakes (`🤝 N`, displayed right after usernames — **max 1 handshake per clicking user per post**, never per reply and never to yourself).
+- **Local Admin:** Handles management and moderation for their single community (only Local Admins and App Admins can pin/unpin posts). The user who creates a new community is automatically assigned as its initial **Local Admin**.
 - **App Admin:** Platform administrator identified by a defined list of email addresses (`APP_ADMIN_EMAILS` in `wrangler.toml` / Cloudflare env vars; configurable for production).
-- **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all four roles (**Resident**, **Verified Resident**, **Local Admin**, **App Admin**) exist for the same community along with role/account switchers and preview toggles. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
+- **Testing Convention:** Strictly enabled **only** when testing locally (`localhost`, `127.0.0.1`, `file://`, `*.local`) or on the deployed Test URL (`https://test.opgang.pages.dev`, `APP_ENV = "test"`). In `test` mode, sample users for all three roles (**Resident**, **Local Admin**, **App Admin**) plus rich multi-user seeded posts (`seedState()` & `seed-test.sql`), handshakes, role/account switchers, and preview toggles exist for testing. In **Production** (`https://opgang.pages.dev`, `APP_ENV = "prod"`), all test options, sample users, demo seed data, quick-switchers, preview toggles, and `[TEST]` badges are completely removed and blocked.
 - **Siloed Community Instances (Moving Out):** Every community instance is strictly siloed — accounts are never transferred between communities. If a resident moves to a new address outside their community, they delete their old account (via **Moved Out / Delete Account**, releasing their email and private unit #) and create a brand-new user account for their new community. (A sole Local Admin must add another Local Admin before deleting their account.)
 - **Deleted User Posts:** Whenever a user account is deleted (whether self-deleted after moving out or removed by a Local/App Admin), **all of that user's posts are automatically disabled** (unpinned and locked read-only with reason *"Author account has been deleted."*).
 
@@ -107,11 +105,11 @@ When opening the app while signed out, users see a clean login screen (with **Bo
 
 ### Sorting, Expand/Collapse & Moderation
 - **Activity Sorting:** Both active posts and topic groups always sort strictly by **latest activity** (`lastActivityAt`, newest action first).
-- **Consistent Expand/Collapse (Default & Modern):** Both **Classic (Default)** and **Modern** layouts group posts by collapsible topic boxes and collapsible individual post cards. By default, the first (most recently active) post in each topic is expanded while older posts start collapsed; clicking anywhere on the card header (meta + title, no separate `+`/`−` button) expands or collapses **all** of its content (`body`, image, actions, replies, private messages), and clicking any topic tab always expands that topic and its first post.
-- **Auto-Archive:** Posts inactive for **7+ days** move automatically to the collapsed archive unless **pinned** by a Local Admin. Replying or editing restores an archived post to active.
+- **Consistent Expand/Collapse (Default & Dark Mode):** Both **Default** and **Dark Mode** layouts group posts by collapsible topic boxes and collapsible individual post cards. By default, the first (most recently active) post in each topic is expanded while older posts start collapsed; clicking anywhere on the card header (meta + title, no separate `+`/`−` button) expands or collapses **all** of its content (`body`, image, actions, replies, private messages), and clicking any topic tab always expands that topic and its first post.
+- **Auto-Archive:** Posts inactive for **7+ days** move automatically to the collapsed archive unless **pinned** by an Admin. Replying or editing restores an archived post to active.
 - **Revision History:** OP edits preserve previous versions so edits remain transparent.
-- **Locked/Disabled Threads:** Local Admins can lock/disable a thread with a visible reason; the thread stays visible read-only.
-- **Flag & Remove (Post / Reply / Resource Level):** Flagging lives strictly at the post, reply, and resource level (not on individual user profiles/cards); authors, Local Admins, or App Admins can remove them; Local/App Admins can clear flags from the unified **Flagged Posts, Replies & Resources** queue.
+- **Disabling Posts Moves to Archive (Never Deleted):** Whenever a user or Admin disables a thread/post, it is unpinned and moved into **Archived** (`status = "archived"`) with its reason preserved rather than deleted. Only Admins can re-enable or unarchive a disabled thread.
+- **Flag & Pin Moderation (No Self-Flagging, Admin-Only Pin):** Flag buttons appear compactly right after each card's header in the same row (wrapped cleanly on narrow screens) and inline on replies; residents cannot flag themselves (`authorId === me.id` blocked). **Only Local Admins and App Admins can pin/unpin posts.** Local/App Admins clear flags from the unified **Flagged Posts, Replies & Resources** queue.
 
 ---
 
@@ -128,13 +126,13 @@ When opening the app while signed out, users see a clean login screen (with **Bo
 ## 7. Visual, Pitch & Legal Conventions
 
 - **Consistent Minimal Brand Icon & Wordmark:** Use the simple geometric OPGANG doorway SVG icon (`appIcon()`, favicon, and `manifest.json`) together with the all-uppercase rune-inspired `Skranji` wordmark (`.opgang-wordmark`) consistently everywhere the **OPGANG** name is shown. Inside the app header, **OPGANG** is merged directly with the active community name, wrapping naturally so the full community name remains readable even on narrow mobile/iPhone viewports.
-- **View Styles (`1px` borders, Orange Heads-Ups & Compact Trapezoid Pills):**
-  - **Heads-Ups Color:** The **Heads-Ups** (`update`) topic uses **orange** (`#ea580c` in Modern / warm golden-terracotta `#cf6214` in Classic).
-  - **Topic Boxes & Headers (Default & Modern):** Each board topic box shares the same topic-colored `3px` accent border on both its **top** and **left** edges (`border-left` + `border-top`), with a solid topic-colored header bar and crisp **white text (`#ffffff`)**.
-  - **Classic List (Default):** Warm golden earth color palette (warm cream `#f8f2e4` canvas, golden oak `#8a561a` brand card / `#9a6220` accent, golden sand `#e5d5b5` borders, warm parchment `#fcf6e8` topic boxes, sunlit earth topic colors on outer post cards, and crisp `#ffffff` nested reply/notice cards), expanding/collapsing identically to Modern by clicking the header.
-  - **Modern Cards:** Edgy (`6px`/`5px` radius) glassy cards (`rgba` translucency + `backdrop-filter: blur(12px)`) where the topic-colored border shade fades softly inward into the white card content.
-  - **Minimal-Padding Trapezoid Badges:** All colored inline badges/pills (topic tags, `PINNED`, `Verified Resident`, `Only:` scope, `Flagged`, `edited`, issue/unread counts) render as compact trapezoids with slight inward-angled sides (`clip-path`) and minimal padding to save horizontal and vertical space on mobile/iPhone browsers.
-- **Navigation & Admin Tab:** Once signed in, the top bar holds the merged **OPGANG** logo + community name card on the left (wrapping cleanly underneath **OPGANG** on narrow mobile screens so neither overlaps, plus the entrance/address filter selector directly in the top bar for multi-address communities — never duplicated above board posts) and green **`+ post`** / **`+ Opret`** plus the standard user **Profile** icon button stretched to match the header card's exact height on the right. The sub-bar holds **Board**, **Resources**, **About** (*Om*), and (for Local/App Admins only) **Admin (`N`)**. User-specific preferences and verification remain in the **Profile** modal (with a sticky close header and scrollable body for iPhone/mobile), while all admin governance lives exclusively under the top-level **Admin** tab across five sub-tabs: **Addresses & Admins**, **Topics**, **Posts (`N`)** (flagged posts/replies/resources count + Heads-Up log), **Users (`N`)** (flagged residents + escalated household verification cases count + audit log), and **Localization** (Danish `DA` & English `EN` language switching and per-community UI text overrides).
+- **View Styles (Default Warm Earth / Dark Mode Inverted, Orange Heads-Ups & Trapezoid Headers/Pills):**
+  - **Heads-Ups Color:** The **Heads-Ups** (`update`) topic uses **orange** (`#cf6214` in Default / inverted `#422310` card surface in Dark Mode).
+  - **Topic Boxes & Bold Trapezoid Headers:** Each board topic box shares the same topic-colored `3px` accent border on both **top** and **left** edges (`border-left` + `border-top`), tight container padding (`3px 4px` / mobile `2px 3px`), and a bold **trapezoid header bar** larger than post headers (`17px`, weight `800`) with white text (`#ffffff`).
+  - **Default Theme:** Warm golden earth color palette (warm cream `#f8f2e4` canvas, golden oak `#8a561a` brand card / `#9a6220` accent, golden sand `#e5d5b5` borders, warm parchment `#fcf6e8` topic boxes, sunlit earth topic colors on outer post cards, and crisp `#ffffff` nested reply/notice cards).
+  - **Dark Mode:** Inverts the warm palette into high-contrast dark surfaces (`#0e1116` canvas, `#181c23` surfaces, `#eef1f6` text, `#e09f4a` accent, deep inverted topic cards and dark `#14171d` reply/archive boxes).
+  - **Minimal-Padding Trapezoid Badges:** Colored inline badges/pills (topic tags, `PINNED`, `Only:` scope, `Flagged`, `edited`, issue/unread counts) render as compact trapezoids with slight inward-angled sides (`clip-path`) and minimal padding for comfortable phone reading.
+- **Navigation, User Privacy & Admin Tab:** Once signed in, the top bar holds the merged **OPGANG** logo + community name card on the left (wrapping cleanly underneath **OPGANG** on narrow mobile screens so neither overlaps, plus the entrance/address filter selector directly in the top bar for multi-address communities — never duplicated above board posts) and green **`+ post`** / **`+ Opret`** plus the standard user **Profile** icon button stretched to match the header card's exact height on the right. The sub-bar holds **Board**, **Resources**, **About** (*Om*), and (for Local/App Admins only) **Admin (`N`)** — logged-in username and role details are never shown above the board (they live inside the **Profile** modal only). All admin governance lives exclusively under the top-level **Admin** tab across five sub-tabs: **Addresses & Admins**, **Topics**, **Posts (`N`)**, **Users (`N`)**, and **Localization** (Danish `DA` & English `EN` language switching and per-community UI text overrides).
 - **About:** Kept warm, inviting, and non-technical (bilingual EN/DA), using the English term **Entrance** (*Opgang*), with the 4 feature cards under *Why neighbors love OPGANG* arranged in 1 single row, neighbor outreach tips, one-click invite message copy, a **printable entrance/community poster** customized to the active community, a **Save to Home Screen** guide (iPhone Safari, Android Chrome, and Desktop, including the *Open as Web App* tip), and a **Legal, Privacy & Community Guidelines** section (GDPR-friendly privacy summary, conduct terms, emergency disclaimer, and App Admin contact).
 
 ---
@@ -161,7 +159,7 @@ All user inputs are validated on both client and backend API (`functions/lib/val
 - **Accounts & Identity:** Valid email format required on sign-in/join/creation/admin invite; usernames must be 2–32 characters (`a–z`, `0–9`, `æøå`, `.`, `_`, `-`) and unique per community; verification codes must be 6 digits (`^\d{6}$`); private apartment/street numbers are limited to 1–24 safe alphanumeric characters and must contain a letter or digit.
 - **Communities, Postal Codes & Addresses:** Community names must be 2–80 characters; Setup Wizard enforces 4-digit postal codes for `DK` and 5/5+4 ZIP codes for `US`; street addresses must be 3–120 characters with letters and no apartment/unit/floor suffixes (`hasApartmentNumber`). Single DK street numbers allow digits + optional letter only.
 - **Posts, Replies, Resources & Private Messages:**
-  - Post titles: 3–120 chars; Post details: 1–2000 chars client / up to 4000 chars API; Topic must be enabled for the community; Location scope must match a community address (or empty on single-address communities).
+  - Post titles (headers): 3–80 chars (`MAX_POST_TITLE_LEN = 80`); Post details: 1–2000 chars client / up to 4000 chars API; Topic must be enabled for the community; Location scope must match a community address (or empty on single-address communities).
   - Post image uploads/URLs allow PNG, JPG, GIF, or WebP up to 2 MB (or safe `https://` / `http://` / `/` paths), blocking SVG/script vectors.
   - Replies & Private Messages: 1–2000 chars (`postId` on PM must belong to same community; no self-PM).
   - Resources: Title 3–120 chars; Contact / Details 3–1000 chars.

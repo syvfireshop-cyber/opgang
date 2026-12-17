@@ -43,7 +43,7 @@ export async function onRequestGet({ request, env }) {
   return Response.json({ messages: results });
 }
 
-// POST /api/messages — Verified Residents & Admins can start a thread; recipients can reply in an existing thread.
+// POST /api/messages — Verified community residents and Admins can send or reply in private threads.
 export async function onRequestPost({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
@@ -85,20 +85,7 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const canStart = await isVerifiedOrAdmin(env, complexId, sender);
-  if (!canStart) {
-    const existing = await env.DB.prepare(
-      `SELECT 1 FROM private_messages
-       WHERE complex_id = ? AND ((from_user_id = ? AND to_user_id = ?) OR (from_user_id = ? AND to_user_id = ?))
-       LIMIT 1`
-    ).bind(complexId, fromUserId, toUserId, toUserId, fromUserId).first();
-    if (!existing) {
-      return Response.json(
-        { error: "Only Verified Residents (2 neighbor vouches) or Admins can start a new private message." },
-        { status: 403 }
-      );
-    }
-  }
+  // Any verified neighbor in the community (not unit-blocked) or Admin can start or reply to a private message.
 
   const id = "dm-" + crypto.randomUUID();
   const now = Date.now();

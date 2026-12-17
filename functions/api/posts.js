@@ -139,8 +139,8 @@ export async function onRequestPost({ request, env }) {
   if (!ALLOWED_TOPICS.includes(topic)) {
     return Response.json({ error: "Invalid post topic" }, { status: 400 });
   }
-  if (!isInLengthRange(title, 3, 120)) {
-    return Response.json({ error: "Post title must be between 3 and 120 characters" }, { status: 400 });
+  if (!isInLengthRange(title, 3, 80)) {
+    return Response.json({ error: "Post title must be between 3 and 80 characters" }, { status: 400 });
   }
   if (!isInLengthRange(body, 1, 4000)) {
     return Response.json({ error: "Post body must be between 1 and 4000 characters" }, { status: 400 });
@@ -215,7 +215,8 @@ export async function onRequestPost({ request, env }) {
 export async function onRequestPatch({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { postId, complexId, action, title, body, status, statusReason = "", pinned } = parsed.data;
+  const { postId, complexId, action, title, body, status, statusReason = "", pinned, actorEmail = "" } = parsed.data;
+  const headerActorEmail = String(request.headers.get("x-actor-email") || actorEmail || "").trim().toLowerCase();
 
   if (!postId || !complexId) {
     return Response.json({ error: "postId and complexId are required" }, { status: 400 });
@@ -232,8 +233,8 @@ export async function onRequestPatch({ request, env }) {
   const now = Date.now();
 
   if (action === "edit") {
-    if (!isInLengthRange(title, 3, 120) || !isInLengthRange(body, 1, 4000)) {
-      return Response.json({ error: "Edited post title (3–120 chars) and body (1–4000 chars) are required" }, { status: 400 });
+    if (!isInLengthRange(title, 3, 80) || !isInLengthRange(body, 1, 4000)) {
+      return Response.json({ error: "Edited post title (3–80 chars) and body (1–4000 chars) are required" }, { status: 400 });
     }
     await env.DB.batch([
       env.DB.prepare(
@@ -247,6 +248,13 @@ export async function onRequestPatch({ request, env }) {
   }
 
   if (action === "pin") {
+    const isOwner = headerActorEmail && isAppAdminEmail(headerActorEmail, env);
+    const isLocalAdm = headerActorEmail
+      ? Boolean(await env.DB.prepare("SELECT 1 FROM complex_admins WHERE complex_id = ? AND LOWER(identifier) = ?").bind(complexId, headerActorEmail).first())
+      : false;
+    if (!isOwner && !isLocalAdm) {
+      return Response.json({ error: "Forbidden: Only Local Admins or App Admins can pin posts." }, { status: 403 });
+    }
     await env.DB.prepare(
       "UPDATE posts SET pinned = ? WHERE id = ? AND complex_id = ?"
     ).bind(pinned ? 1 : 0, postId, complexId).run();
@@ -258,10 +266,13 @@ export async function onRequestPatch({ request, env }) {
       return Response.json({ error: "Invalid post status" }, { status: 400 });
     }
     const cleanReason = String(statusReason || "").trim().slice(0, 300);
+    // Disabling a post moves it to archived (never deletes/removes it) and unpins it.
+    const nextStatus = status === "disabled" ? "archived" : status;
+    const nextPinned = nextStatus === "archived" ? 0 : existing.pinned;
     await env.DB.prepare(
-      "UPDATE posts SET status = ?, status_reason = ?, last_activity_at = ? WHERE id = ? AND complex_id = ?"
-    ).bind(status, cleanReason, status === "active" ? now : existing.last_activity_at, postId, complexId).run();
-    return Response.json({ ok: true, status });
+      "UPDATE posts SET status = ?, status_reason = ?, pinned = ?, last_activity_at = ? WHERE id = ? AND complex_id = ?"
+    ).bind(nextStatus, cleanReason, nextPinned, nextStatus === "active" ? now : existing.last_activity_at, postId, complexId).run();
+    return Response.json({ ok: true, status: nextStatus });
   }
 
   return Response.json({ error: "Unsupported patch action" }, { status: 400 });

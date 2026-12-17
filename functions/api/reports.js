@@ -32,13 +32,34 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { complexId, targetType, targetId, reason } = parsed.data;
+  const { complexId, targetType, targetId, reason, reporterUserId = "" } = parsed.data;
   if (!complexId || !targetType || !targetId || !reason) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
   }
   const ALLOWED_TARGETS = ["post", "reply", "resource", "user"];
   if (!ALLOWED_TARGETS.includes(targetType)) {
     return Response.json({ error: "Invalid report targetType" }, { status: 400 });
+  }
+  if (reporterUserId) {
+    if (targetType === "user" && reporterUserId === targetId) {
+      return Response.json({ error: "You cannot flag yourself." }, { status: 400 });
+    }
+    if (targetType === "post") {
+      const pRow = await env.DB.prepare("SELECT author_id FROM posts WHERE id = ? AND complex_id = ?").bind(targetId, complexId).first();
+      if (pRow && pRow.author_id === reporterUserId) {
+        return Response.json({ error: "You cannot flag yourself." }, { status: 400 });
+      }
+    } else if (targetType === "reply") {
+      const rRow = await env.DB.prepare("SELECT author_id FROM replies WHERE id = ? AND complex_id = ?").bind(targetId, complexId).first();
+      if (rRow && rRow.author_id === reporterUserId) {
+        return Response.json({ error: "You cannot flag yourself." }, { status: 400 });
+      }
+    } else if (targetType === "resource") {
+      const resRow = await env.DB.prepare("SELECT author_id FROM resources WHERE id = ? AND complex_id = ?").bind(targetId, complexId).first();
+      if (resRow && resRow.author_id === reporterUserId) {
+        return Response.json({ error: "You cannot flag yourself." }, { status: 400 });
+      }
+    }
   }
   if (!isInLengthRange(reason, 1, 300)) {
     return Response.json({ error: "Report reason must be between 1 and 300 characters" }, { status: 400 });
