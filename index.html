@@ -41,27 +41,27 @@
       -webkit-font-smoothing: antialiased;
     }
     body.classic-theme {
-      --bg: #f8f2e4;
+      --bg: #faf3e2;
       --surface: #fffdf7;
-      --surface-alt: #f9f1df;
-      --border: #e5d5b5;
-      --text: #3b2814;
-      --muted: #7c5e3c;
-      --accent: #9a6220;
-      --accent-soft: #fae8c8;
+      --surface-alt: #fbf2dc;
+      --border: #e7d4ae;
+      --text: #3d2810;
+      --muted: #825e32;
+      --accent: #b06d14;
+      --accent-soft: #fde9c2;
     }
     body.classic-theme .topbar {
-      background: rgba(248, 242, 228, 0.94);
+      background: rgba(250, 243, 226, 0.94);
     }
     body.classic-theme .brand-merged {
-      background: #8a561a;
+      background: #a86812;
     }
     body.classic-theme .tabs {
-      background: #efe3c9;
+      background: #f2e4c4;
     }
     body.classic-theme .topbar .tab-btn.active {
       background: #fffdf7;
-      color: #8a561a;
+      color: #9c5f0f;
     }
     body.classic-theme .btn:hover {
       background: #f5e9cf;
@@ -83,8 +83,7 @@
       background: rgba(14, 17, 22, 0.94);
     }
     body.dark-theme .brand-merged {
-      background: #272219;
-      border: 1px solid #4a3a22;
+      background: #2f2516;
       color: #f8f2e4;
     }
     body.dark-theme .tabs {
@@ -241,8 +240,10 @@
       gap: 6px 10px;
       background: var(--accent);
       color: #ffffff;
-      border-radius: 10px;
-      padding: 7px 11px;
+      border-radius: 0;
+      -webkit-clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 100%, 0% 100%);
+      padding: 7px 14px;
     }
     .brand-merged-main {
       display: flex;
@@ -1652,11 +1653,11 @@
       var MAX_POST_TITLE_LEN = 80;
 
       var ALL_TOPICS = [
-        { id: "general", color: "#475569", classicColor: "#8a6d46", darkColor: "#2b251c", rgb: "71, 85, 105", en: "General", da: "Generelt" },
+        { id: "general", color: "#475569", classicColor: "#9c7430", darkColor: "#2b251c", rgb: "71, 85, 105", en: "General", da: "Generelt" },
         { id: "update", color: "#ea580c", classicColor: "#cf6214", darkColor: "#422310", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
         { id: "free", color: "#16a34a", classicColor: "#58783e", darkColor: "#1d2c19", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
-        { id: "favor", color: "#0284c7", classicColor: "#b87b1e", darkColor: "#362611", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
-        { id: "amenity", color: "#7c3aed", classicColor: "#9c5636", darkColor: "#351e18", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
+        { id: "favor", color: "#0284c7", classicColor: "#c88616", darkColor: "#362611", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
+        { id: "amenity", color: "#7c3aed", classicColor: "#a85d2e", darkColor: "#351e18", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
         { id: "storage", color: "#0d9488", classicColor: "#56705b", darkColor: "#1b2820", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
         { id: "recs", color: "#db2777", classicColor: "#9e5858", darkColor: "#351c20", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
       ];
