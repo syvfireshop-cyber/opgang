@@ -691,6 +691,28 @@
       background: #dcfce7;
       color: #166534;
     }
+    .handshake-pill.is-done:hover:not(:disabled) {
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .handshake-sign {
+      font-weight: 900;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .handshake-sign-add {
+      color: #15803d;
+    }
+    .post-card.topic-colored .handshake-sign-add {
+      color: #bbf7d0;
+    }
+    .replies-box .handshake-sign-add {
+      color: #15803d;
+    }
+    .handshake-sign-remove {
+      color: #dc2626;
+    }
     .handshake-pill:disabled,
     .handshake-pill.is-self {
       cursor: default;
@@ -701,11 +723,27 @@
       background: rgba(148, 163, 184, 0.16);
       border-color: rgba(148, 163, 184, 0.35);
     }
+    body.dark-theme .handshake-sign-add {
+      color: #4ade80;
+    }
     .replies-box .handshake-pill.is-done,
     body.dark-theme .handshake-pill.is-done {
       background: #14532d;
       border-color: #22c55e;
       color: #bbf7d0;
+    }
+    .replies-box .handshake-pill.is-done {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    body.dark-theme .handshake-pill.is-done:hover:not(:disabled) {
+      background: #450a0a;
+      border-color: #f87171;
+      color: #fecaca;
+    }
+    body.dark-theme .handshake-sign-remove {
+      color: #f87171;
     }
     .post-header-toggle:hover {
       background: rgba(15, 23, 42, 0.05);
@@ -720,7 +758,8 @@
       gap: 4px 6px;
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-top: 4px;
+      margin-bottom: 0;
       flex-wrap: wrap;
     }
     .post-meta-badges {
@@ -3177,17 +3216,17 @@
         }
         if (alreadyDone) {
           return (
-            '<button type="button" class="handshake-pill is-done" disabled title="' +
-            esc(isDa ? "Du har givet håndtryk på dette opslag (maks 1 pr. bruger pr. opslag)" : "Handshaked on this post (1 per user per post)") +
-            '">&#x1F91D; ' + count + "</button>"
+            '<button type="button" class="handshake-pill is-done" title="' +
+            esc(isDa ? "Du har givet håndtryk — klik for at trække det tilbage" : "Handshaked on this post — click to withdraw") +
+            '" onclick="event.stopPropagation(); withdrawHandshake(\'' + esc(user.id) + '\', \'' + esc(postId) + '\')">&#x1F91D; ' +
+            count + ' <span class="handshake-sign handshake-sign-remove" aria-hidden="true">&minus;</span></button>'
           );
         }
         return (
           '<button type="button" class="handshake-pill" title="' +
           esc(isDa ? "Giv håndtryk (1 pr. opslag)" : "Give neighbor handshake (1 per post)") +
           '" onclick="event.stopPropagation(); giveHandshake(\'' + esc(user.id) + '\', \'' + esc(postId) + '\')">&#x1F91D; ' +
-          count +
-          "</button>"
+          count + ' <span class="handshake-sign handshake-sign-add" aria-hidden="true">+</span></button>'
         );
       }
 
@@ -3208,9 +3247,7 @@
         var borderCol = tp.classicColor || tp.color;
         var cardStyle = ' style="background:' + mutedBg + ';border-color:' + borderCol + ';"';
 
-        var badges = isDarkCard
-          ? '<span class="badge" style="background:rgba(255,255,255,0.14);color:#f3ede2;">' + esc(topicLabel(tp)) + "</span>"
-          : '<span class="badge" style="background:#ffffff;color:' + mutedBg + ';">' + esc(topicLabel(tp)) + "</span>";
+        var badges = "";
         if (post.pinned) badges += ' <span class="badge badge-pin">&#x1F4CC; ' + esc(t("pinned")) + "</span>";
         if (autoArch) badges += ' <span class="badge badge-archive">&#x23F1; ' + esc(t("autoArchived")) + "</span>";
         if (isDisabled) badges += ' <span class="badge badge-disabled">&#x1F512; Disabled</span>';
@@ -3225,8 +3262,8 @@
         if (cxAddresses.length > 1) {
           var isLocationRestricted = Boolean(post.entrance);
           var scopeBadge = isLocationRestricted
-            ? ' <span class="badge badge-pin">&#x1F4CD; ' + esc(t("onlyScopeLabel")) + esc(post.entrance) + "</span>"
-            : ' <span class="badge" style="background:rgba(255,255,255,0.22);color:#ffffff;">&#x1F310; ' + esc(t("forEveryone")) + "</span>";
+            ? ' <span class="badge badge-pin">' + esc(t("onlyScopeLabel")) + esc(post.entrance) + "</span>"
+            : ' <span class="badge" style="background:rgba(255,255,255,0.22);color:#ffffff;">' + esc(t("forEveryone")) + "</span>";
           badges += scopeBadge;
         }
 
@@ -3251,18 +3288,22 @@
             esc(isDa ? "Rapportér opslag" : "Flag post") +
             '" aria-label="Flag post" onclick="event.stopPropagation(); openFlagModal(\'post\', \'' + post.id + '\')">&#x1F6A9;</button>'
           : "";
+        var cleanBadges = badges.trim();
+        var metaBadgesHtml =
+          (cleanBadges ? cleanBadges + " &middot; " : "") +
+          renderUserLink(author, post.id) + " " + renderHandshakePill(author, post.id);
         var html = '<article id="post-card-' + esc(post.id) + '" class="' + cls + '"' + cardStyle + ">";
         html +=
           '<div class="post-head-row">' +
           '<div class="post-header-toggle" role="button" tabindex="0" aria-expanded="' + (!collapsed) + '" title="' +
           esc(isDa ? "Klik på overskriften for at åbne eller lukke" : "Click header to expand or collapse") +
           '" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePostCollapse(\'' + post.id + '\', ' + collapsed + ');}">' +
-          '<div class="post-meta">' +
-          '<div class="post-meta-badges">' + badges + " &middot; " + renderUserLink(author, post.id) + " " + renderHandshakePill(author, post.id) + "</div>" +
-          "</div>" +
           '<div class="post-title-row">' +
           '<span class="post-collapse-cue">' + headerHint + "</span>" +
           '<h3 class="post-title">' + esc(post.title) + "</h3>" +
+          "</div>" +
+          '<div class="post-meta">' +
+          '<div class="post-meta-badges">' + metaBadgesHtml + "</div>" +
           "</div>" +
           "</div>" +
           flagInlineBtn +
@@ -3318,6 +3359,13 @@
               var isReplyAuthor = Boolean(me && me.id === r.authorId);
               var replyFlagBadge = r.flagged ? ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>' : "";
               var replyActions = "";
+              if (me && me.verified && !isReplyAuthor && canSendPrivateMessage(me, rUser, cx)) {
+                replyActions +=
+                  '<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:11px;" title="' +
+                  esc(isDa ? "Svar @" + rUser.username + " privat" : "Answer @" + rUser.username + " privately") +
+                  '" onclick="replyPrivatelyTo(\'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\')">&#x1F512; ' +
+                  (isDa ? "Svar privat" : "Reply privately") + "</button>";
+              }
               if (me && me.verified && !isReplyAuthor) {
                 replyActions += '<button class="btn btn-sm" style="padding:1px 5px;font-size:11px;" title="' + esc(isDa ? "Rapportér svar" : "Flag reply") + '" onclick="openFlagModal(\'reply\', \'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9;</button>';
               }
@@ -3358,7 +3406,13 @@
                   : "Private message (@" + esc(pmFrom.username) + " &rarr; @" + esc(pmTo.username) + " &middot; only visible to you two)") +
                 (isUnread ? ' <span class="dm-unread-dot">' + (isDa ? "Ny" : "New") + "</span>" : "") +
                 "</span>" +
-                '<span style="display:flex;gap:4px;">' +
+                '<span style="display:flex;gap:4px;align-items:center;">' +
+                (otherUser && otherUser.id !== me.id && canSendPrivateMessage(me, otherUser, cx)
+                  ? '<button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:11px;" title="' +
+                    esc(isDa ? "Svar @" + otherUser.username + " privat" : "Reply privately to @" + otherUser.username) +
+                    '" onclick="replyPrivatelyTo(\'' + post.id + '\', \'' + esc(otherUser.id) + '\', \'pm\', \'' + esc(pm.id) + '\')">&#x1F512; ' +
+                    (isDa ? "Svar" : "Reply") + "</button>"
+                  : "") +
                 (isUnread
                   ? '<button class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="markPmRead(\'' + pm.id + '\')">' + (isDa ? "Markér læst" : "Mark read") + "</button>"
                   : "") +
@@ -3370,53 +3424,17 @@
             html += "</div>";
           }
           if (!isDisabled) {
-            var privateTargets = [];
-            var seenTargets = {};
-            if (me && cx && me.verified) {
-              if (!isOP && author && author.id && canSendPrivateMessage(me, author, cx)) {
-                seenTargets[author.id] = true;
-                privateTargets.push(author);
-              }
-              visibleThreadPms.slice().reverse().forEach(function (pm) {
-                var pid = pm.fromUserId === me.id ? pm.toUserId : pm.fromUserId;
-                if (!pid || pid === me.id || seenTargets[pid]) return;
-                var pu = getUserById(pid);
-                if (pu && pu.id && canSendPrivateMessage(me, pu, cx)) {
-                  seenTargets[pid] = true;
-                  privateTargets.push(pu);
-                }
-              });
-              (post.replies || []).forEach(function (rep) {
-                if (!rep.authorId || rep.authorId === me.id || seenTargets[rep.authorId]) return;
-                var ru = getUserById(rep.authorId);
-                if (ru && ru.id && canSendPrivateMessage(me, ru, cx)) {
-                  seenTargets[ru.id] = true;
-                  privateTargets.push(ru);
-                }
-              });
-              if (isOP && !privateTargets.length) {
-                (state.users || []).forEach(function (u) {
-                  if (!u || !u.id || u.id === me.id || seenTargets[u.id]) return;
-                  if (u.complexId === cx.id && u.verified && canSendPrivateMessage(me, u, cx)) {
-                    seenTargets[u.id] = true;
-                    privateTargets.push(u);
-                  }
-                });
-              }
-            }
-            var canUsePrivateReply = privateTargets.length > 0;
+            var resolvedPrivateTarget = resolvePrivateReplyRecipient(post, me, cx, visibleThreadPms);
+            var canUsePrivateReply = Boolean(resolvedPrivateTarget && resolvedPrivateTarget.user);
             var currentReplyMode = canUsePrivateReply && replyScopeMode[post.id] === "private" ? "private" : "all";
-            var selectedPrivateTargetId = replyScopeTarget[post.id] && privateTargets.some(function (u) { return u.id === replyScopeTarget[post.id]; })
-              ? replyScopeTarget[post.id]
-              : (privateTargets[0] ? privateTargets[0].id : "");
-            var selectedPrivateUser = privateTargets.find(function (u) { return u.id === selectedPrivateTargetId; }) || privateTargets[0] || null;
+            var selectedPrivateUser = resolvedPrivateTarget ? resolvedPrivateTarget.user : null;
             var replyInputPlaceholder = currentReplyMode === "private" && selectedPrivateUser
               ? (isDa
-                  ? "Privat svar til @" + selectedPrivateUser.username + "..."
-                  : "Private reply to @" + selectedPrivateUser.username + "...")
+                  ? "Privat svar til @" + selectedPrivateUser.username + " (kun synlig for dig og @" + selectedPrivateUser.username + ")..."
+                  : "Private reply to @" + selectedPrivateUser.username + " (only visible to you & @" + selectedPrivateUser.username + ")...")
               : t("replyPlaceholder");
             var privateDisabledTitle = isOP
-              ? (isDa ? "Ingen andre naboer i fællesskabet endnu" : "No other neighbors in this community yet")
+              ? (isDa ? "Klik 🔒 på et svar eller en besked for at svare en nabo privat" : "Click 🔒 on a reply or message to answer that neighbor privately")
               : (isDa ? "Bekræft konto/husstand for private svar" : "Account/household verification required for private replies");
             var replySubmitLabel = currentReplyMode === "private"
               ? "&#x1F512; " + esc(t("replyPrivateBtn"))
@@ -3429,13 +3447,21 @@
               '<form class="reply-form" onsubmit="submitReply(event, \'' + post.id + '\')">' +
               '<input type="text" id="reply-input-' + post.id + '" placeholder="' + esc(replyInputPlaceholder) + '" required />' +
               '<div class="reply-form-controls">';
-            if (currentReplyMode === "private" && privateTargets.length > 1) {
+            if (currentReplyMode === "private" && selectedPrivateUser) {
+              var ctxTag = resolvedPrivateTarget.sourceType === "reply"
+                ? (isDa ? "svar" : "reply")
+                : resolvedPrivateTarget.sourceType === "pm"
+                ? (isDa ? "besked" : "msg")
+                : (isDa ? "opslag" : "post");
               html +=
-                '<select id="reply-private-target-' + post.id + '" onchange="setReplyPrivateTarget(\'' + post.id + '\', this.value)" style="padding:4px 6px;border:1px solid var(--border);border-radius:8px;font-size:11.5px;">';
-              privateTargets.forEach(function (tu) {
-                html += '<option value="' + esc(tu.id) + '"' + (tu.id === selectedPrivateTargetId ? " selected" : "") + ">@" + esc(tu.username) + "</option>";
-              });
-              html += "</select>";
+                '<span class="badge badge-edited" style="font-size:11px;">&#x1F512; ' +
+                (isDa ? "Til @" : "To @") + esc(selectedPrivateUser.username) + " (" + ctxTag + ")" +
+                (replyScopeTarget[post.id] && !isOP
+                  ? ' <button type="button" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:700;padding:0 0 0 3px;" title="' +
+                    esc(isDa ? "Skift tilbage til opslagsforfatter" : "Reset to post author") +
+                    '" onclick="clearReplyPrivateTarget(\'' + post.id + '\')">&times;</button>'
+                  : "") +
+                "</span>";
             }
             html +=
               '<div class="reply-scope-toggle" role="group" aria-label="Reply scope">' +
@@ -3637,13 +3663,13 @@
         if (me && cx && me.id !== target.id) {
           if (activeUserCardPostId && !hasHandshakedUserOnPost(me.id, target.id, activeUserCardPostId)) {
             html +=
-              '<button type="button" class="btn btn-primary" onclick="giveHandshake(\'' + esc(target.id) + '\', \'' + esc(activeUserCardPostId) + '\')">&#x1F91D; ' +
+              '<button type="button" class="btn btn-primary" onclick="giveHandshake(\'' + esc(target.id) + '\', \'' + esc(activeUserCardPostId) + '\')"><span class="handshake-sign">+</span> &#x1F91D; ' +
               (isDa ? "Giv håndtryk" : "Give Handshake") + " (" + handshakes + ")</button>";
           } else if (activeUserCardPostId && hasHandshakedUserOnPost(me.id, target.id, activeUserCardPostId)) {
             html +=
-              '<span class="badge badge-verified">&#x2713; &#x1F91D; ' +
-              (isDa ? "Du gav håndtryk på dette opslag" : "Handshaked on this post") +
-              " (" + handshakes + ")</span>";
+              '<button type="button" class="btn" style="border-color:#dc2626;color:#dc2626;" onclick="withdrawHandshake(\'' + esc(target.id) + '\', \'' + esc(activeUserCardPostId) + '\')"><span class="handshake-sign handshake-sign-remove">&minus;</span> &#x1F91D; ' +
+              (isDa ? "Træk håndtryk tilbage" : "Withdraw Handshake") +
+              " (" + handshakes + ")</button>";
           }
         }
         html += '<button type="button" class="btn" onclick="closeModal(\'inspectModal\')">' + (isDa ? "Luk" : "Close") + "</button>";
@@ -3681,6 +3707,23 @@
         var inspectEl = document.getElementById("inspectModal");
         if (inspectEl && inspectEl.classList.contains("open") && activeUserCardTargetId === target.id) {
           openUserCardModal(target.id, activeUserCardPostId || postId);
+        }
+      };
+
+      window.withdrawHandshake = function (targetUserId, postId) {
+        var me = getCurrentUser();
+        var cx = getCurrentComplex();
+        if (!me || !cx || !targetUserId || !postId || !Array.isArray(state.handshakes)) return;
+        var idx = state.handshakes.findIndex(function (h) {
+          return h.fromUserId === me.id && h.targetUserId === targetUserId && h.postId === postId;
+        });
+        if (idx === -1) return;
+        state.handshakes.splice(idx, 1);
+        saveState();
+        renderAll();
+        var inspectEl = document.getElementById("inspectModal");
+        if (inspectEl && inspectEl.classList.contains("open") && activeUserCardTargetId === targetUserId) {
+          openUserCardModal(targetUserId, activeUserCardPostId || postId);
         }
       };
 
@@ -5779,11 +5822,98 @@
 
       var replyScopeMode = {};
       var replyScopeTarget = {};
+      var replyScopeContext = {};
+
+      // Private reply recipient is ALWAYS the poster of the specific reply, private message, or post being replied to.
+      function resolvePrivateReplyRecipient(post, me, cx, threadPms) {
+        if (!post || !me || !cx || !me.verified) return null;
+        var pms = Array.isArray(threadPms)
+          ? threadPms
+          : (state.privateMessages || []).filter(function (pm) {
+              if (pm.postId !== post.id) return false;
+              if (pm.complexId && pm.complexId !== cx.id) return false;
+              return pm.fromUserId === me.id || pm.toUserId === me.id;
+            });
+        var isOP = me.id === post.authorId;
+        var explicitId = replyScopeTarget[post.id];
+        var ctx = replyScopeContext[post.id] || {};
+        if (explicitId && explicitId !== me.id) {
+          var isParticipantOnPost =
+            explicitId === post.authorId ||
+            (post.replies || []).some(function (r) { return r.authorId === explicitId; }) ||
+            pms.some(function (pm) { return pm.fromUserId === explicitId || pm.toUserId === explicitId; });
+          if (isParticipantOnPost) {
+            var explicitUser = state.users.find(function (u) { return u.id === explicitId; });
+            if (explicitUser && canSendPrivateMessage(me, explicitUser, cx)) {
+              return { user: explicitUser, sourceType: ctx.sourceType || (explicitId === post.authorId ? "post" : "reply"), sourceId: ctx.sourceId || post.id };
+            }
+          }
+        }
+        if (!isOP) {
+          var postAuthor = state.users.find(function (u) { return u.id === post.authorId && u.id !== me.id; });
+          if (postAuthor && canSendPrivateMessage(me, postAuthor, cx)) {
+            return { user: postAuthor, sourceType: "post", sourceId: post.id };
+          }
+          return null;
+        }
+        var latestPm = pms.slice().sort(function (a, b) { return b.createdAt - a.createdAt; })[0];
+        if (latestPm) {
+          var otherId = latestPm.fromUserId === me.id ? latestPm.toUserId : latestPm.fromUserId;
+          var pmUser = otherId && otherId !== me.id ? state.users.find(function (u) { return u.id === otherId; }) : null;
+          if (pmUser && canSendPrivateMessage(me, pmUser, cx)) {
+            return { user: pmUser, sourceType: "pm", sourceId: latestPm.id };
+          }
+        }
+        var latestOtherReply = (post.replies || []).slice().reverse().find(function (r) {
+          return r.authorId && r.authorId !== me.id;
+        });
+        if (latestOtherReply) {
+          var replyAuthor = state.users.find(function (u) { return u.id === latestOtherReply.authorId; });
+          if (replyAuthor && canSendPrivateMessage(me, replyAuthor, cx)) {
+            return { user: replyAuthor, sourceType: "reply", sourceId: latestOtherReply.id };
+          }
+        }
+        return null;
+      }
 
       window.setReplyScope = function (postId, mode) {
         var existingInput = document.getElementById("reply-input-" + postId);
         var draft = existingInput ? existingInput.value : "";
-        replyScopeMode[postId] = mode === "private" ? "private" : "all";
+        if (mode === "private") {
+          replyScopeMode[postId] = "private";
+        } else {
+          replyScopeMode[postId] = "all";
+          delete replyScopeTarget[postId];
+          delete replyScopeContext[postId];
+        }
+        renderBoard();
+        var nextInput = document.getElementById("reply-input-" + postId);
+        if (nextInput && draft) nextInput.value = draft;
+      };
+
+      window.replyPrivatelyTo = function (postId, targetUserId, sourceType, sourceId) {
+        var me = getCurrentUser();
+        if (!me || !targetUserId || targetUserId === me.id) return;
+        var existingInput = document.getElementById("reply-input-" + postId);
+        var draft = existingInput ? existingInput.value : "";
+        replyScopeMode[postId] = "private";
+        replyScopeTarget[postId] = targetUserId;
+        replyScopeContext[postId] = { sourceType: sourceType || "reply", sourceId: sourceId || "" };
+        if (!state.collapsedPosts) state.collapsedPosts = {};
+        state.collapsedPosts[postId] = false;
+        renderBoard();
+        var nextInput = document.getElementById("reply-input-" + postId);
+        if (nextInput) {
+          if (draft) nextInput.value = draft;
+          if (typeof nextInput.focus === "function") nextInput.focus();
+        }
+      };
+
+      window.clearReplyPrivateTarget = function (postId) {
+        var existingInput = document.getElementById("reply-input-" + postId);
+        var draft = existingInput ? existingInput.value : "";
+        delete replyScopeTarget[postId];
+        delete replyScopeContext[postId];
         renderBoard();
         var nextInput = document.getElementById("reply-input-" + postId);
         if (nextInput && draft) nextInput.value = draft;
@@ -5822,39 +5952,16 @@
         var now = Date.now();
         var mode = replyScopeMode[post.id] === "private" ? "private" : "all";
         if (mode === "private") {
-          var isPostAuthor = me.id === post.authorId;
-          var targetSel = document.getElementById("reply-private-target-" + post.id);
-          var selectedId = (targetSel && targetSel.value) || replyScopeTarget[post.id] || "";
-          if (selectedId === me.id) selectedId = "";
-          var recipient = selectedId ? state.users.find(function (u) { return u.id === selectedId && u.id !== me.id; }) : null;
-          if (!recipient && !isPostAuthor) {
-            recipient = state.users.find(function (u) { return u.id === post.authorId && u.id !== me.id; }) || null;
-          }
-          if (!recipient && isPostAuthor) {
-            var existingPm = (state.privateMessages || []).slice().reverse().find(function (pm) {
-              if (pm.postId !== post.id) return false;
-              if (pm.complexId && cx && pm.complexId !== cx.id) return false;
-              return pm.fromUserId === me.id || pm.toUserId === me.id;
-            });
-            var fallbackId = existingPm
-              ? (existingPm.fromUserId === me.id ? existingPm.toUserId : existingPm.fromUserId)
-              : "";
-            if (!fallbackId && cx) {
-              var fallbackNeighbor = (state.users || []).find(function (u) {
-                return u.id !== me.id && u.complexId === cx.id && u.verified && canSendPrivateMessage(me, u, cx);
-              });
-              if (fallbackNeighbor) fallbackId = fallbackNeighbor.id;
-            }
-            recipient = state.users.find(function (u) { return u.id === fallbackId; }) || null;
-          }
+          var resolved = resolvePrivateReplyRecipient(post, me, cx);
+          var recipient = resolved ? resolved.user : null;
           if (!recipient || !cx || !canSendPrivateMessage(me, recipient, cx)) {
             alert(state.lang === "da"
-              ? "Private svar er kun tilgængelige for bekræftede beboere i dit fællesskab."
-              : "Private replies are restricted to verified residents in your community.");
+              ? "Private svar sendes altid til forfatteren af det opslag eller svar, du svarer på."
+              : "Private replies can only be sent to the author of the post, reply, or message you are replying to.");
             return;
           }
           if (!Array.isArray(state.privateMessages)) state.privateMessages = [];
-          var isReplyPm = hasExistingDmThread(me.id, recipient.id, cx.id);
+          var isReplyPm = hasExistingDmThread(me.id, recipient.id, cx.id) || resolved.sourceType === "reply" || resolved.sourceType === "pm";
           state.privateMessages.push({
             id: "pm-" + now,
             complexId: cx.id,
@@ -5862,12 +5969,16 @@
             fromUserId: me.id,
             toUserId: recipient.id,
             body: text,
+            replyToType: resolved.sourceType,
+            replyToId: resolved.sourceId || post.id,
             isPrivateReply: isReplyPm,
             replyToUsername: isReplyPm ? recipient.username : "",
             readBy: [me.id],
             createdAt: now
           });
           replyScopeMode[post.id] = "all";
+          delete replyScopeTarget[post.id];
+          delete replyScopeContext[post.id];
           post.lastActivityAt = now;
           if (post.status === "archived") post.status = "active";
           if (!state.collapsedPosts) state.collapsedPosts = {};
@@ -6885,7 +6996,7 @@
         }
         var name = document.getElementById("cxName").value.trim();
         var postal = document.getElementById("cxPostal").value.trim();
-        var countryEl = document.getElementById("cxCountry");
+        var countryl = document.getElementById("cxCountry");
         var explicitCountry = countryEl ? countryEl.value : "";
         if (!validateTextRange(name, 2, 80)) {
           alert("Community name must be between 2 and 80 characters.");

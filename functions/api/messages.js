@@ -85,7 +85,16 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  // Any verified neighbor in the community (not unit-blocked) or Admin can start or reply to a private message.
+  // Verify recipient exists in this community
+  const recipient = await env.DB.prepare(
+    "SELECT id, complex_id, email FROM users WHERE id = ?"
+  ).bind(toUserId).first();
+  if (!recipient) return Response.json({ error: "Recipient not found" }, { status: 404 });
+  if (!isAppAdmin && !isAppAdminEmail(recipient.email, env) && recipient.complex_id !== complexId) {
+    return Response.json({ error: "Forbidden: Private replies are restricted to neighbors in your community." }, { status: 403 });
+  }
+
+  // Private replies are visible strictly to sender and receiver (GET /api/messages enforces from_user_id = caller OR to_user_id = caller).
 
   const id = "dm-" + crypto.randomUUID();
   const now = Date.now();
