@@ -123,7 +123,6 @@
     }
     body.dark-theme .classic-group-box {
       background: #15181f;
-      border-color: #303744;
     }
     body.dark-theme .post-card {
       background: var(--surface);
@@ -521,7 +520,7 @@
       gap: 6px;
     }
     .classic-group-box {
-      border: 1px solid #e2d1b0;
+      border: none;
       border-radius: 4px;
       background: #fcf6e8;
       padding: 3px 4px;
@@ -3216,10 +3215,9 @@
         }
         if (alreadyDone) {
           return (
-            '<button type="button" class="handshake-pill is-done" title="' +
-            esc(isDa ? "Du har givet håndtryk — klik for at trække det tilbage" : "Handshaked on this post — click to withdraw") +
-            '" onclick="event.stopPropagation(); withdrawHandshake(\'' + esc(user.id) + '\', \'' + esc(postId) + '\')">&#x1F91D; ' +
-            count + ' <span class="handshake-sign handshake-sign-remove" aria-hidden="true">&minus;</span></button>'
+            '<button type="button" class="handshake-pill is-done" disabled title="' +
+            esc(isDa ? "Du har givet håndtryk på dette opslag (klik på brugernavn for at trække tilbage)" : "Handshaked on this post (click username to withdraw)") +
+            '">&#x1F91D; ' + count + "</button>"
           );
         }
         return (
@@ -3427,12 +3425,6 @@
             var resolvedPrivateTarget = resolvePrivateReplyRecipient(post, me, cx, visibleThreadPms);
             var canUsePrivateReply = Boolean(resolvedPrivateTarget && resolvedPrivateTarget.user);
             var currentReplyMode = canUsePrivateReply && replyScopeMode[post.id] === "private" ? "private" : "all";
-            var selectedPrivateUser = resolvedPrivateTarget ? resolvedPrivateTarget.user : null;
-            var replyInputPlaceholder = currentReplyMode === "private" && selectedPrivateUser
-              ? (isDa
-                  ? "Privat svar til @" + selectedPrivateUser.username + " (kun synlig for dig og @" + selectedPrivateUser.username + ")..."
-                  : "Private reply to @" + selectedPrivateUser.username + " (only visible to you & @" + selectedPrivateUser.username + ")...")
-              : t("replyPlaceholder");
             var privateDisabledTitle = isOP
               ? (isDa ? "Klik 🔒 på et svar eller en besked for at svare en nabo privat" : "Click 🔒 on a reply or message to answer that neighbor privately")
               : (isDa ? "Bekræft konto/husstand for private svar" : "Account/household verification required for private replies");
@@ -3445,34 +3437,14 @@
 
             html +=
               '<form class="reply-form" onsubmit="submitReply(event, \'' + post.id + '\')">' +
-              '<input type="text" id="reply-input-' + post.id + '" placeholder="' + esc(replyInputPlaceholder) + '" required />' +
-              '<div class="reply-form-controls">';
-            if (currentReplyMode === "private" && selectedPrivateUser) {
-              var ctxTag = resolvedPrivateTarget.sourceType === "reply"
-                ? (isDa ? "svar" : "reply")
-                : resolvedPrivateTarget.sourceType === "pm"
-                ? (isDa ? "besked" : "msg")
-                : (isDa ? "opslag" : "post");
-              html +=
-                '<span class="badge badge-edited" style="font-size:11px;">&#x1F512; ' +
-                (isDa ? "Til @" : "To @") + esc(selectedPrivateUser.username) + " (" + ctxTag + ")" +
-                (replyScopeTarget[post.id] && !isOP
-                  ? ' <button type="button" style="border:none;background:none;color:inherit;cursor:pointer;font-weight:700;padding:0 0 0 3px;" title="' +
-                    esc(isDa ? "Skift tilbage til opslagsforfatter" : "Reset to post author") +
-                    '" onclick="clearReplyPrivateTarget(\'' + post.id + '\')">&times;</button>'
-                  : "") +
-                "</span>";
-            }
-            html +=
+              '<input type="text" id="reply-input-' + post.id + '" placeholder="' + esc(t("replyPlaceholder")) + '" required />' +
+              '<div class="reply-form-controls">' +
               '<div class="reply-scope-toggle" role="group" aria-label="Reply scope">' +
               '<button type="button" class="reply-scope-btn ' + (currentReplyMode === "all" ? "active" : "") + '" aria-pressed="' + (currentReplyMode === "all") + '" onclick="setReplyScope(\'' + post.id + '\', \'all\')">' + esc(t("replyAll")) + "</button>" +
               '<button type="button" class="reply-scope-btn ' + (currentReplyMode === "private" ? "active is-private" : "") + '" aria-pressed="' + (currentReplyMode === "private") + '" ' +
               (canUsePrivateReply ? "" : 'disabled title="' + esc(privateDisabledTitle) + '" ') +
               'onclick="setReplyScope(\'' + post.id + '\', \'private\')">&#x1F512; ' + esc(t("replyPrivate")) + "</button>" +
               "</div>" +
-              (canUsePrivateReply && currentReplyMode === "private" && me && me.unitNumber
-                ? '<button type="button" class="btn btn-sm" title="' + esc(isDa ? "Indsæt mit lejligheds-/husnr." : "Insert my unit #") + '" onclick="insertMyUnitIntoReply(\'' + post.id + '\')">&#x1F512; #</button>'
-                : "") +
               '<button type="submit" class="btn btn-sm" style="' + replySubmitStyle + '">' + replySubmitLabel + "</button>" +
               "</div></form>";
           }
@@ -3661,13 +3633,19 @@
 
         html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">';
         if (me && cx && me.id !== target.id) {
-          if (activeUserCardPostId && !hasHandshakedUserOnPost(me.id, target.id, activeUserCardPostId)) {
+          var existingModalHs = activeUserCardPostId
+            ? hasHandshakedUserOnPost(me.id, target.id, activeUserCardPostId)
+            : (state.handshakes || []).some(function (h) { return h.fromUserId === me.id && h.targetUserId === target.id; });
+          var withdrawPostId = activeUserCardPostId || ((state.handshakes || []).slice().reverse().find(function (h) {
+            return h.fromUserId === me.id && h.targetUserId === target.id;
+          }) || {}).postId || "";
+          if (activeUserCardPostId && !existingModalHs) {
             html +=
               '<button type="button" class="btn btn-primary" onclick="giveHandshake(\'' + esc(target.id) + '\', \'' + esc(activeUserCardPostId) + '\')"><span class="handshake-sign">+</span> &#x1F91D; ' +
               (isDa ? "Giv håndtryk" : "Give Handshake") + " (" + handshakes + ")</button>";
-          } else if (activeUserCardPostId && hasHandshakedUserOnPost(me.id, target.id, activeUserCardPostId)) {
+          } else if (existingModalHs && withdrawPostId) {
             html +=
-              '<button type="button" class="btn" style="border-color:#dc2626;color:#dc2626;" onclick="withdrawHandshake(\'' + esc(target.id) + '\', \'' + esc(activeUserCardPostId) + '\')"><span class="handshake-sign handshake-sign-remove">&minus;</span> &#x1F91D; ' +
+              '<button type="button" class="btn" style="border-color:#dc2626;color:#dc2626;" onclick="withdrawHandshake(\'' + esc(target.id) + '\', \'' + esc(withdrawPostId) + '\')"><span class="handshake-sign handshake-sign-remove">&minus;</span> &#x1F91D; ' +
               (isDa ? "Træk håndtryk tilbage" : "Withdraw Handshake") +
               " (" + handshakes + ")</button>";
           }
