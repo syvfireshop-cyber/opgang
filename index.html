@@ -2942,8 +2942,9 @@
 
         var addrs = ensureComplexAddresses(cx);
         var addrSummary = addrs.map(function (a) { return a.address; }).join(" · ");
+        var hasMultipleEntrances = addrs.length > 1;
         var entranceSelectHtml = "";
-        if (addrs.length > 1) {
+        if (hasMultipleEntrances) {
           var isDaHeader = state.lang === "da";
           var allEntLabel = (isDaHeader ? "Alle " : "All ") + getCommunityBaseName(cx.name);
           var entHeaderOpts =
@@ -2960,12 +2961,18 @@
         }
         var canSwitchAll = isMainAdmin() && state.complexes.length > 1;
         if (!canSwitchAll) {
-          container.innerHTML =
-            brandLogoHtml +
-            '<span class="brand-complex-name complex-static" title="' + esc(cx.name + " · " + cx.inviteCode + " · " + addrSummary) + '">' +
-            '<span class="brand-sep">&middot;</span>' + esc(cx.name) +
-            "</span></div>" +
-            entranceSelectHtml;
+          if (hasMultipleEntrances) {
+            container.innerHTML =
+              brandLogoHtml +
+              "</div>" +
+              entranceSelectHtml;
+          } else {
+            container.innerHTML =
+              brandLogoHtml +
+              '<span class="brand-complex-name complex-static" title="' + esc(cx.name + " · " + cx.inviteCode + " · " + addrSummary) + '">' +
+              '<span class="brand-sep">&middot;</span>' + esc(cx.name) +
+              "</span></div>";
+          }
         } else {
           var opts = "";
           state.complexes.forEach(function (item) {
