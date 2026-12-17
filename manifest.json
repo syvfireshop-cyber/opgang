@@ -3,7 +3,7 @@
   "short_name": "OPGANG",
   "description": "Calm, resident-led noticeboard for entrances and houses forming a community.",
   "start_url": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#f4f5f7",
   "theme_color": "#0f172a",
   "icons": [
