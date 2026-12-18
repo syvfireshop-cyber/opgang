@@ -3564,13 +3564,14 @@
 
       function renderPrivateMsgCard(pm, post, me, cx, isDa, isArchivedView) {
         var pmFrom = getUserById(pm.fromUserId);
-        var otherId = pm.fromUserId === me.id ? pm.toUserId : pm.fromUserId;
+        var isMySentPm = Boolean(me && pm.fromUserId === me.id);
+        var otherId = isMySentPm ? pm.toUserId : pm.fromUserId;
         var otherUser = getUserById(otherId);
         var readBy = Array.isArray(pm.readBy) ? pm.readBy : [];
         var isUnread = pm.toUserId === me.id && readBy.indexOf(me.id) === -1;
         var composerKey = "pm-" + pm.id;
         var rootReplyId = pm.rootReplyId || (pm.replyToType === "reply" ? pm.replyToId : "");
-        var isComposerOpen = Boolean(!isArchivedView && activeInlinePmComposer && activeInlinePmComposer.postId === post.id && activeInlinePmComposer.key === composerKey);
+        var isComposerOpen = Boolean(!isArchivedView && !isMySentPm && activeInlinePmComposer && activeInlinePmComposer.postId === post.id && activeInlinePmComposer.key === composerKey);
         var out =
           '<div class="private-msg-item">' +
           '<div class="private-msg-meta">' +
@@ -3579,7 +3580,7 @@
           ' <span class="post-age">&middot; ' + esc(formatAge(pm.createdAt)) + "</span>" +
           (isUnread ? ' <span class="dm-unread-dot">' + (isDa ? "Ny" : "New") + "</span>" : "") +
           "</span>";
-        if (!isArchivedView) {
+        if (!isArchivedView && !isMySentPm) {
           var pmReplyBtnHtml = otherUser && otherUser.id !== me.id && canSendPrivateMessage(me, otherUser, cx)
             ? '<button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openInlinePmComposer(\'' + esc(composerKey) + '\', \'' + post.id + '\', \'' + esc(otherUser.id) + '\', \'pm\', \'' + esc(pm.id) + '\', \'' + esc(rootReplyId) + '\')">' +
               esc(t("replyPrivateBtn")) + "</button>"
@@ -7592,7 +7593,7 @@
         }
         var name = document.getElementById("cxName").value.trim();
         var postal = document.getElementById("cxPostal").value.trim();
-        var countryl = document.getElementById("cxCountry");
+        var countryEl = document.getElementById("cxCountry");
         var explicitCountry = countryEl ? countryEl.value : "";
         if (!validateTextRange(name, 2, 80)) {
           alert("Community name must be between 2 and 80 characters.");
