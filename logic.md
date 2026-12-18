@@ -64,8 +64,8 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
   - After `23:59` (`>= 24h`): displayed in whole days (`1d`, `2d`, ...).
   - Shown on every post card header, every public reply, and every private message.
   - **Thread Hierarchy & Multi-Line Reply Composer:**
-  - **Public replies** and **`Only to OP`** post-level private messages live in `.replies-box` under the post root.
-  - **Reply-targeted private replies** (`rootReplyId`) nest directly inside `.reply-private-sublist` beneath the specific reply being answered.
+  - **Public replies** (`.reply-user-group`) and **`Only to OP`** post-level private conversations (`.private-convo-group`) live in `.replies-box` under the post root, each **grouped by user and ordered most recent first** (both user groups and items within each group).
+  - **Reply-targeted private replies** (`rootReplyId`) nest directly inside `.reply-private-sublist` beneath the specific reply being answered, likewise **grouped by user and ordered most recent first**.
   - Reply composers use multi-line `<textarea>` fields so pressing `Enter` inserts a new line; replies send only when clicking **Send** / **Send Privately**.
   - The post-level reply form (`.post-reply-composer`) is visually separated below `.replies-box` so it is clear replies target the **post**, not the latest reply.
 - **Board Archive Tab (`tab-archive`):**

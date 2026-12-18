@@ -237,6 +237,13 @@
       border-color: #2c4a75;
       color: var(--text);
     }
+    body.dark-theme .private-convo-group {
+      background: #101927;
+      border-color: #2c4a75;
+    }
+    body.dark-theme .private-convo-head {
+      color: #93c5fd;
+    }
     body.dark-theme .private-msg-meta {
       color: #93c5fd;
     }
@@ -1563,10 +1570,38 @@
     .private-msg-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       margin-top: 8px;
       padding-top: 8px;
       border-top: 1px dashed #cbd5e1;
+    }
+    .private-convo-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 8px;
+      background: #f8fbff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+    }
+    .private-convo-head {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .reply-user-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .reply-user-group:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
     }
     .private-msg-item {
       background: #eff6ff;
@@ -3602,6 +3637,54 @@
         return out;
       }
 
+      function groupItemsByUserMostRecentFirst(items, getUserIdFn, getTimeFn) {
+        var buckets = {};
+        var orderKeys = [];
+        (items || []).forEach(function (item) {
+          var uid = getUserIdFn(item) || "unknown";
+          if (!buckets[uid]) {
+            buckets[uid] = { userId: uid, items: [], latestAt: 0 };
+            orderKeys.push(uid);
+          }
+          buckets[uid].items.push(item);
+        });
+        var groups = orderKeys.map(function (uid) {
+          var g = buckets[uid];
+          g.items.sort(function (a, b) {
+            return (getTimeFn(b) || 0) - (getTimeFn(a) || 0);
+          });
+          g.latestAt = g.items.length ? (getTimeFn(g.items[0]) || 0) : 0;
+          return g;
+        });
+        groups.sort(function (a, b) {
+          return b.latestAt - a.latestAt;
+        });
+        return groups;
+      }
+
+      function renderPrivateConversationGroups(pms, post, me, cx, isDa, isArchivedView) {
+        var groups = groupItemsByUserMostRecentFirst(
+          pms,
+          function (pm) { return pm.fromUserId === me.id ? pm.toUserId : pm.fromUserId; },
+          function (pm) { return pm.createdAt || 0; }
+        );
+        var out = "";
+        groups.forEach(function (grp) {
+          var partner = getUserById(grp.userId);
+          out +=
+            '<div class="private-convo-group">' +
+            '<div class="private-convo-head">' +
+            "<span>@" + esc(partner.username || "neighbor") + "</span>" +
+            '<span>' + grp.items.length + " " + (isDa ? "privat" : "private") + "</span>" +
+            "</div>";
+          grp.items.forEach(function (pm) {
+            out += renderPrivateMsgCard(pm, post, me, cx, isDa, isArchivedView);
+          });
+          out += "</div>";
+        });
+        return out;
+      }
+
       function renderPostCard(post, isDarkCard, isFirstInGroup, readOnlyArchive) {
         var cx = getCurrentComplex();
         var tp = getTopicMeta(post.topic);
@@ -3751,70 +3834,77 @@
           if (!replies.length && !visibleThreadPms.length) {
             html += '<div style="font-size:12px;color:var(--muted);">No replies yet.</div>';
           } else {
-            replies.forEach(function (r) {
-              var rUser = getUserById(r.authorId);
-              var isReplyAuthor = Boolean(me && me.id === r.authorId);
-              var isReplyRemoved = r.status === "removed";
-              var replyFlagBadge = isReplyRemoved
-                ? ' <span class="badge badge-disabled">Removed &middot; Hidden from residents</span>'
-                : (r.flagged ? ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>' : "");
-              var replyComposerKey = "reply-" + r.id;
-              var replyComposerOpen = Boolean(!isArchivedView && !isReplyRemoved && activeInlinePmComposer && activeInlinePmComposer.postId === post.id && activeInlinePmComposer.key === replyComposerKey);
-              var nestedReplyPms = visibleThreadPms.filter(function (pm) {
-                var rootRid = pm.rootReplyId || (pm.replyToType === "reply" ? pm.replyToId : "");
-                return rootRid === r.id;
-              });
-              var replyActions = "";
-              if (!isArchivedView && !isReplyRemoved) {
-                if (me && me.verified && !isReplyAuthor && canSendPrivateMessage(me, rUser, cx)) {
-                  replyActions +=
-                    '<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:11px;" title="' +
-                    esc(isDa ? "Svar @" + rUser.username + " privat" : "Answer @" + rUser.username + " privately") +
-                    '" onclick="openInlinePmComposer(\'' + esc(replyComposerKey) + '\', \'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\', \'' + esc(r.id) + '\')">' +
-                    (isDa ? "Svar privat" : "Reply privately") + "</button>";
-                }
-                if (me && me.verified && !isReplyAuthor) {
-                  replyActions += '<button type="button" class="btn btn-sm" style="padding:1px 5px;font-size:11px;" title="' + esc(isDa ? "Rapportér svar" : "Flag reply") + '" onclick="openFlagModal(\'reply\', \'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9;</button>';
-                }
-                if (admin && r.flagged) {
-                  replyActions += '<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:11px;" onclick="clearReplyFlag(\'' + post.id + '\', \'' + r.id + '\')">Clear Flag</button>';
-                }
-                if (admin) {
-                  replyActions += '<button type="button" class="btn btn-sm btn-danger" style="padding:1px 6px;font-size:11px;" onclick="removeReply(\'' + post.id + '\', \'' + r.id + '\')">Remove</button>';
-                }
-              } else if (admin && isReplyRemoved) {
-                replyActions += '<button type="button" class="btn btn-sm btn-primary" style="padding:1px 6px;font-size:11px;" onclick="restoreReply(\'' + post.id + '\', \'' + r.id + '\')">Restore</button>';
-              }
-              html +=
-                '<div class="reply-item">' +
-                '<div class="reply-item-head">' +
-                '<div style="flex:1 1 180px;min-width:0;">' + renderUserLink(rUser, post.id) + " " + renderHandshakePill(rUser, isArchivedView ? null : post.id) + ' <span class="post-age">&middot; ' + esc(formatAge(r.createdAt)) + "</span>" + replyFlagBadge + "</div>" +
-                (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;align-items:center;">' + replyActions + "</div>" : "") +
-                "</div>" +
-                '<div class="reply-body">' + esc(r.body) + "</div>";
-              if (nestedReplyPms.length || replyComposerOpen) {
-                html += '<div class="reply-private-sublist">';
-                nestedReplyPms.forEach(function (pm) {
-                  html += renderPrivateMsgCard(pm, post, me, cx, isDa, isArchivedView);
+            var replyGroups = groupItemsByUserMostRecentFirst(
+              replies,
+              function (r) { return r.authorId || "unknown"; },
+              function (r) { return r.createdAt || 0; }
+            );
+            replyGroups.forEach(function (rGrp) {
+              html += '<div class="reply-user-group">';
+              rGrp.items.forEach(function (r) {
+                var rUser = getUserById(r.authorId);
+                var isReplyAuthor = Boolean(me && me.id === r.authorId);
+                var isReplyRemoved = r.status === "removed";
+                var replyFlagBadge = isReplyRemoved
+                  ? ' <span class="badge badge-disabled">Removed &middot; Hidden from residents</span>'
+                  : (r.flagged ? ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>' : "");
+                var replyComposerKey = "reply-" + r.id;
+                var replyComposerOpen = Boolean(!isArchivedView && !isReplyRemoved && activeInlinePmComposer && activeInlinePmComposer.postId === post.id && activeInlinePmComposer.key === replyComposerKey);
+                var nestedReplyPms = visibleThreadPms.filter(function (pm) {
+                  var rootRid = pm.rootReplyId || (pm.replyToType === "reply" ? pm.replyToId : "");
+                  return rootRid === r.id;
                 });
-                if (replyComposerOpen) {
-                  html +=
-                    '<form class="inline-private-reply-form" onsubmit="submitInlinePmReply(event, \'' + esc(replyComposerKey) + '\', \'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\', \'' + esc(r.id) + '\')">' +
-                    '<textarea id="inline-pm-input-' + esc(replyComposerKey) + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
-                    '<button type="submit" class="btn btn-sm" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
-                    '<button type="button" class="btn btn-sm" onclick="closeInlinePmComposer()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
-                    "</form>";
+                var replyActions = "";
+                if (!isArchivedView && !isReplyRemoved) {
+                  if (me && me.verified && !isReplyAuthor && canSendPrivateMessage(me, rUser, cx)) {
+                    replyActions +=
+                      '<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:11px;" title="' +
+                      esc(isDa ? "Svar @" + rUser.username + " privat" : "Answer @" + rUser.username + " privately") +
+                      '" onclick="openInlinePmComposer(\'' + esc(replyComposerKey) + '\', \'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\', \'' + esc(r.id) + '\')">' +
+                      (isDa ? "Svar privat" : "Reply privately") + "</button>";
+                  }
+                  if (me && me.verified && !isReplyAuthor) {
+                    replyActions += '<button type="button" class="btn btn-sm" style="padding:1px 5px;font-size:11px;" title="' + esc(isDa ? "Rapportér svar" : "Flag reply") + '" onclick="openFlagModal(\'reply\', \'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9;</button>';
+                  }
+                  if (admin && r.flagged) {
+                    replyActions += '<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:11px;" onclick="clearReplyFlag(\'' + post.id + '\', \'' + r.id + '\')">Clear Flag</button>';
+                  }
+                  if (admin) {
+                    replyActions += '<button type="button" class="btn btn-sm btn-danger" style="padding:1px 6px;font-size:11px;" onclick="removeReply(\'' + post.id + '\', \'' + r.id + '\')">Remove</button>';
+                  }
+                } else if (admin && isReplyRemoved) {
+                  replyActions += '<button type="button" class="btn btn-sm btn-primary" style="padding:1px 6px;font-size:11px;" onclick="restoreReply(\'' + post.id + '\', \'' + r.id + '\')">Restore</button>';
+                }
+                html +=
+                  '<div class="reply-item">' +
+                  '<div class="reply-item-head">' +
+                  '<div style="flex:1 1 180px;min-width:0;">' + renderUserLink(rUser, post.id) + " " + renderHandshakePill(rUser, isArchivedView ? null : post.id) + ' <span class="post-age">&middot; ' + esc(formatAge(r.createdAt)) + "</span>" + replyFlagBadge + "</div>" +
+                  (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;align-items:center;">' + replyActions + "</div>" : "") +
+                  "</div>" +
+                  '<div class="reply-body">' + esc(r.body) + "</div>";
+                if (nestedReplyPms.length || replyComposerOpen) {
+                  html += '<div class="reply-private-sublist">';
+                  if (nestedReplyPms.length) {
+                    html += renderPrivateConversationGroups(nestedReplyPms, post, me, cx, isDa, isArchivedView);
+                  }
+                  if (replyComposerOpen) {
+                    html +=
+                      '<form class="inline-private-reply-form" onsubmit="submitInlinePmReply(event, \'' + esc(replyComposerKey) + '\', \'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\', \'' + esc(r.id) + '\')">' +
+                      '<textarea id="inline-pm-input-' + esc(replyComposerKey) + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
+                      '<button type="submit" class="btn btn-sm" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
+                      '<button type="button" class="btn btn-sm" onclick="closeInlinePmComposer()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
+                      "</form>";
+                  }
+                  html += "</div>";
                 }
                 html += "</div>";
-              }
+              });
               html += "</div>";
             });
           }
           if (rootPms.length) {
             html += '<div class="private-msg-list">';
-            rootPms.forEach(function (pm) {
-              html += renderPrivateMsgCard(pm, post, me, cx, isDa, isArchivedView);
-            });
+            html += renderPrivateConversationGroups(rootPms, post, me, cx, isDa, isArchivedView);
             html += "</div>";
           }
           html += "</div>";
