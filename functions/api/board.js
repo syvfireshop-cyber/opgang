@@ -172,22 +172,58 @@ export async function onRequestGet({ request, env }) {
     return Response.json({ complexes });
   }
 
-  const [postsRes, resourcesRes, adminsRes] = await Promise.all([
+  const [postsRes, resourcesRes, adminsRes, postTopicsRes, postAudiencesRes, participantsRes, communityTopicsRes] = await Promise.all([
     env.DB.prepare(
-      "SELECT * FROM posts WHERE complex_id = ? ORDER BY pinned DESC, last_activity_at DESC"
+      "SELECT * FROM posts WHERE complex_id = ? ORDER BY last_activity_at DESC, created_at DESC"
     ).bind(allowedComplexId).all(),
     env.DB.prepare(
       "SELECT * FROM resources WHERE complex_id = ? ORDER BY created_at DESC"
     ).bind(allowedComplexId).all(),
     env.DB.prepare(
       "SELECT identifier, added_by, created_at FROM complex_admins WHERE complex_id = ?"
+    ).bind(allowedComplexId).all(),
+    env.DB.prepare(
+      "SELECT post_id, topic_id, is_primary FROM post_topics WHERE post_id IN (SELECT id FROM posts WHERE complex_id = ?) ORDER BY is_primary DESC"
+    ).bind(allowedComplexId).all(),
+    env.DB.prepare(
+      "SELECT post_id, entrance_address FROM post_audiences WHERE complex_id = ?"
+    ).bind(allowedComplexId).all(),
+    env.DB.prepare(
+      "SELECT post_id, user_id, last_replied_at FROM post_participants WHERE post_id IN (SELECT id FROM posts WHERE complex_id = ?)"
+    ).bind(allowedComplexId).all(),
+    env.DB.prepare(
+      "SELECT topic_id, enabled FROM community_topics WHERE complex_id = ?"
     ).bind(allowedComplexId).all()
   ]);
+
+  const topicsByPost = new Map();
+  for (const row of postTopicsRes.results || []) {
+    if (!topicsByPost.has(row.post_id)) topicsByPost.set(row.post_id, []);
+    topicsByPost.get(row.post_id).push(row.topic_id);
+  }
+  const audiencesByPost = new Map();
+  for (const row of postAudiencesRes.results || []) {
+    if (!audiencesByPost.has(row.post_id)) audiencesByPost.set(row.post_id, []);
+    audiencesByPost.get(row.post_id).push(row.entrance_address);
+  }
+  const participantsByPost = new Map();
+  for (const row of participantsRes.results || []) {
+    if (!participantsByPost.has(row.post_id)) participantsByPost.set(row.post_id, []);
+    participantsByPost.get(row.post_id).push(row.user_id);
+  }
+
+  const enrichedPosts = (postsRes.results || []).map((p) => ({
+    ...p,
+    topics: topicsByPost.get(p.id) || (p.topic ? [p.topic] : []),
+    audiences: audiencesByPost.get(p.id) || (p.entrance_or_street ? [p.entrance_or_street] : []),
+    participantIds: participantsByPost.get(p.id) || []
+  }));
 
   return Response.json({
     complexes,
     addresses: byComplex.get(allowedComplexId) || [],
-    posts: postsRes.results,
+    communityTopics: (communityTopicsRes.results || []).filter((t) => t.enabled).map((t) => t.topic_id),
+    posts: enrichedPosts,
     resources: resourcesRes.results,
     admins: adminsRes.results
   });
@@ -342,6 +378,14 @@ export async function onRequestPost({ request, env }) {
         `INSERT INTO complex_addresses (complex_id, address, normalized_address, postal_code, label, is_primary, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       ).bind(id, entry.address, entry.normalizedAddress, entry.postalCode, entry.label, entry.isPrimary, now)
+    );
+  }
+
+  for (const topicId of finalTopics) {
+    statements.push(
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO community_topics (complex_id, topic_id, enabled, added_at) VALUES (?, ?, 1, ?)`
+      ).bind(id, topicId, now)
     );
   }
 

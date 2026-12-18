@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caesar+Dressing&display=swap" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32' fill='none' stroke='%23f8fafc' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 50V26h16v24' fill='none' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='36' cy='38' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000000'/%3E%3Cpath d='M14 56V10H50V56' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M23 56V30H41V56' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M34 44H37Q38.5 44 38.5 46' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='square'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f4f5f7;
@@ -41,27 +41,36 @@
       -webkit-font-smoothing: antialiased;
     }
     body.classic-theme {
-      --bg: #faf3e2;
-      --surface: #fffdf7;
-      --surface-alt: #fbf2dc;
-      --border: #e7d4ae;
-      --text: #3d2810;
-      --muted: #825e32;
-      --accent: #b06d14;
-      --accent-soft: #fde9c2;
+      --bg: #faf6ec;
+      --surface: #fffdf8;
+      --surface-alt: #f6eedb;
+      --border: #e2d4b7;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #9a6b2f;
+      --accent-soft: #f3e6c8;
     }
     body.classic-theme .topbar {
-      background: rgba(250, 243, 226, 0.94);
+      background: rgba(250, 246, 236, 0.94);
     }
     body.classic-theme .brand-merged {
-      background: #a86812;
+      background: #efe3c4;
+      color: #111827;
+    }
+    body.classic-theme .brand-complex-name {
+      color: #111827;
+    }
+    body.classic-theme .brand-complex-select {
+      background: rgba(255, 255, 255, 0.78);
+      color: #111827;
+      border-color: rgba(17, 24, 39, 0.22);
     }
     body.classic-theme .tabs {
-      background: #f2e4c4;
+      background: #efe6d0;
     }
     body.classic-theme .topbar .tab-btn.active {
-      background: #fffdf7;
-      color: #9c5f0f;
+      background: #ffffff;
+      color: #111827;
     }
     body.classic-theme .btn:hover {
       background: #f5e9cf;
@@ -83,8 +92,19 @@
       background: rgba(14, 17, 22, 0.94);
     }
     body.dark-theme .brand-merged {
-      background: #2f2516;
+      background: #232824;
       color: #f8f2e4;
+    }
+    body.dark-theme .opgang-wordmark {
+      color: #4ade80;
+    }
+    body.dark-theme .btn-profile {
+      background: #1e2d42;
+      border-color: #3b5980;
+      color: #dbeafe;
+    }
+    body.dark-theme .btn-profile:hover {
+      background: #263a54;
     }
     body.dark-theme .tabs {
       background: #1f242d;
@@ -128,7 +148,19 @@
       border-color: var(--border);
       color: var(--text);
     }
+    body.dark-theme .post-card.topic-colored {
+      color: var(--text);
+    }
+    body.dark-theme .post-card.topic-colored .post-meta,
+    body.dark-theme .post-card.topic-colored .post-meta strong,
+    body.dark-theme .post-card.topic-colored .post-title,
+    body.dark-theme .post-card.topic-colored .post-body,
+    body.dark-theme .post-card.topic-colored .user-link {
+      color: var(--text);
+    }
     body.dark-theme .post-card.topic-colored .replies-box,
+    body.dark-theme .post-card.topic-colored .post-reply-composer,
+    body.dark-theme .post-reply-composer,
     body.dark-theme .replies-box,
     body.dark-theme .archive-section {
       background: #14171d;
@@ -238,11 +270,11 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px 10px;
-      background: var(--accent);
-      color: #ffffff;
+      background: #efe3c4;
+      color: #111827;
       border-radius: 0;
-      -webkit-clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 100%, 0% 100%);
-      clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 100%, 0% 100%);
+      -webkit-clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
       padding: 7px 14px;
     }
     .brand-merged-main {
@@ -311,6 +343,15 @@
       background: #15803d;
       border-color: #166534;
     }
+    .btn-profile {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+    .btn-profile:hover {
+      background: #bfdbfe;
+      border-color: #60a5fa;
+    }
     .brand-btn {
       display: inline-flex;
       align-items: center;
@@ -330,16 +371,17 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-weight: 700;
+      color: #16a34a;
       display: inline-flex;
-      align-items: baseline;
+      align-items: center;
       line-height: 1;
     }
     .opgang-a-glyph {
       display: inline-block;
-      width: 0.92em;
-      height: 0.86em;
-      vertical-align: -0.04em;
-      margin: 0 0.01em;
+      width: 0.94em;
+      height: 0.94em;
+      vertical-align: -0.08em;
+      margin: 0 0.05em 0 0.02em;
       flex-shrink: 0;
     }
     .opgang-icon {
@@ -571,27 +613,60 @@
     }
     .post-card:not(.topic-colored):nth-child(even) { background: #fafbfc; }
     .post-card.topic-colored {
-      color: #ffffff;
-      border-radius: 5px;
+      color: #000000;
+      border-radius: 4px;
       border-width: 1px;
     }
+    .post-card-header {
+      padding: 6px 12px;
+      margin: -2px -4px 4px;
+      border-radius: 0;
+      -webkit-clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+      clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+    }
     .post-card.topic-colored .post-meta {
-      color: rgba(255, 255, 255, 0.92);
+      color: #1f2937;
     }
     .post-card.topic-colored .post-meta strong,
     .post-card.topic-colored .post-title,
     .post-card.topic-colored .post-body {
-      color: #ffffff;
+      color: #000000;
+    }
+    .post-card.topic-colored .user-link {
+      color: #000000;
+      text-decoration-color: rgba(0, 0, 0, 0.35);
+    }
+    .post-card.topic-colored .handshake-sign-add {
+      color: #15803d;
     }
     .post-card.topic-colored .post-img {
       background: #ffffff;
-      border-color: rgba(255, 255, 255, 0.45);
+      border-color: rgba(0, 0, 0, 0.14);
     }
-    .post-card.topic-colored .replies-box {
+    .post-card.topic-colored .replies-box,
+    .post-card.topic-colored .post-reply-composer {
       background: #ffffff;
-      color: var(--text);
+      color: #000000;
       border: 1px solid rgba(15, 23, 42, 0.14);
       border-radius: 4px;
+    }
+    .post-reply-composer {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .post-reply-composer-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .post-age {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.72;
     }
     .post-card.topic-colored .notice {
       background: #ffffff;
@@ -1466,20 +1541,14 @@
       <div class="brand-merged" id="complexSelectorContainer">
         <div class="brand-merged-main" onclick="setTab('pitch')" title="About OPGANG">
           <span class="brand-logo-group">
-            <svg class="opgang-icon" width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">
-              <rect width="64" height="64" rx="16" fill="#0f172a"/>
-              <path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>
-            </svg>
-            <span class="opgang-wordmark" aria-label="OPGANG">OPG<svg class="opgang-a-glyph" viewBox="0 0 28 24" aria-hidden="true"><path d="M2.5 22 L11 2.2 L17 2.2 L25.5 22 M6.1 13.8 H21.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter"/><path d="M9.5 22 L11.5 9 H16.5 L18.5 22 M11 2.2 L11.5 9 M17 2.2 L16.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" opacity="0.88"/></svg>NG</span>
+            <span class="opgang-wordmark" aria-label="OPGANG">OPG<svg class="opgang-a-glyph" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#000000"/><path d="M14 56V10H50V56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/><path d="M23 56V30H41V56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/><path d="M34 44H37Q38.5 44 38.5 46" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="square"/></svg>NG</span>
           </span>
         </div>
       </div>
 
       <div class="topbar-actions">
         <button class="btn btn-post" id="newPostBtn" onclick="openPostModal()">+ post</button>
-        <button class="btn btn-icon" id="profileBtn" onclick="openProfileModal()" title="Profile &amp; Settings" aria-label="Profile &amp; Settings">
+        <button class="btn btn-icon btn-profile" id="profileBtn" onclick="openProfileModal()" title="Profile &amp; Settings" aria-label="Profile &amp; Settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
             <circle cx="12" cy="7" r="4"/>
@@ -1653,13 +1722,13 @@
       var MAX_POST_TITLE_LEN = 80;
 
       var ALL_TOPICS = [
-        { id: "general", color: "#475569", classicColor: "#9c7430", darkColor: "#2b251c", rgb: "71, 85, 105", en: "General", da: "Generelt" },
-        { id: "update", color: "#ea580c", classicColor: "#cf6214", darkColor: "#422310", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
-        { id: "free", color: "#16a34a", classicColor: "#58783e", darkColor: "#1d2c19", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
-        { id: "favor", color: "#0284c7", classicColor: "#c88616", darkColor: "#362611", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
-        { id: "amenity", color: "#7c3aed", classicColor: "#a85d2e", darkColor: "#351e18", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
-        { id: "storage", color: "#0d9488", classicColor: "#56705b", darkColor: "#1b2820", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
-        { id: "recs", color: "#db2777", classicColor: "#9e5858", darkColor: "#351c20", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
+        { id: "general", color: "#475569", classicColor: "#c8a96e", classicBg: "#f5ebd4", classicHeaderBg: "#ead8b1", darkColor: "#242019", darkHeaderColor: "#332c22", rgb: "71, 85, 105", en: "General", da: "Generelt" },
+        { id: "update", color: "#ea580c", classicColor: "#e67e35", classicBg: "#fce5d4", classicHeaderBg: "#f9cfb0", darkColor: "#331c0e", darkHeaderColor: "#462613", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
+        { id: "free", color: "#16a34a", classicColor: "#5a9a5a", classicBg: "#e3f2df", classicHeaderBg: "#cae4c3", darkColor: "#182416", darkHeaderColor: "#22341f", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
+        { id: "favor", color: "#0284c7", classicColor: "#d49b2a", classicBg: "#fcf0cf", classicHeaderBg: "#f6df9e", darkColor: "#2a1f10", darkHeaderColor: "#3b2b16", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
+        { id: "amenity", color: "#7c3aed", classicColor: "#b87456", classicBg: "#f6e3da", classicHeaderBg: "#ecc7b6", darkColor: "#2a1914", darkHeaderColor: "#3b221b", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
+        { id: "storage", color: "#0d9488", classicColor: "#4f8a78", classicBg: "#dfece6", classicHeaderBg: "#c4ddd2", darkColor: "#16211b", darkHeaderColor: "#1f2e26", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
+        { id: "recs", color: "#db2777", classicColor: "#c06c7a", classicBg: "#f7e2e6", classicHeaderBg: "#ecc5cd", darkColor: "#2a171b", darkHeaderColor: "#3b2026", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
       ];
 
       function ensureComplexTopics(cx) {
@@ -1714,14 +1783,16 @@
           tabPitch: "About",
           postBtn: "+ post",
           allTopics: "All",
+          myReplies: "My Replies",
           allEntrances: "All streets",
           archiveTitle: "Board Archive",
           archiveHint: "Posts inactive for 7+ days move here automatically unless pinned by an admin.",
-          replyPlaceholder: "Write a reply...",
+          replyPlaceholder: "Write a reply to post...",
+          replyToPostLabel: "Reply to post",
           replyBtn: "Send",
           replyPrivateBtn: "Send Privately",
           replyAll: "All",
-          replyPrivate: "Private",
+          replyPrivate: "Only to OP",
           onlyScopeLabel: "Only: ",
           forEveryone: "For Everyone",
           pinned: "PINNED",
@@ -1738,14 +1809,16 @@
           tabPitch: "Om",
           postBtn: "+ Opret",
           allTopics: "Alle",
+          myReplies: "Mine svar",
           allEntrances: "Alle gader",
           archiveTitle: "Tavlearkiv",
           archiveHint: "Opslag uden aktivitet i 7+ dage flyttes automatisk hertil, medmindre de er fastgjort af en admin.",
-          replyPlaceholder: "Skriv et svar...",
+          replyPlaceholder: "Skriv et svar til opslaget...",
+          replyToPostLabel: "Svar på opslag",
           replyBtn: "Send",
           replyPrivateBtn: "Send privat",
           replyAll: "Alle",
-          replyPrivate: "Privat",
+          replyPrivate: "Kun til OP",
           onlyScopeLabel: "Kun: ",
           forEveryone: "Til alle",
           pinned: "FASTGJORT",
@@ -1768,7 +1841,7 @@
         { key: "replyBtn", label: "Send Reply Button" },
         { key: "replyPrivateBtn", label: "Send Privately Button" },
         { key: "replyAll", label: "Reply Scope: All" },
-        { key: "replyPrivate", label: "Reply Scope: Private" },
+        { key: "replyPrivate", label: "Reply Scope: Only to OP" },
         { key: "onlyScopeLabel", label: "Post Scope Prefix (Only)" },
         { key: "forEveryone", label: "Post Scope: Everyone" },
         { key: "pinned", label: "Pinned Badge" },
@@ -2828,6 +2901,7 @@
         var initial = seedState();
         deduplicateComplexes(initial);
         if (runtimeAppEnv === "test") ensureSampleRoleUsers(initial);
+        syncRelationalModel(initial);
         saveState(initial);
         return initial;
       }
@@ -2835,10 +2909,92 @@
       var state = loadState();
       var inlinePmState = null;
 
+      // Keep Many-to-Many (M:N) relational tables mirrored cleanly in client state alongside normalized arrays
+      function syncRelationalModel(st) {
+        var target = st || state;
+        if (!target) return target;
+        var memberships = [];
+        var communityTopics = [];
+        var postTopics = [];
+        var postAudiences = [];
+        var participantsMap = {};
+        var pmRecipients = [];
+
+        (target.users || []).forEach(function (u) {
+          if (!u || !u.id || !u.complexId) return;
+          var cx = (target.complexes || []).find(function (c) { return c.id === u.complexId; });
+          var role = isAppAdminEmail(u.email) ? "app_admin" : (cx && isUserLocalAdminOf(u, cx) ? "local_admin" : "resident");
+          memberships.push({ complexId: u.complexId, userId: u.id, role: role, joinedAt: u.createdAt || 0 });
+        });
+        (target.complexes || []).forEach(function (cx) {
+          (cx.enabledTopics || DEFAULT_BUILDING_TOPICS).forEach(function (tpId) {
+            communityTopics.push({ complexId: cx.id, topicId: tpId, enabled: true });
+          });
+        });
+        (target.posts || []).forEach(function (p) {
+          if (!p || !p.id) return;
+          var tList = Array.isArray(p.topics) && p.topics.length ? p.topics.slice() : (p.topic ? [p.topic] : ["general"]);
+          p.topics = tList;
+          if (!p.topic) p.topic = tList[0];
+          tList.forEach(function (tpId, idx) {
+            postTopics.push({ postId: p.id, topicId: tpId, isPrimary: idx === 0 });
+          });
+          var audList = Array.isArray(p.audiences) && p.audiences.length ? p.audiences.slice() : (p.entrance ? [p.entrance] : []);
+          p.audiences = audList;
+          audList.forEach(function (addr) {
+            postAudiences.push({ postId: p.id, complexId: p.complexId, entranceAddress: addr });
+          });
+          (p.replies || []).forEach(function (r) {
+            if (!r || !r.authorId) return;
+            var k = p.id + "|" + r.authorId;
+            participantsMap[k] = { postId: p.id, userId: r.authorId, lastRepliedAt: Math.max((participantsMap[k] && participantsMap[k].lastRepliedAt) || 0, r.createdAt || 0) };
+          });
+        });
+        (target.privateMessages || []).forEach(function (pm) {
+          if (!pm || !pm.id) return;
+          if (pm.postId && pm.fromUserId) {
+            var k = pm.postId + "|" + pm.fromUserId;
+            participantsMap[k] = { postId: pm.postId, userId: pm.fromUserId, lastRepliedAt: Math.max((participantsMap[k] && participantsMap[k].lastRepliedAt) || 0, pm.createdAt || 0) };
+          }
+          if (pm.toUserId) {
+            var readBy = Array.isArray(pm.readBy) ? pm.readBy : [];
+            pmRecipients.push({ messageId: pm.id, recipientUserId: pm.toUserId, rootReplyId: pm.rootReplyId || "", read: readBy.indexOf(pm.toUserId) !== -1 });
+          }
+        });
+        target.relations = {
+          communityMemberships: memberships,
+          communityTopics: communityTopics,
+          postTopics: postTopics,
+          postAudiences: postAudiences,
+          postParticipants: Object.keys(participantsMap).map(function (k) { return participantsMap[k]; }),
+          pmRecipients: pmRecipients
+        };
+        return target;
+      }
+
       function saveState(st) {
         try {
-          localStorage.setItem(getStorageKey(), JSON.stringify(st || state));
+          var payload = syncRelationalModel(st || state);
+          localStorage.setItem(getStorageKey(), JSON.stringify(payload));
         } catch (e) {}
+      }
+
+      function formatAge(ts) {
+        var diffMs = Math.max(0, Date.now() - (ts || Date.now()));
+        var hours = Math.floor(diffMs / 3600000);
+        if (hours < 24) {
+          return hours + (state.lang === "da" ? "t" : "h");
+        }
+        var days = Math.floor(diffMs / 86400000);
+        return days + "d";
+      }
+
+      function hasUserRepliedToPost(userId, post) {
+        if (!userId || !post) return false;
+        if ((post.replies || []).some(function (r) { return r && r.authorId === userId; })) return true;
+        return (state.privateMessages || []).some(function (pm) {
+          return pm && pm.postId === post.id && pm.fromUserId === userId;
+        });
       }
 
       function t(key, langOverride) {
@@ -2862,10 +3018,8 @@
       function brandWordmark() {
         return (
           '<span class="opgang-wordmark" aria-label="OPGANG">OPG' +
-          '<svg class="opgang-a-glyph" viewBox="0 0 28 24" aria-hidden="true">' +
-          '<path d="M2.5 22 L11 2.2 L17 2.2 L25.5 22 M6.1 13.8 H21.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="miter"/>' +
-          '<path d="M9.5 22 L11.5 9 H16.5 L18.5 22 M11 2.2 L11.5 9 M17 2.2 L16.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" opacity="0.88"/>' +
-          '</svg>NG</span>'
+          appIcon(null, "opgang-a-glyph") +
+          "NG</span>"
         );
       }
 
@@ -2873,14 +3027,15 @@
         return esc(text).replace(/\b(?:OPGANG|Opgang)\b/g, brandWordmark());
       }
 
-      function appIcon(size) {
-        var px = size || 20;
+      function appIcon(size, extraClass) {
+        var clsAttr = extraClass ? esc(extraClass) : "opgang-icon";
+        var sizeAttrs = extraClass ? "" : (' width="' + (size || 20) + '" height="' + (size || 20) + '"');
         return (
-          '<svg class="opgang-icon" width="' + px + '" height="' + px + '" viewBox="0 0 64 64" aria-hidden="true">' +
-          '<rect width="64" height="64" rx="16" fill="#0f172a"/>' +
-          '<path d="M18 50V18a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v32" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<path d="M24 50V26h16v24" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="36" cy="38" r="2.5" fill="#fbbf24"/>' +
+          '<svg class="' + clsAttr + '"' + sizeAttrs + ' viewBox="0 0 64 64" aria-hidden="true">' +
+          '<rect width="64" height="64" fill="#000000"/>' +
+          '<path d="M14 56V10H50V56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>' +
+          '<path d="M23 56V30H41V56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>' +
+          '<path d="M34 44H37Q38.5 44 38.5 46" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="square"/>' +
           "</svg>"
         );
       }
@@ -2984,8 +3139,7 @@
         var brandLogoHtml =
           '<div class="brand-merged-main" onclick="setTab(\'pitch\')" title="About OPGANG">' +
           '<span class="brand-logo-group">' +
-          appIcon(22) +
-          " " + brandWordmark() +
+          brandWordmark() +
           "</span>";
 
         if (state.signedOut) {
@@ -3107,22 +3261,24 @@
         if (aboutBtnEl) aboutBtnEl.textContent = t("tabPitch");
       }
 
-      function renderTopicGroupedPostList(opts) {
+      function renderPostStream(opts) {
         var cx = opts.cx;
+        var me = getCurrentUser();
         var enabled = opts.enabledTopics;
         var posts = opts.posts;
         var selectedTopic = opts.selectedTopic || "all";
         var selectFnName = opts.selectFnName;
-        var collapsedMap = opts.collapsedMap || {};
-        var toggleFnName = opts.toggleFnName;
         var filterBarEl = opts.filterBarEl;
         var containerEl = opts.containerEl;
         var readOnlyArchive = Boolean(opts.readOnlyArchive);
 
         if (filterBarEl) {
+          var myRepliesCount = me ? posts.filter(function (p) { return hasUserRepliedToPost(me.id, p); }).length : 0;
           var pillsHtml =
             '<button class="topic-pill ' + (selectedTopic === "all" ? "active" : "") + '" onclick="' + selectFnName + '(\'all\')">' +
-            esc(t("allTopics")) + ' <span class="pill-count">' + posts.length + "</span></button>";
+            esc(t("allTopics")) + ' <span class="pill-count">' + posts.length + "</span></button>" +
+            '<button class="topic-pill ' + (selectedTopic === "replied" ? "active" : "") + '" onclick="' + selectFnName + '(\'replied\')">' +
+            esc(t("myReplies")) + ' <span class="pill-count">' + myRepliesCount + "</span></button>";
 
           ALL_TOPICS.forEach(function (tp) {
             if (enabled.indexOf(tp.id) === -1) return;
@@ -3138,6 +3294,7 @@
 
         var filtered = posts
           .filter(function (p) {
+            if (selectedTopic === "replied") return Boolean(me && hasUserRepliedToPost(me.id, p));
             return selectedTopic === "all" || p.topic === selectedTopic;
           })
           .sort(function (a, b) {
@@ -3151,43 +3308,12 @@
         }
 
         var isDark = state.viewMode === "dark";
-        var topicGroups = [];
-        ALL_TOPICS.forEach(function (tp) {
-          if (enabled.indexOf(tp.id) === -1) return;
-          if (selectedTopic !== "all" && selectedTopic !== tp.id) return;
-          var groupPosts = filtered.filter(function (p) { return p.topic === tp.id; });
-          if (!groupPosts.length) return;
-          var latestTs = Math.max.apply(null, groupPosts.map(function (p) { return p.lastActivityAt || p.createdAt || 0; }));
-          topicGroups.push({ tp: tp, posts: groupPosts, latestTs: latestTs });
+        var html = '<div class="classic-list">';
+        filtered.forEach(function (p) {
+          html += renderPostCard(p, isDark, false, readOnlyArchive);
         });
-        topicGroups.sort(function (a, b) { return b.latestTs - a.latestTs; });
-
-        var groupsHtml = '<div class="classic-list">';
-        topicGroups.forEach(function (grp) {
-          var tp = grp.tp;
-          var groupPosts = grp.posts;
-          var isCollapsed = collapsedMap && Object.prototype.hasOwnProperty.call(collapsedMap, tp.id)
-            ? Boolean(collapsedMap[tp.id])
-            : true;
-          var headerColor = isDark ? (tp.darkColor || tp.classicColor || tp.color) : (tp.classicColor || tp.color);
-
-          groupsHtml +=
-            '<div class="classic-group-box">' +
-            '<div class="classic-group-header' + (isCollapsed ? " is-collapsed" : "") + '" style="background:' + headerColor + ';color:#ffffff;" onclick="' + toggleFnName + '(\'' + tp.id + '\')">' +
-            '<strong style="color:#ffffff;">' + esc(topicLabel(tp)) + " (" + groupPosts.length + ")</strong>" +
-            '<span style="font-size:13px;color:#ffffff;">' + (isCollapsed ? "&#x25BC;" : "&#x25B2;") + "</span>" +
-            "</div>";
-          if (!isCollapsed) {
-            groupsHtml += '<div class="classic-group-posts">';
-            groupPosts.forEach(function (p, idx) {
-              groupsHtml += renderPostCard(p, isDark, idx === 0, readOnlyArchive);
-            });
-            groupsHtml += "</div>";
-          }
-          groupsHtml += "</div>";
-        });
-        groupsHtml += "</div>";
-        containerEl.innerHTML = groupsHtml;
+        html += "</div>";
+        containerEl.innerHTML = html;
       }
 
       function getCommunityScopedPosts(cx) {
@@ -3218,19 +3344,17 @@
         if (entranceBarEl) entranceBarEl.innerHTML = "";
 
         var activePosts = getCommunityScopedPosts(cx).filter(function (p) { return !isPostArchived(p); });
-        renderTopicGroupedPostList({
+        renderPostStream({
           cx: cx,
           enabledTopics: enabled,
           posts: activePosts,
           selectedTopic: state.selectedTopic || "all",
           selectFnName: "selectTopic",
-          collapsedMap: state.collapsedGroups || {},
-          toggleFnName: "toggleGroup",
           filterBarEl: topicBarEl,
           containerEl: boardEl,
           emptyNoticeHtml: state.lang === "da"
-            ? "Ingen aktive opslag i dette emne endnu. Klik på <strong>+ Opret</strong> for at starte et."
-            : "No active posts in this topic yet. Click <strong>+ post</strong> to start one.",
+            ? "Ingen aktive opslag her endnu. Klik på <strong>+ Opret</strong> for at starte et."
+            : "No active posts matching this filter yet. Click <strong>+ post</strong> to start one.",
           readOnlyArchive: false
         });
       }
@@ -3248,19 +3372,17 @@
         }
         var enabled = cx.enabledTopics || DEFAULT_BUILDING_TOPICS;
         var archivedPosts = getCommunityScopedPosts(cx).filter(function (p) { return isPostArchived(p); });
-        renderTopicGroupedPostList({
+        renderPostStream({
           cx: cx,
           enabledTopics: enabled,
           posts: archivedPosts,
           selectedTopic: state.selectedArchiveTopic || "all",
           selectFnName: "selectArchiveTopic",
-          collapsedMap: state.collapsedArchiveGroups || {},
-          toggleFnName: "toggleArchiveGroup",
           filterBarEl: filterBarEl,
           containerEl: archiveEl,
           emptyNoticeHtml: state.lang === "da"
-            ? "Ingen arkiverede opslag i dette emne endnu."
-            : "No archived posts in this topic yet.",
+            ? "Ingen arkiverede opslag matcher dette filter endnu."
+            : "No archived posts matching this filter yet.",
           readOnlyArchive: true
         });
       }
@@ -3332,6 +3454,7 @@
           '<div class="private-msg-meta">' +
           "<span>" +
           (isDa ? "Til @" : "To @") + esc(pmTo.username) +
+          ' <span class="post-age">&middot; ' + esc(formatAge(pm.createdAt)) + "</span>" +
           (isUnread ? ' <span class="dm-unread-dot">' + (isDa ? "Ny" : "New") + "</span>" : "") +
           "</span>";
         if (!isArchivedView) {
@@ -3373,12 +3496,14 @@
 
         var cls = "post-card topic-colored";
         if (isDisabled) cls += " disabled-post";
-        var mutedBg = isDarkCard ? (tp.darkColor || tp.classicColor || tp.color) : (tp.classicColor || tp.color);
+        var cardBg = isDarkCard ? (tp.darkColor || tp.classicColor || tp.color) : (tp.classicBg || tp.classicColor || tp.color);
+        var headerBg = isDarkCard ? (tp.darkHeaderColor || tp.darkColor || cardBg) : (tp.classicHeaderBg || cardBg);
         var borderCol = tp.classicColor || tp.color;
-        var cardStyle = ' style="background:' + mutedBg + ';border-color:' + borderCol + ';"';
+        var cardStyle = ' style="background:' + cardBg + ';border-color:' + borderCol + ';"';
+        var headerStyle = ' style="background:' + headerBg + ';"';
 
-        var badges = "";
-        if (post.pinned) badges += ' <span class="badge badge-pin">&#x1F4CC; ' + esc(t("pinned")) + "</span>";
+        var badges = '<span class="badge" style="background:' + borderCol + ';color:#ffffff;">' + esc(topicLabel(tp)) + "</span>";
+        if (post.pinned) badges += ' <span class="badge badge-pin" title="' + esc(t("pinned")) + '">&#x1F4CC;</span>';
         if (autoArch) badges += ' <span class="badge badge-archive">&#x23F1; ' + esc(t("autoArchived")) + "</span>";
         if (isDisabled) badges += ' <span class="badge badge-disabled">Disabled</span>';
         if (post.flagged) badges += ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>';
@@ -3390,12 +3515,8 @@
 
         var cxAddresses = ensureComplexAddresses(cx);
         var isDa = state.lang === "da";
-        if (cxAddresses.length > 1) {
-          var isLocationRestricted = Boolean(post.entrance);
-          var scopeBadge = isLocationRestricted
-            ? ' <span class="badge badge-pin">' + esc(t("onlyScopeLabel")) + esc(post.entrance) + "</span>"
-            : ' <span class="badge" style="background:rgba(255,255,255,0.22);color:#ffffff;">' + esc(t("forEveryone")) + "</span>";
-          badges += scopeBadge;
+        if (cxAddresses.length > 1 && post.entrance) {
+          badges += ' <span class="badge badge-pin">' + esc(t("onlyScopeLabel")) + esc(post.entrance) + "</span>";
         }
 
         var visibleThreadPms = !state.signedOut && me
@@ -3419,12 +3540,14 @@
             esc(isDa ? "Rapportér opslag" : "Flag post") +
             '" aria-label="Flag post" onclick="event.stopPropagation(); openFlagModal(\'post\', \'' + post.id + '\')">&#x1F6A9;</button>'
           : "";
-        var cleanBadges = badges.trim();
+        var ageText = formatAge(post.createdAt || post.lastActivityAt);
         var metaBadgesHtml =
-          (cleanBadges ? cleanBadges + " &middot; " : "") +
+          badges.trim() +
+          ' &middot; <span class="post-age">' + esc(ageText) + "</span> &middot; " +
           renderUserLink(author, post.id) + " " + renderHandshakePill(author, isArchivedView ? null : post.id);
         var html = '<article id="post-card-' + esc(post.id) + '" class="' + cls + '"' + cardStyle + ">";
         html +=
+          '<div class="post-card-header"' + headerStyle + ">" +
           '<div class="post-head-row">' +
           '<div class="post-header-toggle" role="button" tabindex="0" aria-expanded="' + (!collapsed) + '" title="' +
           esc(isDa ? "Klik på overskriften for at åbne eller lukke" : "Click header to expand or collapse") +
@@ -3438,6 +3561,7 @@
           "</div>" +
           "</div>" +
           flagInlineBtn +
+          "</div>" +
           "</div>";
 
         if (!collapsed) {
@@ -3521,7 +3645,7 @@
               html +=
                 '<div class="reply-item">' +
                 '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;">' +
-                '<div style="flex:1 1 180px;min-width:0;">' + renderUserLink(rUser, post.id) + " " + renderHandshakePill(rUser, isArchivedView ? null : post.id) + ": " + esc(r.body) + replyFlagBadge + "</div>" +
+                '<div style="flex:1 1 180px;min-width:0;">' + renderUserLink(rUser, post.id) + " " + renderHandshakePill(rUser, isArchivedView ? null : post.id) + ' <span class="post-age">' + esc(formatAge(r.createdAt)) + "</span>: " + esc(r.body) + replyFlagBadge + "</div>" +
                 (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;align-items:center;">' + replyActions + "</div>" : "") +
                 "</div>";
               if (nestedReplyPms.length || replyComposerOpen) {
@@ -3549,12 +3673,13 @@
             });
             html += "</div>";
           }
+          html += "</div>";
           if (!isDisabled && !isArchivedView) {
-            var resolvedPrivateTarget = resolvePrivateReplyRecipient(post, me, cx, visibleThreadPms);
+            var resolvedPrivateTarget = !isOP ? resolvePrivateReplyRecipient(post, me, cx, visibleThreadPms) : (replyScopeTarget[post.id] ? resolvePrivateReplyRecipient(post, me, cx, visibleThreadPms) : null);
             var canUsePrivateReply = Boolean(resolvedPrivateTarget && resolvedPrivateTarget.user);
             var currentReplyMode = canUsePrivateReply && replyScopeMode[post.id] === "private" ? "private" : "all";
             var privateDisabledTitle = isOP
-              ? (isDa ? "Klik privat-knappen på et svar eller en besked for at svare en nabo privat" : "Click Reply privately on a reply or message to answer that neighbor privately")
+              ? (isDa ? "Klik Svar privat på et svar eller en besked for at svare en nabo privat" : "Use Reply privately on a neighbor's reply or private message")
               : (isDa ? "Bekræft konto/husstand for private svar" : "Account/household verification required for private replies");
             var replySubmitLabel = currentReplyMode === "private"
               ? esc(t("replyPrivateBtn"))
@@ -3564,6 +3689,8 @@
               : "background:#16a34a;border-color:#15803d;color:#ffffff;";
 
             html +=
+              '<div class="post-reply-composer">' +
+              '<div class="post-reply-composer-label">' + esc(t("replyToPostLabel")) + "</div>" +
               '<form class="reply-form" onsubmit="submitReply(event, \'' + post.id + '\')">' +
               '<input type="text" id="reply-input-' + post.id + '" placeholder="' + esc(t("replyPlaceholder")) + '" required />' +
               '<div class="reply-form-controls">' +
@@ -3574,9 +3701,8 @@
               'onclick="setReplyScope(\'' + post.id + '\', \'private\')">' + esc(t("replyPrivate")) + "</button>" +
               "</div>" +
               '<button type="submit" class="btn btn-sm" style="' + replySubmitStyle + '">' + replySubmitLabel + "</button>" +
-              "</div></form>";
+              "</div></form></div>";
           }
-          html += "</div>";
         }
 
         html += "</article>";
@@ -4169,7 +4295,7 @@
         // 1. Warm Welcome Hero
         html +=
           '<div class="pitch-hero">' +
-          "<h2>" + appIcon(24) + " " + renderBrandText(t("pitchTitle")) + "</h2>" +
+          "<h2>" + renderBrandText(t("pitchTitle")) + "</h2>" +
           "<p>" + renderBrandText(t("pitchBody")) + "</p>" +
           "<p>" +
           (isDa
@@ -4375,8 +4501,8 @@
         document.getElementById("inspectModalTitle").textContent = isDa ? "Opgangsplakat (klar til udskrift)" : "Printable Entrance / Lobby Poster";
         document.getElementById("inspectModalBody").innerHTML =
           '<div class="poster-sheet">' +
-          '<div style="display:inline-flex;align-items:center;gap:8px;background:#0f172a;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;">' +
-          appIcon(22) + " " + brandWordmark() +
+          '<div style="display:inline-flex;align-items:center;gap:8px;background:#efe3c4;color:#111827;padding:6px 14px;font-weight:700;font-size:14px;-webkit-clip-path:polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);clip-path:polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);">' +
+          brandWordmark() +
           "</div>" +
           "<h1>" + (isDa ? "Hej naboer! Kom med på vores opslagstavle" : "Say hello to your neighbors!") + "</h1>" +
           '<p style="margin:4px 0 12px;font-size:15px;color:#334155;"><strong>' + esc(cx.name) + "</strong><br/>" +
@@ -4440,7 +4566,7 @@
             var applicant = getUserById(uv.applicantUserId);
             html +=
               '<div class="notice notice-warn" style="margin-top:8px;">' +
-              "<strong>" + appIcon(18) + " Household Verification Needed:</strong> <strong>@" + esc(applicant.username) +
+              "<strong>Household Verification Needed:</strong> <strong>@" + esc(applicant.username) +
               "</strong> registered using your same apartment / street number. Please verify if they live at your unit (if not verified, this case goes to App Admin)." +
               '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
               '<button class="btn btn-sm btn-primary" onclick="approveUnitVerification(\'' + uv.id + '\')">Verify Co-Resident</button>' +
@@ -4586,7 +4712,7 @@
 
         html +=
           '<div class="pitch-hero" style="margin-top:8px;">' +
-          "<h2>" + appIcon(24) + " " + (isDa ? "Velkommen til " : "Welcome to ") + brandWordmark() + "</h2>" +
+          "<h2>" + (isDa ? "Velkommen til " : "Welcome to ") + brandWordmark() + "</h2>" +
           "<p>" +
           (isDa
             ? "Din rolige, beboerdrevne opslagstavle til opgange og/eller huse i dit fællesskab. Log ind med e-mailbekræftelse, opret dig i dit fællesskab, eller start et nyt fællesskab med opsætningsguiden."
@@ -5024,7 +5150,7 @@
               '<div class="field"><label>' + (isDa ? "Type af fællesskab" : "Type of Community (Denmark)") + "</label>" +
               '<div class="radio-card-grid">' +
               '<label class="radio-card ' + (wiz.orgType === "single_building" ? "selected" : "") + '" onclick="wizardSetOrgType(\'single_building\')">' +
-              '<strong>' + appIcon(18) + " " + (isDa ? "Enkelt opgang / hus" : "Single Entrance / House") + "</strong>" +
+              '<strong>' + (isDa ? "Enkelt opgang / hus" : "Single Entrance / House") + "</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">' +
               (isDa ? "1 hovedgade og 1 husnummer — f.eks. Bredgade 22 (opgang eller hus)" : "1 main street address and 1 street number (one entrance or house)") +
               "</div></label>" +
@@ -5039,7 +5165,7 @@
               '<div class="field"><label>Type of Community</label>' +
               '<div class="radio-card-grid">' +
               '<label class="radio-card ' + (wiz.orgType === "single_building" ? "selected" : "") + '" onclick="wizardSetOrgType(\'single_building\')">' +
-              "<strong>" + appIcon(18) + " Single Entrance / House</strong>" +
+              "<strong>Single Entrance / House</strong>" +
               '<div style="font-size:12px;color:var(--muted);margin-top:3px;">One main entrance or house street address</div></label>' +
               '<label class="radio-card ' + (wiz.orgType === "multi_address" ? "selected" : "") + '" onclick="wizardSetOrgType(\'multi_address\')">' +
               "<strong>&#x1F3D8;&#xFE0F; Multi-Address Community</strong>" +
@@ -5589,40 +5715,12 @@
 
       window.selectTopic = function (topicId) {
         state.selectedTopic = topicId;
-        if (!state.collapsedGroups) state.collapsedGroups = {};
-        if (topicId && topicId !== "all") {
-          state.collapsedGroups[topicId] = false;
-        }
         saveState();
         renderBoard();
       };
 
       window.selectArchiveTopic = function (topicId) {
         state.selectedArchiveTopic = topicId;
-        if (!state.collapsedArchiveGroups) state.collapsedArchiveGroups = {};
-        if (topicId && topicId !== "all") {
-          state.collapsedArchiveGroups[topicId] = false;
-        }
-        saveState();
-        renderBoardArchive();
-      };
-
-      window.toggleGroup = function (topicId) {
-        if (!state.collapsedGroups) state.collapsedGroups = {};
-        var prev = Object.prototype.hasOwnProperty.call(state.collapsedGroups, topicId)
-          ? Boolean(state.collapsedGroups[topicId])
-          : true;
-        state.collapsedGroups[topicId] = !prev;
-        saveState();
-        renderBoard();
-      };
-
-      window.toggleArchiveGroup = function (topicId) {
-        if (!state.collapsedArchiveGroups) state.collapsedArchiveGroups = {};
-        var prev = Object.prototype.hasOwnProperty.call(state.collapsedArchiveGroups, topicId)
-          ? Boolean(state.collapsedArchiveGroups[topicId])
-          : true;
-        state.collapsedArchiveGroups[topicId] = !prev;
         saveState();
         renderBoardArchive();
       };
@@ -5809,9 +5907,7 @@
             triggerHeadsUpEmail(cx, newPost, me);
           }
           state.posts.unshift(newPost);
-          if (!state.collapsedGroups) state.collapsedGroups = {};
           if (!state.collapsedPosts) state.collapsedPosts = {};
-          state.collapsedGroups[topic] = false;
           state.collapsedPosts[newPost.id] = false;
           saveState();
           closeModal("postModal");
@@ -5868,8 +5964,6 @@
         post.body = newBody;
         post.lastActivityAt = Date.now();
         if (post.status === "archived") post.status = "active";
-        if (!state.collapsedGroups) state.collapsedGroups = {};
-        state.collapsedGroups[post.topic] = false;
         if (!state.collapsedPosts) state.collapsedPosts = {};
         state.collapsedPosts[post.id] = false;
         saveState();
@@ -6038,8 +6132,6 @@
         activeInlinePmComposer = null;
         post.lastActivityAt = now;
         if (post.status === "archived") post.status = "active";
-        if (!state.collapsedGroups) state.collapsedGroups = {};
-        state.collapsedGroups[post.topic] = false;
         if (!state.collapsedPosts) state.collapsedPosts = {};
         state.collapsedPosts[post.id] = false;
         saveState();
@@ -6211,8 +6303,6 @@
         });
         post.lastActivityAt = now;
         if (post.status === "archived") post.status = "active";
-        if (!state.collapsedGroups) state.collapsedGroups = {};
-        state.collapsedGroups[post.topic] = false;
         if (!state.collapsedPosts) state.collapsedPosts = {};
         state.collapsedPosts[post.id] = false;
         saveState();

@@ -59,3 +59,24 @@ INSERT OR IGNORE INTO user_vouches (complex_id, voucher_user_id, target_user_id,
   ('cx-ocean-90401', 'u-demo-verified', 'u-demo-4', 1765785000000),
   ('cx-strand-2770', 'u-demo-dk-3', 'u-demo-dk', 1765770000000),
   ('cx-strand-2770', 'u-demo-dk', 'u-demo-dk-3', 1765798000000);
+
+-- Backfill Many-to-Many (M:N) relations cleanly for seeded data
+INSERT OR IGNORE INTO community_memberships (complex_id, user_id, role, joined_at)
+SELECT u.complex_id, u.id,
+  CASE WHEN EXISTS (SELECT 1 FROM complex_admins ca WHERE ca.complex_id = u.complex_id AND LOWER(ca.identifier) = LOWER(u.email)) THEN 'local_admin' ELSE 'resident' END,
+  u.created_at
+FROM users u WHERE u.complex_id != '';
+
+INSERT OR IGNORE INTO post_topics (post_id, topic_id, is_primary, created_at)
+SELECT id, topic, 1, created_at FROM posts;
+
+INSERT OR IGNORE INTO post_audiences (post_id, complex_id, entrance_address, normalized_address)
+SELECT id, complex_id, entrance_or_street, LOWER(TRIM(entrance_or_street))
+FROM posts WHERE TRIM(COALESCE(entrance_or_street, '')) != '';
+
+INSERT OR IGNORE INTO post_participants (post_id, user_id, last_replied_at, reply_count)
+SELECT post_id, author_id, MAX(created_at), COUNT(*) FROM replies GROUP BY post_id, author_id;
+
+INSERT OR IGNORE INTO user_unit_claims (complex_id, normalized_address, normalized_unit, user_id, status, updated_at)
+SELECT complex_id, LOWER(TRIM(entrance_or_street)), normalized_unit, id, unit_status, created_at
+FROM users WHERE TRIM(COALESCE(normalized_unit, '')) != '';

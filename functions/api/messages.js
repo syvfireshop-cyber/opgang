@@ -98,10 +98,25 @@ export async function onRequestPost({ request, env }) {
 
   const id = "dm-" + crypto.randomUUID();
   const now = Date.now();
-  await env.DB.prepare(
-    `INSERT INTO private_messages (id, complex_id, post_id, from_user_id, to_user_id, context_title, body, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(id, complexId, cleanPostId, fromUserId, toUserId, String(contextTitle).trim().slice(0, 120), String(body).trim(), now).run();
+  const pmStmts = [
+    env.DB.prepare(
+      `INSERT INTO private_messages (id, complex_id, post_id, from_user_id, to_user_id, context_title, body, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(id, complexId, cleanPostId, fromUserId, toUserId, String(contextTitle).trim().slice(0, 120), String(body).trim(), now),
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO private_message_recipients (message_id, recipient_user_id, root_reply_id, read_at)
+       VALUES (?, ?, ?, NULL)`
+    ).bind(id, toUserId, String(parsed.data.rootReplyId || ""))
+  ];
+  if (cleanPostId) {
+    pmStmts.push(
+      env.DB.prepare(
+        `INSERT INTO post_participants (post_id, user_id, last_replied_at, reply_count) VALUES (?, ?, ?, 1)
+         ON CONFLICT(post_id, user_id) DO UPDATE SET last_replied_at = excluded.last_replied_at, reply_count = post_participants.reply_count + 1`
+      ).bind(cleanPostId, fromUserId, now)
+    );
+  }
+  await env.DB.batch(pmStmts);
 
   return Response.json({ id, createdAt: now }, { status: 201 });
 }

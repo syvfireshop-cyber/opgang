@@ -57,6 +57,10 @@ export async function onRequestPost({ request, env }) {
       "INSERT INTO replies (id, post_id, complex_id, author_id, body, flagged, flag_reason, created_at) VALUES (?, ?, ?, ?, ?, 0, '', ?)"
     ).bind(id, postId, complexId, authorId, body.trim(), now),
     env.DB.prepare(
+      `INSERT INTO post_participants (post_id, user_id, last_replied_at, reply_count) VALUES (?, ?, ?, 1)
+       ON CONFLICT(post_id, user_id) DO UPDATE SET last_replied_at = excluded.last_replied_at, reply_count = post_participants.reply_count + 1`
+    ).bind(postId, authorId, now),
+    env.DB.prepare(
       "UPDATE posts SET last_activity_at = ?, status = CASE WHEN status = 'archived' THEN 'active' ELSE status END WHERE id = ? AND complex_id = ?"
     ).bind(now, postId, complexId)
   ]);

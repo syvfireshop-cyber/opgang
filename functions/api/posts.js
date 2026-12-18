@@ -37,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   const { results } = await env.DB.prepare(
-    `SELECT * FROM posts WHERE complex_id = ? ORDER BY pinned DESC, last_activity_at DESC`
+    `SELECT * FROM posts WHERE complex_id = ? ORDER BY last_activity_at DESC, created_at DESC`
   ).bind(complexId).all();
 
   return Response.json({ posts: results });
@@ -128,15 +128,17 @@ async function triggerHeadsUpEmails(env, { complexId, postId, authorId, title, b
 export async function onRequestPost({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { complexId, authorId, topic, title, body, entranceOrStreet = "", imageUrl = "", honeypot = "" } = parsed.data;
+  const { complexId, authorId, topic, topics, title, body, entranceOrStreet = "", audiences, imageUrl = "", honeypot = "" } = parsed.data;
+  const topicList = Array.isArray(topics) && topics.length ? topics.filter((tp) => ALLOWED_TOPICS.includes(tp)) : (topic ? [topic] : []);
+  const primaryTopic = topicList[0] || topic;
 
   if (honeypot) {
     return Response.json({ error: "Rejected" }, { status: 400 });
   }
-  if (!complexId || !authorId || !topic || !title || !body) {
+  if (!complexId || !authorId || !primaryTopic || !title || !body) {
     return Response.json({ error: "Missing required fields" }, { status: 400 });
   }
-  if (!ALLOWED_TOPICS.includes(topic)) {
+  if (!ALLOWED_TOPICS.includes(primaryTopic)) {
     return Response.json({ error: "Invalid post topic" }, { status: 400 });
   }
   if (!isInLengthRange(title, 3, 80)) {
@@ -157,23 +159,32 @@ export async function onRequestPost({ request, env }) {
   }
   try {
     const enabled = JSON.parse(cxRow.enabled_topics_json || "[]");
-    if (Array.isArray(enabled) && enabled.length && !enabled.includes(topic)) {
-      return Response.json({ error: `Topic "${topic}" is disabled for this community` }, { status: 400 });
+    if (Array.isArray(enabled) && enabled.length && !enabled.includes(primaryTopic)) {
+      return Response.json({ error: `Topic "${primaryTopic}" is disabled for this community` }, { status: 400 });
     }
   } catch {}
 
   const { results: cxAddrs } = await env.DB.prepare(
     "SELECT address FROM complex_addresses WHERE complex_id = ?"
   ).bind(complexId).all();
-  let effectiveScope = "";
-  if ((cxAddrs || []).length > 1 && String(entranceOrStreet || "").trim()) {
-    const reqScope = String(entranceOrStreet).trim();
-    const matchedAddr = cxAddrs.find((a) => normalizeStr(a.address) === normalizeStr(reqScope));
-    if (!matchedAddr) {
-      return Response.json({ error: "Selected entrance/house address does not belong to this community" }, { status: 400 });
+  const rawAudiences = Array.isArray(audiences) && audiences.length
+    ? audiences
+    : (String(entranceOrStreet || "").trim() ? [String(entranceOrStreet).trim()] : []);
+  const matchedAudiences = [];
+  if ((cxAddrs || []).length > 1 && rawAudiences.length) {
+    for (const reqScope of rawAudiences) {
+      const cleanReq = String(reqScope || "").trim();
+      if (!cleanReq) continue;
+      const matchedAddr = cxAddrs.find((a) => normalizeStr(a.address) === normalizeStr(cleanReq));
+      if (!matchedAddr) {
+        return Response.json({ error: "Selected entrance/house address does not belong to this community" }, { status: 400 });
+      }
+      if (!matchedAudiences.includes(matchedAddr.address)) {
+        matchedAudiences.push(matchedAddr.address);
+      }
     }
-    effectiveScope = matchedAddr.address;
   }
+  const effectiveScope = matchedAudiences[0] || "";
 
   const authCheck = await assertUserInComplex(env, complexId, { authorId });
   if (authCheck === "unit_unverified") {
@@ -192,13 +203,31 @@ export async function onRequestPost({ request, env }) {
   const id = "p-" + crypto.randomUUID();
   const now = Date.now();
 
-  await env.DB.prepare(
-    `INSERT INTO posts (id, complex_id, author_id, topic, title, body, entrance_or_street, status, pinned, image_url, created_at, last_activity_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'active', 0, ?, ?, ?)`
-  ).bind(id, complexId, authorId, topic, title.trim(), body.trim(), effectiveScope, String(imageUrl || "").trim(), now, now).run();
+  const postStatements = [
+    env.DB.prepare(
+      `INSERT INTO posts (id, complex_id, author_id, topic, title, body, entrance_or_street, status, pinned, image_url, created_at, last_activity_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'active', 0, ?, ?, ?)`
+    ).bind(id, complexId, authorId, primaryTopic, title.trim(), body.trim(), effectiveScope, String(imageUrl || "").trim(), now, now)
+  ];
+  for (let i = 0; i < (topicList.length ? topicList : [primaryTopic]).length; i++) {
+    const tId = (topicList.length ? topicList : [primaryTopic])[i];
+    postStatements.push(
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO post_topics (post_id, topic_id, is_primary, created_at) VALUES (?, ?, ?, ?)`
+      ).bind(id, tId, i === 0 ? 1 : 0, now)
+    );
+  }
+  for (const aud of matchedAudiences) {
+    postStatements.push(
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO post_audiences (post_id, complex_id, entrance_address, normalized_address) VALUES (?, ?, ?, ?)`
+      ).bind(id, complexId, aud, normalizeStr(aud))
+    );
+  }
+  await env.DB.batch(postStatements);
 
   let emailNotification = null;
-  if (topic === "update") {
+  if ((topicList.length ? topicList : [primaryTopic]).includes("update")) {
     emailNotification = await triggerHeadsUpEmails(env, {
       complexId,
       postId: id,
