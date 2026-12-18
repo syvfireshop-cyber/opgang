@@ -26,6 +26,16 @@ async function assertUserInComplex(env, complexId, { authorId, actorEmail }) {
   return false;
 }
 
+async function isLocalOrAppAdmin(env, complexId, actorEmail) {
+  const email = String(actorEmail || "").trim().toLowerCase();
+  if (!email) return false;
+  if (isAppAdminEmail(email, env)) return true;
+  const row = await env.DB.prepare(
+    "SELECT 1 FROM complex_admins WHERE complex_id = ? AND LOWER(identifier) = ?"
+  ).bind(complexId, email).first();
+  return Boolean(row);
+}
+
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const complexId = url.searchParams.get("complexId");
@@ -36,9 +46,12 @@ export async function onRequestGet({ request, env }) {
     return Response.json({ error: "Forbidden: Users can only access their own community." }, { status: 403 });
   }
 
-  const { results } = await env.DB.prepare(
-    `SELECT * FROM posts WHERE complex_id = ? ORDER BY last_activity_at DESC, created_at DESC`
-  ).bind(complexId).all();
+  const admin = actorEmail ? await isLocalOrAppAdmin(env, complexId, actorEmail) : false;
+  const sql = admin
+    ? `SELECT * FROM posts WHERE complex_id = ? ORDER BY last_activity_at DESC, created_at DESC`
+    : `SELECT * FROM posts WHERE complex_id = ? AND status != 'removed' ORDER BY last_activity_at DESC, created_at DESC`;
+
+  const { results } = await env.DB.prepare(sql).bind(complexId).all();
 
   return Response.json({ posts: results });
 }
@@ -290,25 +303,46 @@ export async function onRequestPatch({ request, env }) {
     return Response.json({ ok: true, pinned: Boolean(pinned) });
   }
 
-  if (action === "status") {
-    const isOwner = headerActorEmail && isAppAdminEmail(headerActorEmail, env);
-    const isLocalAdm = headerActorEmail
-      ? Boolean(await env.DB.prepare("SELECT 1 FROM complex_admins WHERE complex_id = ? AND LOWER(identifier) = ?").bind(complexId, headerActorEmail).first())
-      : false;
-    if (!isOwner && !isLocalAdm) {
-      return Response.json({ error: "Forbidden: Only Local Admins or App Admins can disable or archive posts." }, { status: 403 });
+  if (action === "status" || action === "restore") {
+    if (!(await isLocalOrAppAdmin(env, complexId, headerActorEmail))) {
+      return Response.json({ error: "Forbidden: Only Local Admins or App Admins can archive, disable, remove, or restore posts." }, { status: 403 });
     }
-    if (status !== "active" && status !== "archived" && status !== "disabled") {
+    const targetStatus = action === "restore" ? "active" : status;
+    if (targetStatus !== "active" && targetStatus !== "archived" && targetStatus !== "disabled" && targetStatus !== "removed") {
       return Response.json({ error: "Invalid post status" }, { status: 400 });
     }
     const cleanReason = String(statusReason || "").trim().slice(0, 300);
-    // Disabling a post moves it to archived (never deletes/removes it) and unpins it.
-    const nextStatus = status === "disabled" ? "archived" : status;
-    const nextPinned = nextStatus === "archived" ? 0 : existing.pinned;
-    await env.DB.prepare(
-      "UPDATE posts SET status = ?, status_reason = ?, pinned = ?, last_activity_at = ? WHERE id = ? AND complex_id = ?"
-    ).bind(nextStatus, cleanReason, nextPinned, nextStatus === "active" ? now : existing.last_activity_at, postId, complexId).run();
-    return Response.json({ ok: true, status: nextStatus });
+    const nextPinned = targetStatus === "active" ? existing.pinned : 0;
+    const stmts = [
+      env.DB.prepare(
+        "UPDATE posts SET status = ?, status_reason = ?, pinned = ?, last_activity_at = ? WHERE id = ? AND complex_id = ?"
+      ).bind(
+        targetStatus,
+        targetStatus === "active" ? "" : cleanReason,
+        nextPinned,
+        targetStatus === "active" ? now : existing.last_activity_at,
+        postId,
+        complexId
+      )
+    ];
+    if (targetStatus === "removed") {
+      stmts.push(
+        env.DB.prepare(
+          `INSERT INTO soft_removals (target_type, target_id, complex_id, reason, removed_by, removed_at, active_removal)
+           VALUES ('post', ?, ?, ?, ?, ?, 1)
+           ON CONFLICT(target_type, target_id) DO UPDATE SET
+             reason = excluded.reason, removed_by = excluded.removed_by, removed_at = excluded.removed_at, active_removal = 1`
+        ).bind(postId, complexId, cleanReason || "Removed by admin", headerActorEmail, now)
+      );
+    } else if (existing.status === "removed" || targetStatus === "active") {
+      stmts.push(
+        env.DB.prepare(
+          "UPDATE soft_removals SET active_removal = 0, restored_by = ?, restored_at = ? WHERE target_type = 'post' AND target_id = ?"
+        ).bind(headerActorEmail, now, postId)
+      );
+    }
+    await env.DB.batch(stmts);
+    return Response.json({ ok: true, status: targetStatus });
   }
 
   return Response.json({ error: "Unsupported patch action" }, { status: 400 });

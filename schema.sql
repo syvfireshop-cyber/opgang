@@ -305,3 +305,21 @@ CREATE INDEX IF NOT EXISTS idx_post_participants_user
   ON post_participants (user_id, last_replied_at DESC);
 CREATE INDEX IF NOT EXISTS idx_post_handshakes_target
   ON post_handshakes (target_user_id, post_id);
+
+-- Soft-removal audit log so removed posts, replies, resources, and closed user records are never lost forever.
+-- Non-admin users never see active_removal = 1 rows; Local Admins & App Admins can inspect & restore them.
+CREATE TABLE IF NOT EXISTS soft_removals (
+  target_type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  complex_id TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  removed_by TEXT NOT NULL DEFAULT '',
+  removed_at INTEGER NOT NULL,
+  restored_by TEXT NOT NULL DEFAULT '',
+  restored_at INTEGER,
+  active_removal INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (target_type, target_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_soft_removals_complex
+  ON soft_removals (complex_id, target_type, active_removal);

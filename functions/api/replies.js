@@ -4,15 +4,26 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const complexId = url.searchParams.get("complexId");
   const postId = url.searchParams.get("postId");
+  const actorEmail = (request.headers.get("x-actor-email") || url.searchParams.get("actorEmail") || "").trim().toLowerCase();
   if (!complexId || !postId) {
     return Response.json({ error: "complexId and postId are required" }, { status: 400 });
   }
 
+  const admin = actorEmail ? await isLocalOrAppAdmin(env, complexId, actorEmail) : false;
   const { results } = await env.DB.prepare(
-    "SELECT * FROM replies WHERE complex_id = ? AND post_id = ? ORDER BY created_at ASC"
+    `SELECT r.*, sr.active_removal AS is_removed, sr.reason AS remove_reason, sr.removed_by, sr.removed_at
+     FROM replies r
+     LEFT JOIN soft_removals sr
+       ON sr.target_type = 'reply' AND sr.target_id = r.id AND sr.active_removal = 1
+     WHERE r.complex_id = ? AND r.post_id = ?
+     ORDER BY r.created_at ASC`
   ).bind(complexId, postId).all();
 
-  return Response.json({ replies: results });
+  const filtered = (results || []).filter((r) => admin || !r.is_removed).map((r) => ({
+    ...r,
+    status: r.is_removed ? "removed" : "active"
+  }));
+  return Response.json({ replies: filtered });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -118,14 +129,43 @@ export async function onRequestPatch({ request, env }) {
     return Response.json({ ok: true, flagged: false });
   }
 
+  if (action === "remove") {
+    if (!(await isLocalOrAppAdmin(env, complexId, actorEmail))) {
+      return Response.json({ error: "Forbidden: Local Admin or App Admin required" }, { status: 403 });
+    }
+    const now = Date.now();
+    const cleanReason = String(reason || "").trim().slice(0, 300) || "Removed by admin";
+    await env.DB.batch([
+      env.DB.prepare("UPDATE replies SET flagged = 0, flag_reason = '' WHERE id = ? AND complex_id = ?").bind(replyId, complexId),
+      env.DB.prepare(
+        `INSERT INTO soft_removals (target_type, target_id, complex_id, reason, removed_by, removed_at, active_removal)
+         VALUES ('reply', ?, ?, ?, ?, ?, 1)
+         ON CONFLICT(target_type, target_id) DO UPDATE SET
+           reason = excluded.reason, removed_by = excluded.removed_by, removed_at = excluded.removed_at, active_removal = 1`
+      ).bind(replyId, complexId, cleanReason, String(actorEmail || "").trim().toLowerCase(), now)
+    ]);
+    return Response.json({ ok: true, status: "removed", removedAt: now });
+  }
+
+  if (action === "restore") {
+    if (!(await isLocalOrAppAdmin(env, complexId, actorEmail))) {
+      return Response.json({ error: "Forbidden: Local Admin or App Admin required" }, { status: 403 });
+    }
+    const now = Date.now();
+    await env.DB.prepare(
+      "UPDATE soft_removals SET active_removal = 0, restored_by = ?, restored_at = ? WHERE target_type = 'reply' AND target_id = ?"
+    ).bind(String(actorEmail || "").trim().toLowerCase(), now, replyId).run();
+    return Response.json({ ok: true, status: "active", restoredAt: now });
+  }
+
   return Response.json({ error: "Unsupported action" }, { status: 400 });
 }
 
-// Only Local Admin or App Admin can remove a reply.
+// Soft-remove only (nothing is ever deleted forever): Local Admin / App Admin hides reply from non-admins while keeping it recoverable.
 export async function onRequestDelete({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { replyId, complexId, actorEmail = "" } = parsed.data;
+  const { replyId, complexId, actorEmail = "", reason = "Removed by admin" } = parsed.data;
   if (!replyId || !complexId) {
     return Response.json({ error: "replyId and complexId are required" }, { status: 400 });
   }
@@ -137,9 +177,19 @@ export async function onRequestDelete({ request, env }) {
 
   const isAdmin = await isLocalOrAppAdmin(env, complexId, actorEmail);
   if (!isAdmin) {
-    return Response.json({ error: "Forbidden: Residents cannot delete replies. Only a Local Admin or App Admin can remove a reply." }, { status: 403 });
+    return Response.json({ error: "Forbidden: Residents cannot remove replies. Only a Local Admin or App Admin can remove a reply." }, { status: 403 });
   }
 
-  await env.DB.prepare("DELETE FROM replies WHERE id = ? AND complex_id = ?").bind(replyId, complexId).run();
-  return Response.json({ ok: true });
+  const now = Date.now();
+  const cleanReason = String(reason || "").trim().slice(0, 300) || "Removed by admin";
+  await env.DB.batch([
+    env.DB.prepare("UPDATE replies SET flagged = 0, flag_reason = '' WHERE id = ? AND complex_id = ?").bind(replyId, complexId),
+    env.DB.prepare(
+      `INSERT INTO soft_removals (target_type, target_id, complex_id, reason, removed_by, removed_at, active_removal)
+       VALUES ('reply', ?, ?, ?, ?, ?, 1)
+       ON CONFLICT(target_type, target_id) DO UPDATE SET
+         reason = excluded.reason, removed_by = excluded.removed_by, removed_at = excluded.removed_at, active_removal = 1`
+    ).bind(replyId, complexId, cleanReason, String(actorEmail || "").trim().toLowerCase(), now)
+  ]);
+  return Response.json({ ok: true, status: "removed", softRemoved: true });
 }

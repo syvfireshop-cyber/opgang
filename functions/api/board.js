@@ -172,7 +172,7 @@ export async function onRequestGet({ request, env }) {
     return Response.json({ complexes });
   }
 
-  const [postsRes, resourcesRes, adminsRes, postTopicsRes, postAudiencesRes, participantsRes, communityTopicsRes] = await Promise.all([
+  const [postsRes, resourcesRes, adminsRes, postTopicsRes, postAudiencesRes, participantsRes, communityTopicsRes, removalsRes] = await Promise.all([
     env.DB.prepare(
       "SELECT * FROM posts WHERE complex_id = ? ORDER BY last_activity_at DESC, created_at DESC"
     ).bind(allowedComplexId).all(),
@@ -193,8 +193,20 @@ export async function onRequestGet({ request, env }) {
     ).bind(allowedComplexId).all(),
     env.DB.prepare(
       "SELECT topic_id, enabled FROM community_topics WHERE complex_id = ?"
+    ).bind(allowedComplexId).all(),
+    env.DB.prepare(
+      "SELECT target_type, target_id, reason, removed_by, removed_at FROM soft_removals WHERE complex_id = ? AND active_removal = 1"
     ).bind(allowedComplexId).all()
   ]);
+
+  const isBoardAdmin = Boolean(
+    isOwner ||
+    (actorEmail && (adminsRes.results || []).some((a) => String(a.identifier || "").toLowerCase() === actorEmail))
+  );
+  const removedMap = new Map();
+  for (const r of removalsRes.results || []) {
+    removedMap.set(`${r.target_type}:${r.target_id}`, r);
+  }
 
   const topicsByPost = new Map();
   for (const row of postTopicsRes.results || []) {
@@ -212,19 +224,39 @@ export async function onRequestGet({ request, env }) {
     participantsByPost.get(row.post_id).push(row.user_id);
   }
 
-  const enrichedPosts = (postsRes.results || []).map((p) => ({
-    ...p,
-    topics: topicsByPost.get(p.id) || (p.topic ? [p.topic] : []),
-    audiences: audiencesByPost.get(p.id) || (p.entrance_or_street ? [p.entrance_or_street] : []),
-    participantIds: participantsByPost.get(p.id) || []
-  }));
+  const enrichedPosts = (postsRes.results || [])
+    .filter((p) => isBoardAdmin || p.status !== "removed")
+    .map((p) => {
+      const rm = removedMap.get(`post:${p.id}`);
+      return {
+        ...p,
+        topics: topicsByPost.get(p.id) || (p.topic ? [p.topic] : []),
+        audiences: audiencesByPost.get(p.id) || (p.entrance_or_street ? [p.entrance_or_street] : []),
+        participantIds: participantsByPost.get(p.id) || [],
+        removedBy: rm ? rm.removed_by : "",
+        removedAt: rm ? rm.removed_at : null
+      };
+    });
+
+  const visibleResources = (resourcesRes.results || [])
+    .filter((r) => isBoardAdmin || !removedMap.has(`resource:${r.id}`))
+    .map((r) => {
+      const rm = removedMap.get(`resource:${r.id}`);
+      return {
+        ...r,
+        status: rm ? "removed" : "active",
+        removedBy: rm ? rm.removed_by : "",
+        removedAt: rm ? rm.removed_at : null,
+        removeReason: rm ? rm.reason : ""
+      };
+    });
 
   return Response.json({
     complexes,
     addresses: byComplex.get(allowedComplexId) || [],
     communityTopics: (communityTopicsRes.results || []).filter((t) => t.enabled).map((t) => t.topic_id),
     posts: enrichedPosts,
-    resources: resourcesRes.results,
+    resources: visibleResources,
     admins: adminsRes.results
   });
 }

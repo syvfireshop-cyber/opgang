@@ -1,4 +1,4 @@
-# Opgang — Core Logic, Data Relations & Design System
+g s#ng Opgang — Core Logic, Data Relations & Design System
 
 This file is the authoritative specification for **Opgang**'s business rules, access invariants, many-to-many relational model, thread/archive behavior, and visual tokens. Keep this document (and `DEFINITIONS.md`) updated whenever logic changes, and **never alter locked invariants without explicit approval**.
 
@@ -6,11 +6,12 @@ This file is the authoritative specification for **Opgang**'s business rules, ac
 
 ## 1. Locked Invariants (Never Change Silently)
 
-1. **Admin-Only Content Deletion & Archiving:**
-   - Regular **Residents** (including post/reply/resource authors) can **never** delete posts, replies, or resources, nor disable/archive posts.
-   - Only **Local Admins** and **App Admins** can remove replies/resources, disable/archive posts, or delete flagged resident accounts.
-   - When an Admin disables a post, it moves to **Board Archive** (`status = "archived"`), never hard-deleted.
-   - Self-deletion (**Moved Out / Delete Account**) is limited to the resident's own account (releasing their email and private unit number; a sole Local Admin must assign another Local Admin first) and automatically disables all of that account's posts.
+1. **Nothing Ever Lost Forever — Archive, Disable, Remove, Delete:**
+   - Regular **Residents** (including post/reply/resource authors) can **never** remove posts, replies, or resources, nor disable or archive posts. Only **Local Admins** and **App Admins** can perform moderation transitions.
+   - **Archive** (`status = "archived"` or 7+ days auto-archived): moves a post out of the active Board into **Board Archive**, visible read-only to **everyone**; Admins can Unarchive.
+   - **Disable** (`status = "disabled"`): locks a thread with a reason notice (`"Thread locked by admin"` or closed author account) and moves it into **Board Archive**, visible read-only to **everyone**; only Admins can Re-enable/Restore.
+   - **Remove** (`status = "removed"` / `soft_removals.active_removal = 1`): **never permanently erases content** (posts, replies, or resources). Removed items stay preserved in storage/DB and are **completely hidden from all non-admin users**, while remaining visible to **Local Admins & App Admins** (removed posts under **Board Archive** badged `Removed · Hidden from residents`, and removed posts/replies/resources under **Admin → Posts → Admin Recovery**) with 1-click **Restore**.
+   - **Delete** (User Account closure only): reserved for **Moved Out / Delete Account** and Admin **Delete User**. Frees email/unit for new signups, writes a non-PII closed audit record (`archivedUsers`), and sets the user's posts to **Disabled** in **Board Archive** (never orphaned or erased).
 2. **Post Modification & Admin-Only Revision History:**
    - Post authors can modify their own posts (`Edit Post`); every edit preserves prior title/body snapshots in `post_revisions` (`post.history`).
    - Non-admin residents see only a plain `edited` label; **only Local Admins and App Admins** can open Revision History (`openHistoryModal`) to view previous versions.
@@ -43,6 +44,7 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
 | PMs ↔ Recipients | `private_message_recipients (message_id, recipient_user_id, read_at)` | `state.relations.pmRecipients` | Models private message delivery and per-recipient read state. |
 | Posts ↔ Repliers | `post_participants (post_id, user_id, last_replied_at)` | Derived + `state.relations.postParticipants` | Powers the **My Posts** board & archive filter across authored posts, public replies, and private messages. |
 | Units ↔ Residents | `user_unit_claims (complex_id, address_key, normalized_unit, user_id, status)` | Derived from `users` + `unitVerifications` | Supports shared multi-resident household verification per `(street, unit)`. |
+| Soft Removals | `soft_removals (target_type, target_id, complex_id, reason, removed_by, removed_at, active_removal)` | `status = "removed"` + `archivedUsers` | Guarantees **nothing is ever lost forever**: hides removed posts, replies, and resources from non-admins while keeping Admin recovery/audit. |
 
 ---
 
@@ -61,12 +63,13 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
   - `60` minutes through `23h 59m`: displayed in hours (`1h`–`23h` EN / `1t`–`23t` DA).
   - After `23:59` (`>= 24h`): displayed in whole days (`1d`, `2d`, ...).
   - Shown on every post card header, every public reply, and every private message.
-- **Thread Hierarchy & Separated Composer:**
+  - **Thread Hierarchy & Multi-Line Reply Composer:**
   - **Public replies** and **`Only to OP`** post-level private messages live in `.replies-box` under the post root.
   - **Reply-targeted private replies** (`rootReplyId`) nest directly inside `.reply-private-sublist` beneath the specific reply being answered.
+  - Reply composers use multi-line `<textarea>` fields so pressing `Enter` inserts a new line; replies send only when clicking **Send** / **Send Privately**.
   - The post-level reply form (`.post-reply-composer`) is visually separated below `.replies-box` so it is clear replies target the **post**, not the latest reply.
 - **Board Archive Tab (`tab-archive`):**
-  - Houses all manually archived, disabled, and auto-archived (7+ days inactive, unpinned) posts using the exact same date-sorted card layout, entrance dropdown, and topic / **My Posts** filters as **Board**, with **all interactive functions disabled** (read-only).
+  - Houses all manually archived (`archived`), locked/closed (`disabled`), auto-archived (7+ days inactive, unpinned), and Admin-only **removed (`removed`, hidden from non-admins)** posts using the exact same date-sorted card layout, entrance dropdown, and topic / **My Posts** filters as **Board**. All regular post/reply functions remain disabled (Admins see a **Restore to Board** action on disabled/removed posts).
 
 ---
 
@@ -77,8 +80,8 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
   - Lower inner doorframe shifted slightly right (`x=25..43`, `y=30..56` inside `0..64`) and a straight horizontal handle line (`M36 44H40`).
   - Rendered **exclusively as the `A` in `OPGANG`** (plus favicon & `manifest.json`), with no extra leading icon next to the wordmark.
 - **Wordmark & Trapezoid Angle Consistency:**
-  - All-uppercase chiseled runic `Caesar Dressing` wordmark (`21px` desktop / `18px` mobile, `0.16em` letter spacing) colored **bright green** (`#4ade80`).
-  - Both the top header brand card (`.brand-merged`) and every post card header (`.post-card-header`) share a unified **`8px` angled trapezoid** (`clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%)`), forming the flush outer top edge of each borderless post card.
+  - All-uppercase chiseled runic `Caesar Dressing` wordmark (`21px` desktop / `18px` mobile, `0.16em` letter spacing) centered cleanly inside `.brand-merged` and colored **bright green** (`#4ade80`).
+  - Both the top header brand card (`.brand-merged`) and every post card header (`.post-card-header`) share a unified **`12px` angled trapezoid** (`clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 100%, 0% 100%)`). On post cards, `<article>` stays transparent so clipped header triangles reveal `--bg` clearly, while `.post-card-body-wrap` carries the topic tint.
 - **Warm Golden Brown Header & Rich Pastel Cards (Default Mode):**
-  - Soft cream canvas (`#faf6ec`), warm golden-brown brand header (`#a86812`), **green** `+ post` (`#16a34a`), **light pastel blue** `Profile` (`#dbeafe`), and rich pastel topic-tinted borderless post cards (`#ecdab3`..`#fbd3b6`..`#cbe6c3`) with **black (`#000000`)** post/author text and readable dark-green `+` handshakes (`#15803d`).
+  - Soft cream canvas (`#faf6ec`), warm golden-brown brand header (`#a86812`), bold **green** `+ post` (`#16a34a`, `15px`), larger **light pastel blue** `Profile` icon (`#dbeafe`, `23px` SVG), slightly enlarged readable overall typography (`15px` body), and rich pastel topic-tinted borderless post cards (`#ecdab3`..`#fbd3b6`..`#cbe6c3`) with **black (`#000000`)** post/author text and readable `20px` handshakes (`#15803d` `+`).
 - **Dark Mode:** Inverts canvas (`#0e1116`), cards, and typography (`#2f2516` brand header, `#1e2d42` profile button) while keeping cohesive high contrast and the angled header geometry.

@@ -41,11 +41,21 @@ export async function onRequestGet({ request, env }) {
     }
   }
 
+  const admin = actorEmail ? await isLocalOrAppAdmin(env, complexId, actorEmail) : false;
   const { results } = await env.DB.prepare(
-    "SELECT * FROM resources WHERE complex_id = ? ORDER BY created_at DESC"
+    `SELECT res.*, sr.active_removal AS is_removed, sr.reason AS remove_reason, sr.removed_by, sr.removed_at
+     FROM resources res
+     LEFT JOIN soft_removals sr
+       ON sr.target_type = 'resource' AND sr.target_id = res.id AND sr.active_removal = 1
+     WHERE res.complex_id = ?
+     ORDER BY res.created_at DESC`
   ).bind(complexId).all();
 
-  return Response.json({ resources: results });
+  const filtered = (results || []).filter((r) => admin || !r.is_removed).map((r) => ({
+    ...r,
+    status: r.is_removed ? "removed" : "active"
+  }));
+  return Response.json({ resources: filtered });
 }
 
 // Any verified resident in the complex (or App Admin) can add a resource.
@@ -120,14 +130,43 @@ export async function onRequestPatch({ request, env }) {
     return Response.json({ ok: true, flagged: false });
   }
 
+  if (action === "remove") {
+    if (!(await isLocalOrAppAdmin(env, complexId, actorEmail))) {
+      return Response.json({ error: "Forbidden: Local Admin or App Admin required" }, { status: 403 });
+    }
+    const now = Date.now();
+    const cleanReason = String(reason || "").trim().slice(0, 300) || "Removed by admin";
+    await env.DB.batch([
+      env.DB.prepare("UPDATE resources SET flagged = 0, flag_reason = '' WHERE id = ? AND complex_id = ?").bind(resourceId, complexId),
+      env.DB.prepare(
+        `INSERT INTO soft_removals (target_type, target_id, complex_id, reason, removed_by, removed_at, active_removal)
+         VALUES ('resource', ?, ?, ?, ?, ?, 1)
+         ON CONFLICT(target_type, target_id) DO UPDATE SET
+           reason = excluded.reason, removed_by = excluded.removed_by, removed_at = excluded.removed_at, active_removal = 1`
+      ).bind(resourceId, complexId, cleanReason, String(actorEmail || "").trim().toLowerCase(), now)
+    ]);
+    return Response.json({ ok: true, status: "removed", removedAt: now });
+  }
+
+  if (action === "restore") {
+    if (!(await isLocalOrAppAdmin(env, complexId, actorEmail))) {
+      return Response.json({ error: "Forbidden: Local Admin or App Admin required" }, { status: 403 });
+    }
+    const now = Date.now();
+    await env.DB.prepare(
+      "UPDATE soft_removals SET active_removal = 0, restored_by = ?, restored_at = ? WHERE target_type = 'resource' AND target_id = ?"
+    ).bind(String(actorEmail || "").trim().toLowerCase(), now, resourceId).run();
+    return Response.json({ ok: true, status: "active", restoredAt: now });
+  }
+
   return Response.json({ error: "Unsupported action (resources cannot be archived)" }, { status: 400 });
 }
 
-// Only Local Admin or App Admin can remove a resource.
+// Soft-remove only (nothing is ever lost forever): Local Admin / App Admin hides resource from non-admins while keeping it recoverable.
 export async function onRequestDelete({ request, env }) {
   const parsed = await readJson(request);
   if (!parsed.ok) return parsed.response;
-  const { resourceId, complexId, actorEmail = "" } = parsed.data;
+  const { resourceId, complexId, actorEmail = "", reason = "Removed by admin" } = parsed.data;
   if (!resourceId || !complexId) {
     return Response.json({ error: "resourceId and complexId are required" }, { status: 400 });
   }
@@ -139,9 +178,19 @@ export async function onRequestDelete({ request, env }) {
 
   const isAdmin = await isLocalOrAppAdmin(env, complexId, actorEmail);
   if (!isAdmin) {
-    return Response.json({ error: "Forbidden: Residents cannot delete resources. Only a Local Admin or App Admin can remove a resource." }, { status: 403 });
+    return Response.json({ error: "Forbidden: Residents cannot remove resources. Only a Local Admin or App Admin can remove a resource." }, { status: 403 });
   }
 
-  await env.DB.prepare("DELETE FROM resources WHERE id = ? AND complex_id = ?").bind(resourceId, complexId).run();
-  return Response.json({ ok: true });
+  const now = Date.now();
+  const cleanReason = String(reason || "").trim().slice(0, 300) || "Removed by admin";
+  await env.DB.batch([
+    env.DB.prepare("UPDATE resources SET flagged = 0, flag_reason = '' WHERE id = ? AND complex_id = ?").bind(resourceId, complexId),
+    env.DB.prepare(
+      `INSERT INTO soft_removals (target_type, target_id, complex_id, reason, removed_by, removed_at, active_removal)
+       VALUES ('resource', ?, ?, ?, ?, ?, 1)
+       ON CONFLICT(target_type, target_id) DO UPDATE SET
+         reason = excluded.reason, removed_by = excluded.removed_by, removed_at = excluded.removed_at, active_removal = 1`
+    ).bind(resourceId, complexId, cleanReason, String(actorEmail || "").trim().toLowerCase(), now)
+  ]);
+  return Response.json({ ok: true, status: "removed", softRemoved: true });
 }
