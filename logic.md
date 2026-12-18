@@ -21,10 +21,10 @@ This file is the authoritative specification for **Opgang**'s business rules, ac
    - Replying via the post composer toggles between **All** (`Send`, green) and **Only to OP** (`Send Privately`, blue — targets the post creator only).
    - Replying via an inline reply button targets **that specific reply author** and nests inside `.reply-private-sublist` directly under that reply.
    - **Private messages can only be answered privately** (`Send Privately`, no public option).
-   - Private message headers show **only the recipient** (`To @username` / DA: `Til @username`) with no lock icon or long sender/receiver notice, and remain strictly visible **only to sender and that receiver** (hidden from Admins and all other neighbors).
+   - Private message headers display **sender identity (`From @username` / DA: `Fra @username`)** with clickable handshake & age (omitting redundant `To @recipient` and manual `Mark read` buttons; unread `New`/`Ny` badges clear automatically when closing the viewed post). They remain visible **only to sender and that receiver**, hidden from Admins and all other neighbors.
 5. **No Self-Flagging, No Self-Handshake, Admin-Only Pin:**
    - Residents cannot flag themselves or handshake themselves.
-   - Handshakes (`🤝`) are max **1 per user per post** (withdrawable only via the user card modal opened by clicking `@username`).
+   - Handshakes (`🤝`, enlarged `16px` icon with high-contrast dark green `#15803d` `+`) are max **1 per user per post** (withdrawable only via the user card modal opened by clicking `@username`).
    - Only Local Admins and App Admins can toggle pin status (`📌` icon only; the word `"PINNED"` is never displayed).
 
 ---
@@ -41,30 +41,32 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
 | Posts ↔ Entrances | `post_audiences (post_id, entrance_address, normalized_address, postal_code)` | `state.relations.postAudiences` & `post.audiences[]` | Empty = visible to everyone in the community (no badge rendered); non-empty = restricted to listed entrance(s) (`Only: <address>`). |
 | Posts ↔ Handshakes | `post_handshakes (post_id, from_user_id, target_user_id, created_at)` | `state.handshakes[]` | Records 1 handshake per `(post_id, from_user_id, target_user_id)` with withdrawal support. |
 | PMs ↔ Recipients | `private_message_recipients (message_id, recipient_user_id, read_at)` | `state.relations.pmRecipients` | Models private message delivery and per-recipient read state. |
-| Posts ↔ Repliers | `post_participants (post_id, user_id, last_replied_at)` | Derived + `state.relations.postParticipants` | Powers the **My Replies** board & archive filter across both public replies and private messages. |
+| Posts ↔ Repliers | `post_participants (post_id, user_id, last_replied_at)` | Derived + `state.relations.postParticipants` | Powers the **My Posts** board & archive filter across authored posts, public replies, and private messages. |
 | Units ↔ Residents | `user_unit_claims (complex_id, address_key, normalized_unit, user_id, status)` | Derived from `users` + `unitVerifications` | Supports shared multi-resident household verification per `(street, unit)`. |
 
 ---
 
 ## 3. Feed Sorting, Filters, Age & Board Archive
 
-- **Flat Chronological Feed (No Topic Grouping Boxes):**
-  - Active posts on **Board** are **not** wrapped in topic group boxes. Posts sort strictly chronologically by latest activity (`lastActivityAt || createdAt`, newest first).
-  - Each post card displays its own topic tag inside its angled-side **post card header**, and uses a faded topic-tinted card surface with **black (`#000000`) text**.
+- **Flat Chronological Feed (No Topic Grouping Boxes & No Outer Post Borders):**
+  - Active posts on **Board** are **not** wrapped in topic group boxes and carry **no slim outer border** (`border: none`). Posts sort strictly chronologically by latest activity (`lastActivityAt || createdAt`, newest first).
+  - Each post card's angled-side **`.post-card-header`** (`8px` trapezoid) forms the flush outer top edge of the card, displaying its topic tag, **visible-only reply/PM count pill** (counting strictly replies + private messages visible to the logged-in user), and **black (`#000000`)** author/body text on a rich warm pastel topic-tinted surface.
+  - Both post body text (`.post-body`) and reply body text (`.reply-body`) start cleanly on a new line beneath their author/age header.
   - All posts start **collapsed by default**; clicking a post card header expands/collapses its body, attachments, actions, replies, and reply composer.
 - **Board & Archive Filters:**
-  - Top bar entrance/address dropdown (shown only when a community has 2+ addresses) filters active Board, Board Archive, and My Replies views.
-  - Filter pill bar renders: **All**, **My Replies** (posts where the signed-in user sent at least one public reply or private message), and each enabled **Topic**.
+  - Top bar entrance/address dropdown (shown only when a community has 2+ addresses) filters active Board, Board Archive, and **My Posts** views.
+  - Filter pill bar renders: **All**, **My Posts** (`Mine opslag` — posts authored by the signed-in user plus posts they replied to publicly or privately), and each enabled **Topic**.
 - **Post & Reply Age Formatting (`formatAge`):**
-  - Within the first 24 hours: displayed in hours (`0h`–`23h` EN / `0t`–`23t` DA).
-  - After 24 hours (≥ 24h): displayed in whole days (`1d`, `2d`, ...).
+  - `0–59` minutes: displayed in minutes (`0m`–`59m`).
+  - `60` minutes through `23h 59m`: displayed in hours (`1h`–`23h` EN / `1t`–`23t` DA).
+  - After `23:59` (`>= 24h`): displayed in whole days (`1d`, `2d`, ...).
   - Shown on every post card header, every public reply, and every private message.
 - **Thread Hierarchy & Separated Composer:**
   - **Public replies** and **`Only to OP`** post-level private messages live in `.replies-box` under the post root.
   - **Reply-targeted private replies** (`rootReplyId`) nest directly inside `.reply-private-sublist` beneath the specific reply being answered.
   - The post-level reply form (`.post-reply-composer`) is visually separated below `.replies-box` so it is clear replies target the **post**, not the latest reply.
 - **Board Archive Tab (`tab-archive`):**
-  - Houses all manually archived, disabled, and auto-archived (7+ days inactive, unpinned) posts using the exact same date-sorted card layout, entrance dropdown, and topic / My Replies filters as **Board**, with **all interactive functions disabled** (read-only).
+  - Houses all manually archived, disabled, and auto-archived (7+ days inactive, unpinned) posts using the exact same date-sorted card layout, entrance dropdown, and topic / **My Posts** filters as **Board**, with **all interactive functions disabled** (read-only).
 
 ---
 
@@ -72,11 +74,11 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
 
 - **Geometric Doorway Icon (`appIcon` / `OPG[A]NG` A-Glyph):**
   - Pure **white (`#ffffff`)** straight lines and sharp `miter` square corners on a pure **black (`#000000`)** square background (`rx="0"`).
-  - Lower inner doorframe (`y=30..56` inside `0..64`) and a short lever handle line with a slight downward curve (`M34 44 H37 Q38.5 44 38.5 46`) instead of a dot.
+  - Lower inner doorframe shifted slightly right (`x=25..43`, `y=30..56` inside `0..64`) and a straight horizontal handle line (`M36 44H40`).
   - Rendered **exclusively as the `A` in `OPGANG`** (plus favicon & `manifest.json`), with no extra leading icon next to the wordmark.
 - **Wordmark & Trapezoid Angle Consistency:**
-  - All-uppercase chiseled runic `Caesar Dressing` wordmark colored **bright green** (`#16a34a` Default / `#4ade80` Dark Mode).
-  - Both the top header brand card (`.brand-merged`) and every post card header (`.post-card-header`) share a unified **`8px` angled trapezoid** (`clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%)`), halfway between compact `4px` badges and wide headers.
-- **Cohesive Faded Pastel & Warm Earth Palette (Default Mode):**
-  - Soft cream canvas (`#faf6ec`), faded warm-gold brand card (`#efe3c4`), **green** `+ post` (`#16a34a`), **light pastel blue** `Profile` (`#dbeafe`), and faded pastel topic-tinted post cards (`#f4ebd6`..`#fbdcc4`..`#dcecd8`) with **black (`#000000`)** post font for crisp legibility.
-- **Dark Mode:** Inverts canvas (`#0e1116`), cards, and typography while keeping cohesive high contrast and the angled header geometry.
+  - All-uppercase chiseled runic `Caesar Dressing` wordmark (`21px` desktop / `18px` mobile, `0.16em` letter spacing) colored **bright green** (`#4ade80`).
+  - Both the top header brand card (`.brand-merged`) and every post card header (`.post-card-header`) share a unified **`8px` angled trapezoid** (`clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%)`), forming the flush outer top edge of each borderless post card.
+- **Warm Golden Brown Header & Rich Pastel Cards (Default Mode):**
+  - Soft cream canvas (`#faf6ec`), warm golden-brown brand header (`#a86812`), **green** `+ post` (`#16a34a`), **light pastel blue** `Profile` (`#dbeafe`), and rich pastel topic-tinted borderless post cards (`#ecdab3`..`#fbd3b6`..`#cbe6c3`) with **black (`#000000`)** post/author text and readable dark-green `+` handshakes (`#15803d`).
+- **Dark Mode:** Inverts canvas (`#0e1116`), cards, and typography (`#2f2516` brand header, `#1e2d42` profile button) while keeping cohesive high contrast and the angled header geometry.

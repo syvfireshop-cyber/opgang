@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caesar+Dressing&display=swap" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000000'/%3E%3Cpath d='M14 56V10H50V56' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M23 56V30H41V56' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M34 44H37Q38.5 44 38.5 46' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='square'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000000'/%3E%3Cpath d='M14 56V10H50V56' fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M25 56V30H43V56' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='square' stroke-linejoin='miter'/%3E%3Cpath d='M36 44H40' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='square'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f4f5f7;
@@ -54,16 +54,16 @@
       background: rgba(250, 246, 236, 0.94);
     }
     body.classic-theme .brand-merged {
-      background: #efe3c4;
-      color: #111827;
+      background: #a86812;
+      color: #ffffff;
     }
     body.classic-theme .brand-complex-name {
-      color: #111827;
+      color: rgba(248, 250, 252, 0.96);
     }
     body.classic-theme .brand-complex-select {
-      background: rgba(255, 255, 255, 0.78);
-      color: #111827;
-      border-color: rgba(17, 24, 39, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
     }
     body.classic-theme .tabs {
       background: #efe6d0;
@@ -72,7 +72,7 @@
       background: #ffffff;
       color: #111827;
     }
-    body.classic-theme .btn:hover {
+    body.classic-theme .btn:not(.btn-post):not(.btn-profile):hover {
       background: #f5e9cf;
     }
     body.dark-theme {
@@ -92,7 +92,7 @@
       background: rgba(14, 17, 22, 0.94);
     }
     body.dark-theme .brand-merged {
-      background: #232824;
+      background: #2f2516;
       color: #f8f2e4;
     }
     body.dark-theme .opgang-wordmark {
@@ -270,8 +270,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px 10px;
-      background: #efe3c4;
-      color: #111827;
+      background: #a86812;
+      color: #ffffff;
       border-radius: 0;
       -webkit-clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
       clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
@@ -334,24 +334,6 @@
       align-self: stretch;
       height: auto;
     }
-    .btn-post {
-      background: #16a34a;
-      color: #ffffff;
-      border-color: #15803d;
-    }
-    .btn-post:hover {
-      background: #15803d;
-      border-color: #166534;
-    }
-    .btn-profile {
-      background: #dbeafe;
-      color: #1e3a8a;
-      border-color: #93c5fd;
-    }
-    .btn-profile:hover {
-      background: #bfdbfe;
-      border-color: #60a5fa;
-    }
     .brand-btn {
       display: inline-flex;
       align-items: center;
@@ -369,19 +351,21 @@
     .opgang-wordmark {
       font-family: "Caesar Dressing", "Trebuchet MS", "Segoe UI", serif;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      font-size: 21px;
+      letter-spacing: 0.16em;
       font-weight: 700;
-      color: #16a34a;
+      color: #4ade80;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
       display: inline-flex;
       align-items: center;
       line-height: 1;
     }
     .opgang-a-glyph {
       display: inline-block;
-      width: 0.94em;
-      height: 0.94em;
-      vertical-align: -0.08em;
-      margin: 0 0.05em 0 0.02em;
+      width: 0.96em;
+      height: 0.96em;
+      vertical-align: -0.09em;
+      margin: 0 0.16em 0 0.02em;
       flex-shrink: 0;
     }
     .opgang-icon {
@@ -438,6 +422,28 @@
     .btn-primary:hover { opacity: 0.92; background: var(--accent); }
     .btn-sm { padding: 4px 8px; font-size: 12px; border-radius: 8px; }
     .btn-danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .btn-post,
+    .topbar-actions .btn.btn-post {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+    .btn-post:hover,
+    .topbar-actions .btn.btn-post:hover {
+      background: #15803d;
+      border-color: #166534;
+    }
+    .btn-profile,
+    .topbar-actions .btn.btn-profile {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #93c5fd;
+    }
+    .btn-profile:hover,
+    .topbar-actions .btn.btn-profile:hover {
+      background: #bfdbfe;
+      border-color: #60a5fa;
+    }
 
     /* Subnav & Topic Filter Pills */
     .subbar {
@@ -604,25 +610,28 @@
     }
     .post-card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 8px 10px;
-      overflow: hidden;
+      border: none;
+      border-radius: 0 0 4px 4px;
+      padding: 0;
+      overflow: visible;
       word-wrap: break-word;
       box-shadow: none;
     }
     .post-card:not(.topic-colored):nth-child(even) { background: #fafbfc; }
     .post-card.topic-colored {
       color: #000000;
-      border-radius: 4px;
-      border-width: 1px;
+      border: none;
+      border-radius: 0 0 4px 4px;
     }
     .post-card-header {
-      padding: 6px 12px;
-      margin: -2px -4px 4px;
+      padding: 7px 14px;
+      margin: 0;
       border-radius: 0;
       -webkit-clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
       clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+    }
+    .post-card-body-wrap {
+      padding: 8px 10px 10px;
     }
     .post-card.topic-colored .post-meta {
       color: #1f2937;
@@ -634,7 +643,7 @@
     }
     .post-card.topic-colored .user-link {
       color: #000000;
-      text-decoration-color: rgba(0, 0, 0, 0.35);
+      text-decoration-color: rgba(0, 0, 0, 0.45);
     }
     .post-card.topic-colored .handshake-sign-add {
       color: #15803d;
@@ -757,19 +766,24 @@
     .handshake-pill {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 1px 6px;
-      border: 1px solid rgba(0, 0, 0, 0.18);
+      gap: 4px;
+      padding: 2px 7px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
-      color: inherit;
-      font-size: 11px;
+      background: rgba(255, 255, 255, 0.86);
+      color: #000000;
+      font-size: 11.5px;
       font-weight: 700;
       line-height: 1.25;
       cursor: pointer;
     }
+    .handshake-icon {
+      font-size: 16px;
+      line-height: 1;
+      display: inline-block;
+    }
     .handshake-pill:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.36);
+      background: #ffffff;
     }
     .handshake-pill.is-done {
       border-color: #16a34a;
@@ -783,14 +797,14 @@
     }
     .handshake-sign {
       font-weight: 900;
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1;
     }
     .handshake-sign-add {
       color: #15803d;
     }
     .post-card.topic-colored .handshake-sign-add {
-      color: #bbf7d0;
+      color: #15803d;
     }
     .replies-box .handshake-sign-add {
       color: #15803d;
@@ -893,8 +907,12 @@
       text-underline-offset: 2px;
     }
     .post-card.topic-colored .user-link {
-      color: #ffffff;
-      text-decoration-color: rgba(255, 255, 255, 0.6);
+      color: #000000;
+      text-decoration-color: rgba(0, 0, 0, 0.45);
+    }
+    body.dark-theme .post-card.topic-colored .user-link {
+      color: var(--text);
+      text-decoration-color: rgba(255, 255, 255, 0.45);
     }
     .post-card.topic-colored .replies-box .user-link {
       color: var(--text);
@@ -929,8 +947,10 @@
       cursor: pointer;
     }
     .post-body {
+      display: block;
       font-size: 14px;
-      margin: 0 0 8px;
+      line-height: 1.5;
+      margin: 2px 0 8px;
       white-space: pre-wrap;
     }
     .post-img {
@@ -963,6 +983,20 @@
       font-size: 13px;
       padding-bottom: 6px;
       border-bottom: 1px dashed var(--border);
+    }
+    .reply-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .reply-body {
+      display: block;
+      margin-top: 3px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      color: inherit;
     }
     .reply-item:last-of-type { border-bottom: none; padding-bottom: 0; }
     .reply-private-sublist {
@@ -1238,7 +1272,17 @@
         padding: 4px 12px;
       }
       .post-card {
-        padding: 7px 8px;
+        padding: 0;
+      }
+      .post-card-header {
+        padding: 6px 12px;
+      }
+      .post-card-body-wrap {
+        padding: 7px 8px 9px;
+      }
+      .opgang-wordmark {
+        font-size: 18px;
+        letter-spacing: 0.14em;
       }
       .replies-box {
         padding: 7px;
@@ -1541,7 +1585,7 @@
       <div class="brand-merged" id="complexSelectorContainer">
         <div class="brand-merged-main" onclick="setTab('pitch')" title="About OPGANG">
           <span class="brand-logo-group">
-            <span class="opgang-wordmark" aria-label="OPGANG">OPG<svg class="opgang-a-glyph" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#000000"/><path d="M14 56V10H50V56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/><path d="M23 56V30H41V56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/><path d="M34 44H37Q38.5 44 38.5 46" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="square"/></svg>NG</span>
+            <span class="opgang-wordmark" aria-label="OPGANG">OPG<svg class="opgang-a-glyph" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#000000"/><path d="M14 56V10H50V56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/><path d="M25 56V30H43V56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/><path d="M36 44H40" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="square"/></svg>NG</span>
           </span>
         </div>
       </div>
@@ -1722,13 +1766,13 @@
       var MAX_POST_TITLE_LEN = 80;
 
       var ALL_TOPICS = [
-        { id: "general", color: "#475569", classicColor: "#c8a96e", classicBg: "#f5ebd4", classicHeaderBg: "#ead8b1", darkColor: "#242019", darkHeaderColor: "#332c22", rgb: "71, 85, 105", en: "General", da: "Generelt" },
-        { id: "update", color: "#ea580c", classicColor: "#e67e35", classicBg: "#fce5d4", classicHeaderBg: "#f9cfb0", darkColor: "#331c0e", darkHeaderColor: "#462613", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
-        { id: "free", color: "#16a34a", classicColor: "#5a9a5a", classicBg: "#e3f2df", classicHeaderBg: "#cae4c3", darkColor: "#182416", darkHeaderColor: "#22341f", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
-        { id: "favor", color: "#0284c7", classicColor: "#d49b2a", classicBg: "#fcf0cf", classicHeaderBg: "#f6df9e", darkColor: "#2a1f10", darkHeaderColor: "#3b2b16", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
-        { id: "amenity", color: "#7c3aed", classicColor: "#b87456", classicBg: "#f6e3da", classicHeaderBg: "#ecc7b6", darkColor: "#2a1914", darkHeaderColor: "#3b221b", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
-        { id: "storage", color: "#0d9488", classicColor: "#4f8a78", classicBg: "#dfece6", classicHeaderBg: "#c4ddd2", darkColor: "#16211b", darkHeaderColor: "#1f2e26", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
-        { id: "recs", color: "#db2777", classicColor: "#c06c7a", classicBg: "#f7e2e6", classicHeaderBg: "#ecc5cd", darkColor: "#2a171b", darkHeaderColor: "#3b2026", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
+        { id: "general", color: "#475569", classicColor: "#b48a46", classicBg: "#ecdab3", classicHeaderBg: "#dfc185", darkColor: "#242019", darkHeaderColor: "#332c22", rgb: "71, 85, 105", en: "General", da: "Generelt" },
+        { id: "update", color: "#ea580c", classicColor: "#e67e35", classicBg: "#fbd3b6", classicHeaderBg: "#f6b282", darkColor: "#331c0e", darkHeaderColor: "#462613", rgb: "234, 88, 12", en: "Heads-Ups", da: "Orientering" },
+        { id: "free", color: "#16a34a", classicColor: "#4a8e4a", classicBg: "#cbe6c3", classicHeaderBg: "#a4d498", darkColor: "#182416", darkHeaderColor: "#22341f", rgb: "22, 163, 74", en: "Free & Borrow", da: "Gratis & Lån" },
+        { id: "favor", color: "#0284c7", classicColor: "#c88a1e", classicBg: "#f8dfa6", classicHeaderBg: "#efc469", darkColor: "#2a1f10", darkHeaderColor: "#3b2b16", rgb: "2, 132, 199", en: "Favors & Pets", da: "Tjenester & Kæledyr" },
+        { id: "amenity", color: "#7c3aed", classicColor: "#a85f42", classicBg: "#eec9ba", classicHeaderBg: "#dfa28a", darkColor: "#2a1914", darkHeaderColor: "#3b221b", rgb: "124, 58, 237", en: "Amenities", da: "Faciliteter" },
+        { id: "storage", color: "#0d9488", classicColor: "#3d7a68", classicBg: "#c4ddd2", classicHeaderBg: "#9ac6b4", darkColor: "#16211b", darkHeaderColor: "#1f2e26", rgb: "13, 148, 136", en: "Storage", da: "Kælder & Opbevaring" },
+        { id: "recs", color: "#db2777", classicColor: "#b45a68", classicBg: "#f0c8d0", classicHeaderBg: "#e09eab", darkColor: "#2a171b", darkHeaderColor: "#3b2026", rgb: "219, 39, 119", en: "Recs & Appliances", da: "Anbefalinger & Hvidevarer" }
       ];
 
       function ensureComplexTopics(cx) {
@@ -1783,7 +1827,8 @@
           tabPitch: "About",
           postBtn: "+ post",
           allTopics: "All",
-          myReplies: "My Replies",
+          myPosts: "My Posts",
+          myReplies: "My Posts",
           allEntrances: "All streets",
           archiveTitle: "Board Archive",
           archiveHint: "Posts inactive for 7+ days move here automatically unless pinned by an admin.",
@@ -1809,7 +1854,8 @@
           tabPitch: "Om",
           postBtn: "+ Opret",
           allTopics: "Alle",
-          myReplies: "Mine svar",
+          myPosts: "Mine opslag",
+          myReplies: "Mine opslag",
           allEntrances: "Alle gader",
           archiveTitle: "Tavlearkiv",
           archiveHint: "Opslag uden aktivitet i 7+ dage flyttes automatisk hertil, medmindre de er fastgjort af en admin.",
@@ -2981,6 +3027,10 @@
 
       function formatAge(ts) {
         var diffMs = Math.max(0, Date.now() - (ts || Date.now()));
+        var minutes = Math.floor(diffMs / 60000);
+        if (minutes <= 59) {
+          return minutes + "m";
+        }
         var hours = Math.floor(diffMs / 3600000);
         if (hours < 24) {
           return hours + (state.lang === "da" ? "t" : "h");
@@ -2991,9 +3041,10 @@
 
       function hasUserRepliedToPost(userId, post) {
         if (!userId || !post) return false;
+        if (post.authorId === userId) return true;
         if ((post.replies || []).some(function (r) { return r && r.authorId === userId; })) return true;
         return (state.privateMessages || []).some(function (pm) {
-          return pm && pm.postId === post.id && pm.fromUserId === userId;
+          return pm && pm.postId === post.id && (pm.fromUserId === userId || pm.toUserId === userId);
         });
       }
 
@@ -3034,8 +3085,8 @@
           '<svg class="' + clsAttr + '"' + sizeAttrs + ' viewBox="0 0 64 64" aria-hidden="true">' +
           '<rect width="64" height="64" fill="#000000"/>' +
           '<path d="M14 56V10H50V56" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>' +
-          '<path d="M23 56V30H41V56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>' +
-          '<path d="M34 44H37Q38.5 44 38.5 46" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="square"/>' +
+          '<path d="M25 56V30H43V56" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>' +
+          '<path d="M36 44H40" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="square"/>' +
           "</svg>"
         );
       }
@@ -3273,12 +3324,13 @@
         var readOnlyArchive = Boolean(opts.readOnlyArchive);
 
         if (filterBarEl) {
-          var myRepliesCount = me ? posts.filter(function (p) { return hasUserRepliedToPost(me.id, p); }).length : 0;
+          var isMineActive = selectedTopic === "mine" || selectedTopic === "replied";
+          var myPostsCount = me ? posts.filter(function (p) { return hasUserRepliedToPost(me.id, p); }).length : 0;
           var pillsHtml =
             '<button class="topic-pill ' + (selectedTopic === "all" ? "active" : "") + '" onclick="' + selectFnName + '(\'all\')">' +
             esc(t("allTopics")) + ' <span class="pill-count">' + posts.length + "</span></button>" +
-            '<button class="topic-pill ' + (selectedTopic === "replied" ? "active" : "") + '" onclick="' + selectFnName + '(\'replied\')">' +
-            esc(t("myReplies")) + ' <span class="pill-count">' + myRepliesCount + "</span></button>";
+            '<button class="topic-pill ' + (isMineActive ? "active" : "") + '" onclick="' + selectFnName + '(\'mine\')">' +
+            esc(t("myPosts")) + ' <span class="pill-count">' + myPostsCount + "</span></button>";
 
           ALL_TOPICS.forEach(function (tp) {
             if (enabled.indexOf(tp.id) === -1) return;
@@ -3294,7 +3346,7 @@
 
         var filtered = posts
           .filter(function (p) {
-            if (selectedTopic === "replied") return Boolean(me && hasUserRepliedToPost(me.id, p));
+            if (selectedTopic === "mine" || selectedTopic === "replied") return Boolean(me && hasUserRepliedToPost(me.id, p));
             return selectedTopic === "all" || p.topic === selectedTopic;
           })
           .sort(function (a, b) {
@@ -3413,8 +3465,9 @@
         var cx = getCurrentComplex();
         var isDa = state.lang === "da";
         var count = getUserHandshakeCount(user);
+        var hsIcon = '<span class="handshake-icon" aria-hidden="true">&#x1F91D;</span>';
         if (!postId) {
-          return '<span class="handshake-pill is-self" title="' + esc(isDa ? "Antal håndtryk" : "Neighbor handshakes") + '">&#x1F91D; ' + count + "</span>";
+          return '<span class="handshake-pill is-self" title="' + esc(isDa ? "Antal håndtryk" : "Neighbor handshakes") + '">' + hsIcon + " " + count + "</span>";
         }
         var isSelf = Boolean(me && me.id === user.id);
         var alreadyDone = Boolean(me && hasHandshakedUserOnPost(me.id, user.id, postId));
@@ -3422,26 +3475,26 @@
           return (
             '<span class="handshake-pill is-self" title="' +
             esc(isSelf ? (isDa ? "Du kan ikke give dig selv håndtryk" : "Cannot handshake yourself") : (isDa ? "Antal håndtryk" : "Handshakes")) +
-            '">&#x1F91D; ' + count + "</span>"
+            '">' + hsIcon + " " + count + "</span>"
           );
         }
         if (alreadyDone) {
           return (
             '<button type="button" class="handshake-pill is-done" disabled title="' +
             esc(isDa ? "Du har givet håndtryk på dette opslag (klik på brugernavn for at trække tilbage)" : "Handshaked on this post (click username to withdraw)") +
-            '">&#x1F91D; ' + count + "</button>"
+            '">' + hsIcon + " " + count + "</button>"
           );
         }
         return (
           '<button type="button" class="handshake-pill" title="' +
           esc(isDa ? "Giv håndtryk (1 pr. opslag)" : "Give neighbor handshake (1 per post)") +
-          '" onclick="event.stopPropagation(); giveHandshake(\'' + esc(user.id) + '\', \'' + esc(postId) + '\')">&#x1F91D; ' +
+          '" onclick="event.stopPropagation(); giveHandshake(\'' + esc(user.id) + '\', \'' + esc(postId) + '\')">' + hsIcon + " " +
           count + ' <span class="handshake-sign handshake-sign-add" aria-hidden="true">+</span></button>'
         );
       }
 
       function renderPrivateMsgCard(pm, post, me, cx, isDa, isArchivedView) {
-        var pmTo = getUserById(pm.toUserId);
+        var pmFrom = getUserById(pm.fromUserId);
         var otherId = pm.fromUserId === me.id ? pm.toUserId : pm.fromUserId;
         var otherUser = getUserById(otherId);
         var readBy = Array.isArray(pm.readBy) ? pm.readBy : [];
@@ -3453,21 +3506,18 @@
           '<div class="private-msg-item">' +
           '<div class="private-msg-meta">' +
           "<span>" +
-          (isDa ? "Til @" : "To @") + esc(pmTo.username) +
+          (isDa ? "Fra " : "From ") + renderUserLink(pmFrom, post.id) + " " + renderHandshakePill(pmFrom, isArchivedView ? null : post.id) +
           ' <span class="post-age">&middot; ' + esc(formatAge(pm.createdAt)) + "</span>" +
           (isUnread ? ' <span class="dm-unread-dot">' + (isDa ? "Ny" : "New") + "</span>" : "") +
           "</span>";
         if (!isArchivedView) {
-          out +=
-            '<span style="display:flex;gap:4px;align-items:center;">' +
-            (otherUser && otherUser.id !== me.id && canSendPrivateMessage(me, otherUser, cx)
-              ? '<button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openInlinePmComposer(\'' + esc(composerKey) + '\', \'' + post.id + '\', \'' + esc(otherUser.id) + '\', \'pm\', \'' + esc(pm.id) + '\', \'' + esc(rootReplyId) + '\')">' +
-                esc(t("replyPrivateBtn")) + "</button>"
-              : "") +
-            (isUnread
-              ? '<button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="markPmRead(\'' + pm.id + '\')">' + (isDa ? "Markér læst" : "Mark read") + "</button>"
-              : "") +
-            "</span>";
+          var pmReplyBtnHtml = otherUser && otherUser.id !== me.id && canSendPrivateMessage(me, otherUser, cx)
+            ? '<button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:11px;" onclick="openInlinePmComposer(\'' + esc(composerKey) + '\', \'' + post.id + '\', \'' + esc(otherUser.id) + '\', \'pm\', \'' + esc(pm.id) + '\', \'' + esc(rootReplyId) + '\')">' +
+              esc(t("replyPrivateBtn")) + "</button>"
+            : "";
+          if (pmReplyBtnHtml) {
+            out += '<span style="display:flex;gap:4px;align-items:center;">' + pmReplyBtnHtml + "</span>";
+          }
         }
         out += "</div>" + '<div style="white-space:pre-wrap;">' + esc(pm.body) + "</div>";
         if (isComposerOpen) {
@@ -3499,7 +3549,7 @@
         var cardBg = isDarkCard ? (tp.darkColor || tp.classicColor || tp.color) : (tp.classicBg || tp.classicColor || tp.color);
         var headerBg = isDarkCard ? (tp.darkHeaderColor || tp.darkColor || cardBg) : (tp.classicHeaderBg || cardBg);
         var borderCol = tp.classicColor || tp.color;
-        var cardStyle = ' style="background:' + cardBg + ';border-color:' + borderCol + ';"';
+        var cardStyle = ' style="background:' + cardBg + ';"';
         var headerStyle = ' style="background:' + headerBg + ';"';
 
         var badges = '<span class="badge" style="background:' + borderCol + ';color:#ffffff;">' + esc(topicLabel(tp)) + "</span>";
@@ -3528,11 +3578,12 @@
               })
               .sort(function (a, b) { return a.createdAt - b.createdAt; })
           : [];
+        var visibleReplyCount = (post.replies || []).length + visibleThreadPms.length;
+        var visibleCountText = visibleReplyCount + " " + (visibleReplyCount === 1 ? (isDa ? "svar" : "reply") : (isDa ? "svar" : "replies"));
         if (visibleThreadPms.length) {
-          badges +=
-            ' <span class="badge badge-edited">' + visibleThreadPms.length + " " +
-            (isDa ? "privat" : "private") + "</span>";
+          visibleCountText += " (" + visibleThreadPms.length + " " + (isDa ? "privat" : "private") + ")";
         }
+        badges += ' <span class="badge badge-edited">' + esc(visibleCountText) + "</span>";
 
         var headerHint = collapsed ? "&#x25B8;" : "&#x25BE;";
         var flagInlineBtn = !isArchivedView && me && me.verified && !isOP
@@ -3565,6 +3616,7 @@
           "</div>";
 
         if (!collapsed) {
+          html += '<div class="post-card-body-wrap">';
           if (isDisabled) {
             html +=
               '<div class="notice notice-warn"><strong>' + esc(t("disabledBanner")) + ":</strong> " +
@@ -3644,10 +3696,11 @@
               }
               html +=
                 '<div class="reply-item">' +
-                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;">' +
-                '<div style="flex:1 1 180px;min-width:0;">' + renderUserLink(rUser, post.id) + " " + renderHandshakePill(rUser, isArchivedView ? null : post.id) + ' <span class="post-age">' + esc(formatAge(r.createdAt)) + "</span>: " + esc(r.body) + replyFlagBadge + "</div>" +
+                '<div class="reply-item-head">' +
+                '<div style="flex:1 1 180px;min-width:0;">' + renderUserLink(rUser, post.id) + " " + renderHandshakePill(rUser, isArchivedView ? null : post.id) + ' <span class="post-age">&middot; ' + esc(formatAge(r.createdAt)) + "</span>" + replyFlagBadge + "</div>" +
                 (replyActions ? '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;align-items:center;">' + replyActions + "</div>" : "") +
-                "</div>";
+                "</div>" +
+                '<div class="reply-body">' + esc(r.body) + "</div>";
               if (nestedReplyPms.length || replyComposerOpen) {
                 html += '<div class="reply-private-sublist">';
                 nestedReplyPms.forEach(function (pm) {
@@ -3703,6 +3756,7 @@
               '<button type="submit" class="btn btn-sm" style="' + replySubmitStyle + '">' + replySubmitLabel + "</button>" +
               "</div></form></div>";
           }
+          html += "</div>";
         }
 
         html += "</article>";
@@ -5727,13 +5781,26 @@
 
       window.togglePostCollapse = function (postId, currentlyCollapsed) {
         if (!state.collapsedPosts) state.collapsedPosts = {};
+        var nextCollapsed;
         if (typeof currentlyCollapsed === "boolean") {
-          state.collapsedPosts[postId] = !currentlyCollapsed;
+          nextCollapsed = !currentlyCollapsed;
         } else {
           var prev = Object.prototype.hasOwnProperty.call(state.collapsedPosts, postId)
             ? Boolean(state.collapsedPosts[postId])
             : true;
-          state.collapsedPosts[postId] = !prev;
+          nextCollapsed = !prev;
+        }
+        state.collapsedPosts[postId] = nextCollapsed;
+        if (nextCollapsed && state.activeTab !== "archive") {
+          var me = getCurrentUser();
+          if (me) {
+            (state.privateMessages || []).forEach(function (pm) {
+              if (pm && pm.postId === postId && pm.toUserId === me.id) {
+                if (!Array.isArray(pm.readBy)) pm.readBy = [pm.fromUserId];
+                if (pm.readBy.indexOf(me.id) === -1) pm.readBy.push(me.id);
+              }
+            });
+          }
         }
         saveState();
         if (state.activeTab === "archive") renderBoardArchive();
