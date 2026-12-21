@@ -323,3 +323,32 @@ CREATE TABLE IF NOT EXISTS soft_removals (
 
 CREATE INDEX IF NOT EXISTS idx_soft_removals_complex
   ON soft_removals (complex_id, target_type, active_removal);
+
+-- Contact Us notes addressed to all Local Admins of a community (post + reply logic, no private messages)
+CREATE TABLE IF NOT EXISTS contact_posts (
+  id TEXT PRIMARY KEY,
+  complex_id TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  status_reason TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  last_activity_at INTEGER NOT NULL,
+  FOREIGN KEY (complex_id) REFERENCES complexes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS contact_replies (
+  id TEXT PRIMARY KEY,
+  contact_post_id TEXT NOT NULL,
+  complex_id TEXT NOT NULL,
+  author_id TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  FOREIGN KEY (contact_post_id) REFERENCES contact_posts(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_contact_posts_complex_activity
+  ON contact_posts (complex_id, last_activity_at DESC);
+CREATE INDEX IF NOT EXISTS idx_contact_replies_post
+  ON contact_replies (contact_post_id, created_at DESC);

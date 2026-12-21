@@ -16,7 +16,9 @@ This file is the authoritative specification for **Opgang**'s business rules, ac
    - Post authors can modify their own posts (`Edit Post`); every edit preserves prior title/body snapshots in `post_revisions` (`post.history`).
    - Non-admin residents see only a plain `edited` label; **only Local Admins and App Admins** can open Revision History (`openHistoryModal`) to view previous versions.
 3. **Single Community Attachment (Rule Enforced Over M:N Schema):**
-   - Although membership is modeled cleanly via an `M:N` table (`community_memberships`), non-App-Admin users may belong to **at most 1 active community** (`MAX_COMMUNITIES_PER_RESIDENT = 1`). Only **App Admins** can access and switch across all communities.
+   - Although membership is modeled cleanly via an `M:N` table (`community_memberships`), non-App-Admin users may belong to **1 and only 1 active community** (`MAX_COMMUNITIES_PER_RESIDENT = 1`).
+   - **App Admin** (`admin@opgang.app`) is standalone—not attached to any community or address—can sign in directly without belonging to a community, and can switch across all communities.
+   - **Admin View / Resident View Toggle:** Local Admins & App Admins can switch between **Admin View** and **Resident View** on Board, Board Archive, Resources, and Contact Us (`Resident View` hides all admin actions and admin-only removed content).
 4. **Private Messaging & Privacy:**
    - No separate inbox/message popup exists. Public and private communication lives directly inside board threads.
    - Replying via the post composer toggles between **All** (`Send`, green) and **Only to OP** (`Send Privately`, blue — targets the post creator only).
@@ -54,7 +56,11 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
   - Active posts on **Board** are **not** wrapped in topic group boxes and carry **no slim outer border** (`border: none`). Posts sort strictly chronologically by latest activity (`lastActivityAt || createdAt`, newest first).
   - Each post card's angled-side **`.post-card-header`** (`8px` trapezoid) forms the flush outer top edge of the card, displaying its topic tag, **visible-only reply/PM count pill** (counting strictly replies + private messages visible to the logged-in user), and **black (`#000000`)** author/body text on a rich warm pastel topic-tinted surface.
   - Both post body text (`.post-body`) and reply body text (`.reply-body`) start cleanly on a new line beneath their author/age header.
-  - All posts start **collapsed by default**; clicking a post card header expands/collapses its body, attachments, actions, replies, and reply composer.
+  - All board content (posts, archive posts, resources, and Contact Us notes) starts **collapsed by default whenever the page is opened** (`resetCollapsedOnPageOpen`); clicking a card header expands/collapses its content.
+- **Contact Us Tab (`tab-contact` / `Kontakt os`):**
+  - Allows any verified resident to send a general note addressed to **all Local Admins** for their community (`contact_posts` / `contact_replies`).
+  - Uses the same post & reply flow (collapsed by default, multi-line `<textarea>` replies grouped by user most recent first, author edit with history, Admin archive/disable/remove/restore) with **no private messages**.
+  - Residents see only their own Contact Us notes; Local Admins (in **Admin View**) see all notes for their community.
 - **Board & Archive Filters:**
   - Top bar entrance/address dropdown (shown only when a community has 2+ addresses) filters active Board, Board Archive, and **My Posts** views.
   - Filter pill bar renders: **All**, **My Posts** (`Mine opslag` — posts authored by the signed-in user plus posts they replied to publicly or privately), and each enabled **Topic**.
@@ -83,5 +89,5 @@ To avoid rigid 1:M bottlenecks as features grow, relationships use explicit junc
   - All-uppercase chiseled runic `Caesar Dressing` wordmark (`21px` desktop / `18px` mobile, `0.16em` letter spacing) centered cleanly inside `.brand-merged` and colored **bright green** (`#4ade80`).
   - Both the top header brand card (`.brand-merged`) and every post card header (`.post-card-header`) share a unified **`12px` angled trapezoid** (`clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 100%, 0% 100%)`). On post cards, `<article>` stays transparent so clipped header triangles reveal `--bg` clearly, while `.post-card-body-wrap` carries the topic tint.
 - **Warm Golden Brown Header & Rich Pastel Cards (Default Mode):**
-  - Soft cream canvas (`#faf6ec`), warm golden-brown brand header (`#a86812`), bold **green** `+ post` (`#16a34a`, `15px`), larger **light pastel blue** `Profile` icon (`#dbeafe`, `23px` SVG), slightly enlarged readable overall typography (`15px` body), and rich pastel topic-tinted borderless post cards (`#ecdab3`..`#fbd3b6`..`#cbe6c3`) with **black (`#000000`)** post/author text and readable `20px` handshakes (`#15803d` `+`).
+  - Soft cream canvas (`#faf6ec`), warm golden-brown brand header (`#a86812`), **red brick** main navigation tabs (`#b44332` bricks on `#e5dcc8` mortar), bold **green** `+ post` (`#16a34a`, `15px`), larger **light pastel blue** `Profile` icon (`#dbeafe`, `23px` SVG), slightly enlarged readable overall typography (`15px` body), and rich pastel topic-tinted borderless post cards (`#ecdab3`..`#fbd3b6`..`#cbe6c3`) with **black (`#000000`)** post/author text and readable `20px` handshakes (`#15803d` `+`).
 - **Dark Mode:** Inverts canvas (`#0e1116`), cards, and typography (`#2f2516` brand header, `#1e2d42` profile button) while keeping cohesive high contrast and the angled header geometry.
