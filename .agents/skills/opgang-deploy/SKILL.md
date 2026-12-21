@@ -1,4 +1,4 @@
-on---
+---
 name: opgang-deploy
 description: >-
   Deployment runbook for Opgang (GitHub main/test sync, Cloudflare D1 migrations, and Cloudflare Pages Test + Prod deployments).
@@ -31,10 +31,10 @@ Only run this skill when the user explicitly requests a deployment (e.g., "deplo
 ### 1. Pre-Flight Verification (Run Sandboxed First)
 1. Check working tree cleanliness so stray edits aren't deployed accidentally:
    `git status --short`
-2. Validate JS syntax on all backend endpoints and JSON syntax on `manifest.json`:
+2. Validate JS syntax on all backend endpoints/helpers and JSON syntax on `public/manifest.json`:
    ```powershell
-   Get-ChildItem "functions\api\*.js" | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
-   Get-Content manifest.json -Raw | ConvertFrom-Json | Out-Null
+   Get-ChildItem "functions\api\*.js","functions\lib\*.js" | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+   Get-Content public\manifest.json -Raw | ConvertFrom-Json | Out-Null
    ```
 3. Run all relevant Node verification tests (check `DEFINITIONS.md` rules match current behavior).
 
@@ -64,12 +64,12 @@ Run ONLY for the target environment(s) with `BypassSandbox: true`:
 - **Prod D1 (only during explicit Prod promotion):**
   `npx --yes wrangler d1 execute opgang-db-prod --remote --file=schema.sql`
 
-### 4. Deploy to Cloudflare Pages
+### 4. Deploy to Cloudflare Pages (`public/` output dir)
 Run ONLY for the target environment(s) with `BypassSandbox: true`:
 - **Test (`https://test.opgang.pages.dev`):**
-  `npx --yes wrangler pages deploy . --project-name opgang --branch test`
+  `npx --yes wrangler pages deploy public --project-name opgang --branch test`
 - **Prod (`https://opgang.pages.dev` — only during explicit Prod promotion):**
-  `npx --yes wrangler pages deploy . --project-name opgang --branch main`
+  `npx --yes wrangler pages deploy public --project-name opgang --branch main`
 
 Wait for the deployment command to complete before verifying or starting the next branch deploy.
 
@@ -77,10 +77,13 @@ Wait for the deployment command to complete before verifying or starting the nex
 Verify the deployed target URL(s) with cache-bypass headers (`BypassSandbox: true`):
 ```powershell
 curl.exe -s https://test.opgang.pages.dev/api/config
+curl.exe -s https://test.opgang.pages.dev/api/test-seed | Select-Object -First 3
 $null = (Invoke-WebRequest -UseBasicParsing -Headers @{"Cache-Control"="no-cache"} https://test.opgang.pages.dev/).Content
 ```
-(When promoting Prod, also verify `https://opgang.pages.dev/api/config` and `https://opgang.pages.dev/`.)
+(When promoting Prod, also verify `https://opgang.pages.dev/api/config`, `https://opgang.pages.dev/api/test-seed`, and `https://opgang.pages.dev/`.)
 Confirm:
-- Test `/api/config` returns `{"appEnv":"test","isTest":true}`.
-- Prod `/api/config` returns `{"appEnv":"prod","isTest":false}`.
-- Deployed HTML & `manifest.json` match expected latest features cleanly.
+- Test `/api/config` returns `{"appEnv":"test","isTest":true,"isAppAdmin":false}`.
+- Prod `/api/config` returns `{"appEnv":"prod","isTest":false,"isAppAdmin":false}`.
+- Prod `/api/test-seed` returns an empty stub (`/* prod */`) with 0 bytes of demo data.
+- Repo root files (`/wrangler.toml`, `/schema.sql`, `/logic.md`) are NOT publicly served as raw files because `pages_build_output_dir = "public"`.
+- Deployed HTML & `public/manifest.json` match expected latest features cleanly.

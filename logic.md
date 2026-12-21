@@ -1,4 +1,4 @@
-g s#ngt Opgang — Core Logic, Data Relations & Design System
+# Opgang — Core Logic, Data Relations & Design System
 
 This file is the authoritative specification for **Opgang**'s business rules, access invariants, many-to-many relational model, thread/archive behavior, and visual tokens. Keep this document (and `DEFINITIONS.md`) updated whenever logic changes, and **never alter locked invariants without explicit approval**.
 
@@ -21,14 +21,19 @@ This file is the authoritative specification for **Opgang**'s business rules, ac
    - **Admin View / Resident View Toggle:** Local Admins & App Admins can switch between **Admin View** and **Resident View** on Board, Board Archive, Resources, and Contact Us (`Resident View` hides all admin actions and admin-only removed content).
 4. **Private Messaging & Privacy:**
    - No separate inbox/message popup exists. Public and private communication lives directly inside board threads.
-   - Replying via the post composer toggles between **All** (`Send`, green) and **Only to OP** (`Send Privately`, blue — targets the post creator only).
-   - Replying via an inline reply button targets **that specific reply author** and nests inside `.reply-private-sublist` directly under that reply.
-   - **Private messages can only be answered privately** (`Send Privately`, no public option), and **Send Privately** / **Reply privately** buttons are never rendered on a user's own sent messages or replies.
+   - Replying via the post composer toggles between **All** (`Send`, green) and **Only to OP** (`Send Privately`, blue — any non-OP replier can post privately **only to the OP**).
+   - **Only the original poster (OP)** can reply privately to any public reply (nesting inside `.reply-private-sublist` directly under that reply). Non-OP residents never see a **Reply privately** button on public replies.
+   - Inside any private thread (started by a replier via **Only to OP** or started by OP on a public reply), **OP can reply privately to the replier** and **the replier can reply privately back to OP** (`Send Privately`, no public option). **Send Privately** / **Reply privately** buttons are never rendered on a user's own sent messages or replies.
    - Private message headers display **sender identity (`From @username` / DA: `Fra @username`)** with clickable handshake & age (omitting redundant `To @recipient` and manual `Mark read` buttons; unread `New`/`Ny` badges clear automatically when closing the viewed post). They remain visible **only to sender and that receiver**, hidden from Admins and all other neighbors.
 5. **No Self-Flagging, No Self-Handshake, Admin-Only Pin:**
    - Residents cannot flag themselves or handshake themselves.
    - Handshakes (`🤝`, enlarged `16px` icon with high-contrast dark green `#15803d` `+`) are max **1 per user per post** (withdrawable only via the user card modal opened by clicking `@username`).
    - Only Local Admins and App Admins can toggle pin status (`📌` icon only; the word `"PINNED"` is never displayed).
+6. **Public Static Isolation & Server-Gated Test Seed (`public/` + `/api/test-seed`):**
+   - Cloudflare Pages serves **only** the `public/` directory (`pages_build_output_dir = "public"` containing `index.html`, `manifest.json`, and `sw.js`). Repository root files (`wrangler.toml`, `schema.sql`, `seed-test.sql`, `logic.md`, `DEFINITIONS.md`, `README.md`, `AGENTS.md`) are never deployed as public static assets.
+   - `public/index.html` contains **zero** hardcoded `APP_ADMIN_EMAILS`, `APP_ADMIN_DOMAINS`, or demo seed data.
+   - App Admin status is checked server-side via `GET /api/config?email=...` (returning only a boolean `isAppAdmin` flag) or `user.isAppAdmin`.
+   - Demo communities, users, posts, and test admin emails live server-side in `functions/lib/test-seed-data.js` and are served via `GET /api/test-seed` **only** when `APP_ENV` is `test`/`preview`/`staging`; in Production, `/api/test-seed` returns an empty `/* prod */` stub (`Cache-Control: no-store`).
 
 ---
 

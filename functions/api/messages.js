@@ -58,12 +58,38 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: "Cannot send a private message to yourself." }, { status: 400 });
   }
   const cleanPostId = String(postId || "").trim();
+  const cleanRootReplyId = String(parsed.data.rootReplyId || "").trim();
   if (cleanPostId) {
     const postRow = await env.DB.prepare(
-      "SELECT id FROM posts WHERE id = ? AND complex_id = ?"
+      "SELECT id, author_id FROM posts WHERE id = ? AND complex_id = ?"
     ).bind(cleanPostId, complexId).first();
     if (!postRow) {
       return Response.json({ error: "Referenced post not found in this community." }, { status: 404 });
+    }
+    const isOP = fromUserId === postRow.author_id;
+    const isTargetOP = toUserId === postRow.author_id;
+    // Rule: Only the OP can reply privately to any public reply; any replier can post privately only to OP;
+    // OP can reply privately to those messages inside the private thread.
+    if (!isOP && !isTargetOP) {
+      return Response.json(
+        { error: "Forbidden: Only the original poster can reply privately to public replies; repliers can message only the original poster." },
+        { status: 403 }
+      );
+    }
+    if (cleanRootReplyId && !isOP) {
+      const existingOpPm = await env.DB.prepare(
+        `SELECT 1 FROM private_messages pm
+         JOIN private_message_recipients pmr ON pmr.message_id = pm.id
+         WHERE pm.post_id = ? AND pmr.root_reply_id = ?
+           AND pm.from_user_id = ? AND pm.to_user_id = ?
+         LIMIT 1`
+      ).bind(cleanPostId, cleanRootReplyId, postRow.author_id, fromUserId).first();
+      if (!existingOpPm) {
+        return Response.json(
+          { error: "Forbidden: Only the original poster can start a private reply on a public reply." },
+          { status: 403 }
+        );
+      }
     }
   }
 
