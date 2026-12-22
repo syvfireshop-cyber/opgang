@@ -309,19 +309,19 @@
       border-color: #60a5fa;
     }
     .btn-send {
-      width: 52px;
-      height: 52px;
-      min-width: 52px;
-      min-height: 52px;
-      padding: 4px;
+      width: 46px;
+      height: 46px;
+      min-width: 46px;
+      min-height: 46px;
+      padding: 0;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      white-space: normal;
-      line-height: 1.06;
-      font-size: 10.5px;
+      white-space: nowrap;
+      line-height: 1;
+      font-size: 12px;
       font-weight: 800;
       flex-shrink: 0;
     }
@@ -1230,20 +1230,16 @@
         font-size: 18px;
         letter-spacing: 0.14em;
       }
-      .topbar-actions .btn.btn-post {
+      .topbar-actions .btn.btn-post,
+      .topbar-actions .btn.btn-profile {
         width: 44px;
         height: 44px;
         min-width: 44px;
         min-height: 44px;
-        font-size: 11.5px;
         padding: 0;
       }
-      .topbar-actions .btn-icon {
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
-        min-height: 44px;
-        padding: 0;
+      .topbar-actions .btn.btn-post {
+        font-size: 11.5px;
       }
       .replies-box {
         padding: 7px;
@@ -3165,7 +3161,7 @@
           out +=
             '<form class="inline-private-reply-form" onsubmit="submitInlinePmReply(event, \'' + esc(composerKey) + '\', \'' + post.id + '\', \'' + esc(otherUser.id) + '\', \'pm\', \'' + esc(pm.id) + '\', \'' + esc(rootReplyId) + '\')">' +
             '<textarea id="inline-pm-input-' + esc(composerKey) + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
-            '<button type="submit" class="btn btn-sm btn-send" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
+            '<button type="submit" class="btn btn-sm btn-send" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyBtn")) + "</button>" +
             '<button type="button" class="btn btn-sm" onclick="closeInlinePmComposer()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
             "</form>";
         }
@@ -3248,10 +3244,11 @@
         if (isRemoved) badges += ' <span class="badge badge-disabled">Removed &middot; Hidden from residents</span>';
         else if (isDisabled) badges += ' <span class="badge badge-disabled">Disabled</span>';
         if (post.flagged) badges += ' <span class="badge badge-disabled">&#x1F6A9; Flagged</span>';
+        var editedInlineHtml = "";
         if (post.history && post.history.length) {
-          badges += admin && !isArchivedView
-            ? ' <span class="badge badge-edited" style="cursor:pointer;" onclick="event.stopPropagation(); openHistoryModal(\'' + post.id + '\')">edited (' + post.history.length + ")</span>"
-            : ' <span class="badge badge-edited" style="cursor:default;">edited</span>';
+          editedInlineHtml = admin && !isArchivedView
+            ? ' <span class="badge badge-edited" style="cursor:pointer;vertical-align:middle;" onclick="event.stopPropagation(); openHistoryModal(\'' + post.id + '\')">edited (' + post.history.length + ")</span>"
+            : ' <span class="badge badge-edited" style="cursor:default;vertical-align:middle;">edited</span>';
         }
 
         var cxAddresses = ensureComplexAddresses(cx);
@@ -3324,7 +3321,7 @@
               esc(post.statusReason || "Thread locked by building administrator.") +
               "</div>";
           }
-          html += '<p class="post-body">' + esc(post.body) + "</p>";
+          html += '<p class="post-body">' + esc(post.body) + editedInlineHtml + "</p>";
           if (post.imageData) {
             html += '<img class="post-img" src="' + esc(post.imageData) + '" alt="Attachment" onclick="openLightbox(\'' + post.id + '\')" />';
           }
@@ -3430,7 +3427,7 @@
                     html +=
                       '<form class="inline-private-reply-form" onsubmit="submitInlinePmReply(event, \'' + esc(replyComposerKey) + '\', \'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\', \'' + esc(r.id) + '\')">' +
                       '<textarea id="inline-pm-input-' + esc(replyComposerKey) + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
-                      '<button type="submit" class="btn btn-sm btn-send" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
+                      '<button type="submit" class="btn btn-sm btn-send" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyBtn")) + "</button>" +
                       '<button type="button" class="btn btn-sm" onclick="closeInlinePmComposer()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
                       "</form>";
                   }
@@ -3454,9 +3451,7 @@
             var privateDisabledTitle = isOP
               ? (isDa ? "Klik Svar privat på et svar eller en besked for at svare en nabo privat" : "Use Reply privately on a neighbor's reply or private message")
               : (isDa ? "Bekræft konto/husstand for private svar" : "Account/household verification required for private replies");
-            var replySubmitLabel = currentReplyMode === "private"
-              ? esc(t("replyPrivateBtn"))
-              : esc(t("replyBtn"));
+            var replySubmitLabel = esc(t("replyBtn"));
             var replySubmitStyle = currentReplyMode === "private"
               ? "background:#0284c7;border-color:#0369a1;color:#ffffff;"
               : "background:#16a34a;border-color:#15803d;color:#ffffff;";
