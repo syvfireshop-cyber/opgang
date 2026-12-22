@@ -163,7 +163,7 @@ All user inputs are validated on both client and backend API (`functions/lib/val
 - **Communities, Postal Codes & Addresses:** Community names must be 2–80 characters; Setup Wizard enforces 4-digit postal codes for `DK` and 5/5+4 ZIP codes for `US`; street addresses must be 3–120 characters with letters and no apartment/unit/floor suffixes (`hasApartmentNumber`). Single DK street numbers allow digits + optional letter only.
 - **Posts, Replies, Resources & Private Messages:**
   - Post titles (headers): 3–80 chars (`MAX_POST_TITLE_LEN = 80`); Post details: 1–2000 chars client / up to 4000 chars API; Topic must be enabled for the community; Location scope must match a community address (or empty on single-address communities).
-  - Post image uploads/URLs allow PNG, JPG, GIF, or WebP up to 2 MB (or safe `https://` / `http://` / `/` paths), blocking SVG/script vectors.
+  - Post image uploads/URLs allow PNG, JPG, GIF, or WebP up to 10 MB (automatically resized to max `1280px` and JPEG-compressed client-side on upload; small GIFs <= 500 KB preserve animation; safe `https://` / `http://` / `/` paths allowed), blocking SVG/script vectors.
   - Replies & Private Messages: 1–2000 chars (`postId` on PM must belong to same community; no self-PM; every post PM must involve the OP — only OP can initiate a private reply on a public reply, repliers can message only OP, and OP & replier can reply privately in that private thread).
   - Resources: Title 3–120 chars; Contact / Details 3–1000 chars.
   - Moderation & Flags: Reasons clamped to 300 chars; JSON backups must pass structural checks (<= 5 MB).

@@ -88,7 +88,7 @@ export function isInLengthRange(val, minLen, maxLen) {
 export function isSafeImageUrl(url) {
   const u = String(url || "").trim();
   if (!u) return true;
-  if (u.length > 3 * 1024 * 1024) return false;
+  if (u.length > 14 * 1024 * 1024) return false;
   if (/^https?:\/\/\S+$/i.test(u) || /^\/[^\/].*$/.test(u)) return true;
   if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(u)) return true;
   return false;

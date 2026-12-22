@@ -2066,10 +2066,66 @@
         if (type && allowed.indexOf(type) === -1) {
           return { ok: false, error: "Only PNG, JPG, GIF, or WebP images are allowed." };
         }
-        if (typeof file.size === "number" && file.size > 2 * 1024 * 1024) {
-          return { ok: false, error: "Image must be 2 MB or smaller." };
+        if (typeof file.size === "number" && file.size > 10 * 1024 * 1024) {
+          return { ok: false, error: "Image must be 10 MB or smaller." };
         }
         return { ok: true };
+      }
+
+      function compressPostImage(file, onDone) {
+        var reader = new FileReader();
+        reader.onerror = function () { onDone(""); };
+        reader.onload = function (ev) {
+          var rawDataUrl = String((ev && ev.target && ev.target.result) || "");
+          if (!rawDataUrl) { onDone(""); return; }
+          var mime = String(file.type || "").toLowerCase();
+          // Preserve small animated GIFs without flattening frames
+          if (mime === "image/gif" && typeof file.size === "number" && file.size <= 500 * 1024) {
+            onDone(rawDataUrl);
+            return;
+          }
+          if (typeof Image === "undefined" || !document || typeof document.createElement !== "function") {
+            onDone(rawDataUrl);
+            return;
+          }
+          var img = new Image();
+          img.onerror = function () { onDone(rawDataUrl); };
+          img.onload = function () {
+            try {
+              var maxDim = 1280;
+              var w = img.naturalWidth || img.width || 0;
+              var h = img.naturalHeight || img.height || 0;
+              if (!w || !h) { onDone(rawDataUrl); return; }
+              var scale = Math.min(1, maxDim / Math.max(w, h));
+              var tw = Math.max(1, Math.round(w * scale));
+              var th = Math.max(1, Math.round(h * scale));
+              var canvas = document.createElement("canvas");
+              if (!canvas || typeof canvas.getContext !== "function") { onDone(rawDataUrl); return; }
+              canvas.width = tw;
+              canvas.height = th;
+              var ctx = canvas.getContext("2d");
+              if (!ctx) { onDone(rawDataUrl); return; }
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, tw, th);
+              ctx.drawImage(img, 0, 0, tw, th);
+              var compressed = canvas.toDataURL("image/jpeg", 0.78);
+              if (compressed && compressed.length > 600000) {
+                var scale2 = Math.min(1, 1024 / Math.max(w, h));
+                canvas.width = Math.max(1, Math.round(w * scale2));
+                canvas.height = Math.max(1, Math.round(h * scale2));
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                compressed = canvas.toDataURL("image/jpeg", 0.6);
+              }
+              onDone(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+            } catch (err) {
+              onDone(rawDataUrl);
+            }
+          };
+          img.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
       }
 
       function isUsernameTakenInComplex(complexId, username, excludeUserId) {
@@ -6156,9 +6212,7 @@
         }
 
         if (fileInput && fileInput.files && fileInput.files[0]) {
-          var reader = new FileReader();
-          reader.onload = function (ev) { finalize(ev.target.result); };
-          reader.readAsDataURL(fileInput.files[0]);
+          compressPostImage(fileInput.files[0], finalize);
         } else {
           finalize("");
         }
