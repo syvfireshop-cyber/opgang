@@ -466,7 +466,8 @@
       border-color: #15803d;
       font-size: 15px;
       font-weight: 800;
-      padding: 7px 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
     }
     .btn-post:hover,
     .topbar-actions .btn.btn-post:hover {
@@ -478,11 +479,17 @@
       background: #dbeafe;
       color: #1e3a8a;
       border-color: #93c5fd;
+      border-radius: 999px;
     }
     .btn-profile:hover,
     .topbar-actions .btn.btn-profile:hover {
       background: #bfdbfe;
       border-color: #60a5fa;
+    }
+    .btn-send {
+      border-radius: 999px;
+      padding-left: 12px;
+      padding-right: 12px;
     }
 
     /* Subnav & Topic Filter Pills */
@@ -841,11 +848,19 @@
     .btn-flag-inline {
       flex-shrink: 0;
       margin-left: 6px;
-      padding: 2px 7px;
+      padding: 3px 8px;
       font-size: 11px;
       line-height: 1.25;
-      border-radius: 6px;
+      border-radius: 999px;
       align-self: flex-start;
+    }
+    .post-title-author {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
     }
     .handshake-pill {
       display: inline-flex;
@@ -954,9 +969,10 @@
     }
     .post-title-row {
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      flex-wrap: wrap;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 4px 6px;
     }
     .flag-chip {
       border: 1px solid var(--border);
@@ -1752,7 +1768,6 @@
         <button class="tab-btn" id="tab-archive" onclick="setTab('archive')" data-i18n="tabArchive">Board Archive</button>
         <button class="tab-btn" id="tab-resources" onclick="setTab('resources')" data-i18n="tabResources">Resources</button>
         <button class="tab-btn" id="tab-contact" onclick="setTab('contact')" data-i18n="tabContact">Contact Us</button>
-        <button class="tab-btn" id="tab-pitch" onclick="setTab('pitch')" data-i18n="tabPitch">About</button>
         <button class="tab-btn" id="tab-admin" onclick="setTab('admin')" style="display:none;">Admin</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -2207,8 +2222,7 @@
 
       function isValidUnitNumber(unit) {
         var s = String(unit || "").trim();
-        if (!s) return true;
-        if (s.length > 24 || !/[a-zA-Z0-9æøåÆØÅ]/.test(s)) return false;
+        if (!s || s.length > 24 || !/[a-zA-Z0-9æøåÆØÅ]/.test(s)) return false;
         return /^[a-zA-Z0-9æøåÆØÅ\s.#\/-]{1,24}$/.test(s);
       }
 
@@ -3323,7 +3337,7 @@
           out +=
             '<form class="inline-private-reply-form" onsubmit="submitInlinePmReply(event, \'' + esc(composerKey) + '\', \'' + post.id + '\', \'' + esc(otherUser.id) + '\', \'pm\', \'' + esc(pm.id) + '\', \'' + esc(rootReplyId) + '\')">' +
             '<textarea id="inline-pm-input-' + esc(composerKey) + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
-            '<button type="submit" class="btn btn-sm" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
+            '<button type="submit" class="btn btn-sm btn-send" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
             '<button type="button" class="btn btn-sm" onclick="closeInlinePmComposer()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
             "</form>";
         }
@@ -3402,7 +3416,6 @@
         var headerStyle = ' style="background:' + headerBg + ';"';
 
         var badges = '<span class="badge" style="background:' + borderCol + ';color:#ffffff;">' + esc(topicLabel(tp)) + "</span>";
-        if (post.pinned) badges += ' <span class="badge badge-pin" title="' + esc(t("pinned")) + '">&#x1F4CC;</span>';
         if (autoArch) badges += ' <span class="badge badge-archive">&#x23F1; ' + esc(t("autoArchived")) + "</span>";
         if (isRemoved) badges += ' <span class="badge badge-disabled">Removed &middot; Hidden from residents</span>';
         else if (isDisabled) badges += ' <span class="badge badge-disabled">Disabled</span>';
@@ -3431,22 +3444,25 @@
         var visibleRepliesList = (post.replies || []).filter(function (rp) { return admin || rp.status !== "removed"; });
         var visibleReplyCount = visibleRepliesList.filter(function (rp) { return rp.status !== "removed"; }).length + visibleThreadPms.length;
         var visibleCountText = visibleReplyCount + " " + (visibleReplyCount === 1 ? (isDa ? "svar" : "reply") : (isDa ? "svar" : "replies"));
-        if (visibleThreadPms.length) {
-          visibleCountText += " (" + visibleThreadPms.length + " " + (isDa ? "privat" : "private") + ")";
-        }
         badges += ' <span class="badge badge-edited">' + esc(visibleCountText) + "</span>";
 
         var headerHint = collapsed ? "&#x25B8;" : "&#x25BE;";
+        var pinPrefixHtml = post.pinned
+          ? '<span class="badge badge-pin" title="' + esc(t("pinned")) + '">&#x1F4CC;</span>'
+          : "";
         var flagInlineBtn = !isArchivedView && me && me.verified && !isOP
           ? '<button type="button" class="btn btn-sm btn-flag-inline" title="' +
             esc(isDa ? "Rapportér opslag" : "Flag post") +
             '" aria-label="Flag post" onclick="event.stopPropagation(); openFlagModal(\'post\', \'' + post.id + '\')">&#x1F6A9;</button>'
           : "";
         var ageText = formatAge(post.createdAt || post.lastActivityAt);
+        var titleAuthorHtml =
+          '<span class="post-title-author">' +
+          renderUserLink(author, post.id) + " " + renderHandshakePill(author, isArchivedView ? null : post.id) +
+          "</span>";
         var metaBadgesHtml =
           badges.trim() +
-          ' &middot; <span class="post-age">' + esc(ageText) + "</span> &middot; " +
-          renderUserLink(author, post.id) + " " + renderHandshakePill(author, isArchivedView ? null : post.id);
+          ' &middot; <span class="post-age">' + esc(ageText) + "</span>";
         var html = '<article id="post-card-' + esc(post.id) + '" class="' + cls + '"' + cardStyle + ">";
         html +=
           '<div class="post-card-header"' + headerStyle + ">" +
@@ -3456,7 +3472,9 @@
           '" onclick="togglePostCollapse(\'' + post.id + '\', ' + collapsed + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();togglePostCollapse(\'' + post.id + '\', ' + collapsed + ');}">' +
           '<div class="post-title-row">' +
           '<span class="post-collapse-cue">' + headerHint + "</span>" +
+          pinPrefixHtml +
           '<h3 class="post-title">' + esc(post.title) + "</h3>" +
+          titleAuthorHtml +
           "</div>" +
           '<div class="post-meta">' +
           '<div class="post-meta-badges">' + metaBadgesHtml + "</div>" +
@@ -3558,7 +3576,7 @@
                       (isDa ? "Svar privat" : "Reply privately") + "</button>";
                   }
                   if (me && me.verified && !isReplyAuthor) {
-                    replyActions += '<button type="button" class="btn btn-sm" style="padding:1px 5px;font-size:11px;" title="' + esc(isDa ? "Rapportér svar" : "Flag reply") + '" onclick="openFlagModal(\'reply\', \'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9;</button>';
+                    replyActions += '<button type="button" class="btn btn-sm btn-flag-inline" style="margin-left:0;padding:1px 6px;font-size:11px;" title="' + esc(isDa ? "Rapportér svar" : "Flag reply") + '" onclick="openFlagModal(\'reply\', \'' + post.id + '\', \'' + r.id + '\')">&#x1F6A9;</button>';
                   }
                   if (admin && r.flagged) {
                     replyActions += '<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:11px;" onclick="clearReplyFlag(\'' + post.id + '\', \'' + r.id + '\')">Clear Flag</button>';
@@ -3585,7 +3603,7 @@
                     html +=
                       '<form class="inline-private-reply-form" onsubmit="submitInlinePmReply(event, \'' + esc(replyComposerKey) + '\', \'' + post.id + '\', \'' + esc(rUser.id) + '\', \'reply\', \'' + esc(r.id) + '\', \'' + esc(r.id) + '\')">' +
                       '<textarea id="inline-pm-input-' + esc(replyComposerKey) + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
-                      '<button type="submit" class="btn btn-sm" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
+                      '<button type="submit" class="btn btn-sm btn-send" style="background:#0284c7;border-color:#0369a1;color:#ffffff;">' + esc(t("replyPrivateBtn")) + "</button>" +
                       '<button type="button" class="btn btn-sm" onclick="closeInlinePmComposer()">' + (isDa ? "Annuller" : "Cancel") + "</button>" +
                       "</form>";
                   }
@@ -3628,7 +3646,7 @@
               (canUsePrivateReply ? "" : 'disabled title="' + esc(privateDisabledTitle) + '" ') +
               'onclick="setReplyScope(\'' + post.id + '\', \'private\')">' + esc(t("replyPrivate")) + "</button>" +
               "</div>" +
-              '<button type="submit" class="btn btn-sm" style="' + replySubmitStyle + '">' + replySubmitLabel + "</button>" +
+              '<button type="submit" class="btn btn-sm btn-send" style="' + replySubmitStyle + '">' + replySubmitLabel + "</button>" +
               "</div></form></div>";
           }
           html += "</div>";
@@ -3875,7 +3893,7 @@
                 '<form class="reply-form" onsubmit="submitContactReply(event, \'' + cp.id + '\')">' +
                 '<textarea id="contact-reply-input-' + cp.id + '" rows="2" placeholder="' + esc(t("replyPlaceholder")) + '" required></textarea>' +
                 '<div class="reply-form-controls">' +
-                '<button type="submit" class="btn btn-sm" style="background:#16a34a;border-color:#15803d;color:#ffffff;">' + esc(t("replyBtn")) + "</button>" +
+                '<button type="submit" class="btn btn-sm btn-send" style="background:#16a34a;border-color:#15803d;color:#ffffff;">' + esc(t("replyBtn")) + "</button>" +
                 "</div></form></div>";
             }
             html += "</div>";
@@ -5135,8 +5153,8 @@
               '<div class="field"><label>' + (isDa ? "Brugernavn" : "Username") + '</label><input type="text" id="authJoinUsername" required placeholder="e.g. sofie_2th" /></div>' +
               '<div class="field"><label>Email</label><input type="email" id="authJoinEmail" required placeholder="name@example.com" /></div>' +
               streetField +
-              '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (valgfrit — vises som standard ikke til andre)" : "Private Apartment / Street Number (Optional — per default not shown to others)") + "</label>" +
-              '<input type="text" id="authJoinUnit" placeholder="e.g. 4B or 3. tv" /></div>' +
+              '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (påkrævet — vises aldrig til andre)" : "Private Apartment / House Number (Required — never shown to others)") + "</label>" +
+              '<input type="text" id="authJoinUnit" required placeholder="e.g. 4B or 3. tv" /></div>' +
               '<div class="field"><label>' + (isDa ? "Anti-bot tjek: Hvad er 4 + 3?" : "Anti-Bot Check: What is 4 + 3?") + '</label><input type="number" id="authJoinCaptcha" required /></div>' +
               '<button type="submit" class="btn btn-primary">' + (isDa ? "Opret bruger &amp; send kode" : "Create Account &amp; Send Code") + "</button>" +
               "</form>";
@@ -5375,7 +5393,7 @@
         var unitEl = document.getElementById("authJoinUnit");
         var unitNum = unitEl ? unitEl.value.trim() : "";
         if (!isValidUnitNumber(unitNum)) {
-          alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+          alert("Apartment / house number is required (1–24 letters, numbers, spaces, ., #, /, or -). It is never shown to other neighbors.");
           return;
         }
         var verifyCode = String(Math.floor(100000 + Math.random() * 900000));
@@ -5655,8 +5673,8 @@
             '<form onsubmit="wizardFinish(event)">' +
             '<div class="field"><label>' + (isDa ? "Brugernavn" : "Username") + '</label><input type="text" id="wizUsername" value="' + esc(wiz.username) + '" required placeholder="e.g. maja_2tv" /></div>' +
             '<div class="field"><label>Email</label><input type="email" id="wizEmail" value="' + esc(wiz.email) + '" required placeholder="name@example.com" /></div>' +
-            '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (valgfrit — vises som standard ikke til andre)" : "Private Apartment / Street Number (Optional — per default not shown to others)") + "</label>" +
-            '<input type="text" id="wizUnitNumber" value="' + esc(wiz.unitNumber) + '" placeholder="e.g. 2. tv or 4B" /></div>' +
+            '<div class="field"><label>' + (isDa ? "Privat lejligheds-/husnummer (påkrævet — vises aldrig til andre)" : "Private Apartment / House Number (Required — never shown to others)") + "</label>" +
+            '<input type="text" id="wizUnitNumber" value="' + esc(wiz.unitNumber) + '" required placeholder="e.g. 2. tv or 4B" /></div>' +
             '<div class="field"><label>' + (isDa ? "Anti-bot tjek: Hvad er 4 + 3?" : "Anti-Bot Check: What is 4 + 3?") + '</label><input type="number" id="wizCaptcha" required /></div>' +
             '<div class="wizard-footer">' +
             '<button type="button" class="btn" onclick="wizardBack()">&larr; ' + (isDa ? "Tilbage" : "Back") + "</button>" +
@@ -5887,7 +5905,7 @@
             return;
           }
           if (!isValidUnitNumber(unitNum)) {
-            alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+            alert("Apartment / house number is required (1–24 letters, numbers, spaces, ., #, /, or -). It is never shown to other neighbors.");
             return;
           }
 
@@ -7287,6 +7305,7 @@
               : "") +
             "</div>" +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm" onclick="closeModal(\'profileModal\'); setTab(\'pitch\');">&#x2139;&#xFE0F; ' + esc(t("tabPitch")) + "</button>" +
             '<button class="btn btn-sm" onclick="signOut()">Sign Out</button>' +
             (!isAppAdminEmail(me.email) ? '<button class="btn btn-sm btn-danger" onclick="deleteMyAccount()">Moved Out / Delete Account</button>' : "") +
             "</div>" +
@@ -7312,11 +7331,11 @@
               "</form>";
           }
 
-          // Private Apartment / Street Number form (never displayed to others)
+          // Private Apartment / House Number form (required for residents, never displayed to others)
           if (!isProductOwnerEmail(me.email) && me.complexId) {
             html +=
               '<form onsubmit="saveMyUnitNumber(event)" style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">' +
-              '<input type="text" id="myUnitNumberInput" value="' + esc(me.unitNumber || "") + '" placeholder="Private apt / street # (e.g. 4B, 3. tv, House 14)" style="flex:1 1 200px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;" />' +
+              '<input type="text" id="myUnitNumberInput" required value="' + esc(me.unitNumber || "") + '" placeholder="Private apt / house # (required — e.g. 4B, 3. tv, House 14)" style="flex:1 1 200px;padding:6px 9px;border:1px solid var(--border);border-radius:8px;" />' +
               '<button type="submit" class="btn btn-sm btn-primary">Save Private #</button>' +
               "</form>";
           }
@@ -7389,8 +7408,8 @@
               '<div class="field"><label>Username</label><input type="text" id="regUsername" required placeholder="e.g. sofie_2th" /></div>' +
               '<div class="field"><label>Email</label><input type="email" id="regEmail" required placeholder="name@example.com" /></div>' +
               regEntranceField +
-              '<div class="field"><label>Apartment / Street Number (Optional — per default not shown to others)</label>' +
-              '<input type="text" id="regUnitNumber" placeholder="e.g. 4B, 3. tv, or House 14 (optional)" />' +
+              '<div class="field"><label>Apartment / House Number (Required — never shown to others)</label>' +
+              '<input type="text" id="regUnitNumber" required placeholder="e.g. 4B, 3. tv, or House 14" />' +
               '<div style="font-size:11px;color:var(--muted);margin-top:3px;">Per default not shown to others (only shared if you choose to send it in a private message). If another verified resident already uses this number, they will be notified to verify you (or the case goes to App Admin).</div>' +
               "</div>" +
               '<div class="field"><label>Anti-Bot Check: What is 4 + 3?</label><input type="number" id="regCaptcha" required /></div>' +
@@ -7583,7 +7602,7 @@
         var regUnitEl = document.getElementById("regUnitNumber");
         var unitNum = regUnitEl ? regUnitEl.value.trim() : "";
         if (!isValidUnitNumber(unitNum)) {
-          alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+          alert("Apartment / house number is required (1–24 letters, numbers, spaces, ., #, /, or -). It is never shown to other neighbors.");
           return;
         }
         var code = String(Math.floor(100000 + Math.random() * 900000));
@@ -7632,7 +7651,7 @@
         var input = document.getElementById("myUnitNumberInput");
         var val = input ? input.value.trim() : "";
         if (!isValidUnitNumber(val)) {
-          alert("Apartment / street number may be up to 24 letters, numbers, spaces, ., #, /, or -.");
+          alert("Apartment / house number is required (1–24 letters, numbers, spaces, ., #, /, or -). It is never shown to other neighbors.");
           return;
         }
         var result = applyUserUnitClaim(me, me.entrance || "", val);
